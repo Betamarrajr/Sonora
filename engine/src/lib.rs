@@ -1,0 +1,62 @@
+//! Sonora: motore audio della DAW (indipendente dall'interfaccia grafica).
+
+pub mod artic;
+pub mod binpan;
+pub mod audiofx;
+pub mod chaneq;
+pub mod inputs;
+pub mod ctlsurf;
+pub mod dawctl;
+pub mod audiofile;
+pub mod drums;
+pub mod dsp;
+pub mod engine;
+pub mod environment;
+pub mod effects;
+pub mod flex;
+pub mod folders;
+pub mod lang;
+pub mod logicpar;
+pub mod midifx;
+pub mod mix;
+pub mod stepseq;
+pub mod model;
+pub mod movie;
+pub mod plugin;
+pub mod scripter;
+pub mod psettings;
+pub mod admbwf;
+pub mod arrange;
+pub mod chords;
+pub mod recapply;
+pub mod recording;
+pub mod regparams;
+pub mod render;
+pub mod smf;
+pub mod stems;
+pub mod spleeter;
+pub mod modeldl;
+pub mod surround;
+pub mod sync;
+pub mod timecode;
+pub mod surfx;
+pub mod synth;
+pub mod takes;
+pub mod varispeed;
+pub mod moviecut;
+pub mod movmux;
+pub mod stmidi;
+pub mod loopx;
+
+pub use audiofile::AudioData;
+pub use lang::tx;
+pub use engine::{BLOCK, CaptureChunk, Command, DIM_DB, Engine, EngineHandles, InputBus, MAX_INPUTS, MidiOutEvent, Shared};
+pub use mix::*;
+pub use model::*;
+pub use recording::*;
+pub use takes::*;
+pub use regparams::{Dynamics, Gate, GrooveGrid, GrooveTemplate};
+pub use plugin::{MidiEvent, MidiMsg, PluginProcessor, RecordedEvent, Transport, RELEASE_VELOCITY};
+
+#[cfg(test)]
+mod tests;
