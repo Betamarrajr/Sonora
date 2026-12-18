@@ -1,0 +1,196 @@
+# Scorciatoie del puntatore di Logic Pro (User Guide pp. 1159–1170), modificatori convertiti per Windows (⌘ → Ctrl, ⌥ → Alt, ⌃ → Ctrl+Alt): gruppo, funzione EN, azione EN, funzione IT, azione IT.
+Startup	Start without audio, or with audio but without plug-ins	Start Sonora and immediately press and hold Ctrl+Alt	Avvia senza audio, o con l'audio ma senza plug-in	Avvia Sonora e tieni subito premuti Ctrl+Alt
+Startup	Start only with validated plug-ins	Start Sonora and immediately press and hold Ctrl+Alt+Shift	Avvia solo con i plug-in convalidati	Avvia Sonora e tieni subito premuti Ctrl+Alt+Maiusc
+Startup	Start without a project	Start Sonora and immediately press and hold Alt	Avvia senza un progetto	Avvia Sonora e tieni subito premuto Alt
+Startup	Open a dialog to select any project alternative and backup	Alt while selecting a project from the Open Recent submenu	Apri un dialogo per scegliere un'alternativa o un backup del progetto	Alt mentre scegli un progetto dal sottomenu Apri recenti
+Windows	Zoom in	Ctrl+Alt while scrolling up	Zoom avanti	Ctrl+Alt mentre scorri verso l'alto
+Windows	Zoom out	Ctrl+Alt while scrolling down	Zoom indietro	Ctrl+Alt mentre scorri verso il basso
+Windows	Reset parameter to default value	Alt-click a parameter	Riporta il parametro al valore predefinito	Alt+clic su un parametro
+Windows	Zoom in selected area	Alt-drag the background of the editor or Tracks area	Zoom sull'area selezionata	Alt+trascina sullo sfondo dell'editor o dell'area Tracce
+Windows	Return to previous zoom level	Alt-click the background of the editor or Tracks area	Torna al livello di zoom precedente	Alt+clic sullo sfondo dell'editor o dell'area Tracce
+Windows	Show or hide all disclosure arrows of the same type	Alt-click a disclosure arrow	Apri o chiudi tutti i triangoli dello stesso tipo	Alt+clic su un triangolo
+Windows	Copy regions or events	Alt while dragging regions, events or region segments	Copia regioni o eventi	Alt mentre trascini regioni, eventi o parti di regione
+Windows	Adjust multiple events or parameters to the same value	Alt+Shift while dragging multiple selected events or parameters	Porta più eventi o parametri allo stesso valore	Alt+Maiusc mentre trascini più eventi o parametri selezionati
+Windows	Select multiple regions or events	Shift-click multiple regions or events	Seleziona più regioni o eventi	Maiusc+clic su più regioni o eventi
+Windows	Join regions with the Join tool	Shift-click regions with the Join tool	Unisci regioni con lo strumento Unisci	Maiusc+clic sulle regioni con lo strumento Unisci
+Windows	Change value in smaller increments	Alt while dragging numeric values	Cambia il valore a passi più piccoli	Alt mentre trascini valori numerici
+Windows	Change values in larger increments	Shift while dragging numeric values	Cambia i valori a passi più grandi	Maiusc mentre trascini valori numerici
+Windows	Move onscreen control with finer resolution	Shift while dragging	Muovi un controllo con risoluzione più fine	Maiusc mentre trascini
+Windows	Zoom horizontally in a timeline anchoring at the pointer	Pinch with two fingers on a touchpad	Zoom orizzontale ancorato al puntatore	Pizzica con due dita sul touchpad
+ControlBar	Move playhead to the beginning of the marker on the right	Ctrl-click the Forward button	Porta il cursore all'inizio del marcatore a destra	Ctrl+clic sul pulsante Avanti
+ControlBar	Move playhead to the beginning of the marker on the left	Ctrl-click the Rewind button	Porta il cursore all'inizio del marcatore a sinistra	Ctrl+clic sul pulsante Indietro
+ControlBar	Show/hide the Performance Meter window	Double-click the Performance Meter in the custom LCD	Mostra/nascondi la finestra Misuratore prestazioni	Doppio clic sul misuratore di prestazioni nell'LCD personalizzato
+ControlBar	Show/hide the Performance Meter window in a bigger size	Ctrl while double-clicking the Performance Meter	Mostra/nascondi il misuratore di prestazioni più grande	Ctrl mentre fai doppio clic sul misuratore di prestazioni
+ControlBar	Show/hide the Performance Meter window in the biggest size	Ctrl+Alt+Shift while double-clicking the Performance Meter	Mostra/nascondi il misuratore di prestazioni grandissimo	Ctrl+Alt+Maiusc mentre fai doppio clic sul misuratore di prestazioni
+ControlBar	Activate or deactivate Solo Lock mode	Alt-click the Solo button in the control bar	Attiva o disattiva la modalità Blocco solo	Alt+clic sul pulsante Solo della barra di controllo
+Tracks	Add new tracks for dragged audio files, regions or loops	Ctrl while dragging files, regions or loops between two track headers	Aggiungi tracce per i file, le regioni o i loop trascinati	Ctrl mentre trascini file, regioni o loop tra due intestazioni di traccia
+Tracks	Set marquee selection to entire region	Ctrl+Alt while clicking on a region	Estendi la selezione a cornice a tutta la regione	Ctrl+Alt mentre fai clic su una regione
+Tracks	Set track to Solo Safe mode	Ctrl+Alt-click the Solo button in the track header	Imposta la traccia in modalità Solo sicuro	Ctrl+Alt+clic sul pulsante Solo dell'intestazione
+Tracks	Solo the channel strip and unsolo all other tracks	Alt-click the Solo button in the track header	Solo del channel strip, togli il solo dalle altre tracce	Alt+clic sul pulsante Solo dell'intestazione
+Tracks	Solo on or off for all tracks	Ctrl-click the Solo button in the track header	Solo attivo o no per tutte le tracce	Ctrl+clic sul pulsante Solo dell'intestazione
+Tracks	Mute the track and unmute all other tracks	Alt-click the Mute button in the track header	Mute della traccia, togli il mute dalle altre	Alt+clic sul pulsante Mute dell'intestazione
+Tracks	Mute on or off for all tracks (except output and master)	Ctrl-click the Mute button in the track header	Mute attivo o no per tutte le tracce (tranne uscite e master)	Ctrl+clic sul pulsante Mute dell'intestazione
+Tracks	Turn all tracks on or off, including their plug-ins	Ctrl-click the On/Off button in the track header	Accendi o spegni tutte le tracce e i loro plug-in	Ctrl+clic sul pulsante On/Off dell'intestazione
+Tracks	Turn track on or off but keep its plug-ins active	Alt-click the On/Off button in the track header	Accendi o spegni la traccia lasciando attivi i plug-in	Alt+clic sul pulsante On/Off dell'intestazione
+Tracks	Turn all tracks on or off but keep their plug-ins active	Ctrl+Alt-click the On/Off button in the track header	Accendi o spegni tutte le tracce lasciando attivi i plug-in	Ctrl+Alt+clic sul pulsante On/Off dell'intestazione
+Tracks	Adjust volume, pan, send, mute or solo without affecting the selection or the group	Shift while dragging or clicking	Regola volume, pan, mandata, mute o solo senza toccare la selezione o il gruppo	Maiusc mentre trascini o fai clic
+Tracks	Move regions by one division	Ctrl+Alt while dragging regions	Sposta le regioni di una divisione	Ctrl+Alt mentre trascini le regioni
+Tracks	Move regions by one tick	Ctrl+Alt (with Alt) while dragging regions	Sposta le regioni di un tick	Ctrl+Alt (con Alt) mentre trascini le regioni
+Tracks	Snap to the finest resolution of the snap mode	Ctrl+Alt+Shift-click to select a region	Aggancia alla risoluzione più fine	Ctrl+Alt+Maiusc+clic per selezionare la regione
+Tracks	Create an alias of a MIDI region or folder where it is dropped	Alt+Shift while dragging a region or folder	Crea un alias della regione MIDI o della cartella nel punto di rilascio	Alt+Maiusc mentre trascini una regione o una cartella
+Tracks	Move regions by samples (zoomed in) or ticks	Ctrl+Alt+Shift while dragging regions	Sposta le regioni per campioni (con zoom) o per tick	Ctrl+Alt+Maiusc mentre trascini le regioni
+Tracks	Create fade-in	Ctrl+Alt+Shift while scrolling down from the upper left corner of an audio region	Crea un fade-in	Ctrl+Alt+Maiusc scorrendo in giù dall'angolo superiore sinistro di una regione audio
+Tracks	Create fade-out	Ctrl+Alt+Shift while scrolling down from the upper right corner of an audio region	Crea un fade-out	Ctrl+Alt+Maiusc scorrendo in giù dall'angolo superiore destro di una regione audio
+Tracks	Create crossfade	Ctrl+Alt+Shift while scrolling across the junction of two adjacent audio regions	Crea una dissolvenza incrociata	Ctrl+Alt+Maiusc scorrendo sulla giunzione di due regioni audio adiacenti
+Tracks	New track of the same type with the default patch	Alt-click the New Tracks button	Nuova traccia dello stesso tipo con la patch predefinita	Alt+clic sul pulsante Nuove tracce
+Tracks	New track of the same type with an empty channel strip	Alt+Shift-click the New Tracks button	Nuova traccia dello stesso tipo con un channel strip vuoto	Alt+Maiusc+clic sul pulsante Nuove tracce
+Tracks	New track of the opposite type with the default patch	Ctrl-click the New Tracks button	Nuova traccia del tipo opposto con la patch predefinita	Ctrl+clic sul pulsante Nuove tracce
+Tracks	New track of the opposite type with an empty channel strip	Ctrl+Shift-click the New Tracks button	Nuova traccia del tipo opposto con un channel strip vuoto	Ctrl+Maiusc+clic sul pulsante Nuove tracce
+Tracks	New track with duplicate settings	Click the Duplicate Track button	Nuova traccia con impostazioni duplicate	Clic sul pulsante Duplica traccia
+Tracks	New track with duplicate settings and content	Alt-click the Duplicate Track button	Nuova traccia con impostazioni e contenuti duplicati	Alt+clic sul pulsante Duplica traccia
+Tracks	New track on the same channel strip	Shift-click the Duplicate Track button	Nuova traccia sullo stesso channel strip	Maiusc+clic sul pulsante Duplica traccia
+Tracks	Delete fade	Alt-click the fade area with the Fade tool	Elimina la dissolvenza	Alt+clic sull'area della dissolvenza con lo strumento Dissolvenza
+Tracks	Split regions into regions of equal length	Alt-click with the Scissors tool	Dividi le regioni in parti di uguale lunghezza	Alt+clic con lo strumento Forbici
+Tracks	Select entire take	Alt-click the take lane (with a comp selected)	Seleziona tutta la take	Alt+clic sulla corsia della take (con una comp selezionata)
+Tracks	Remove a take section from the current comp	Shift-click the take section	Togli una sezione di take dalla comp	Maiusc+clic sulla sezione di take
+Tracks	Open an audio region in the Audio File Editor	Alt while double-clicking an audio region	Apri una regione audio nell'Editor file audio	Alt con doppio clic su una regione audio
+Tracks	Move the selection end farthest from the pointer to the pointer	Alt+Shift-click inside a marquee selection	Porta al puntatore il bordo della selezione più lontano	Alt+Maiusc+clic dentro la selezione a cornice
+Tracks	Move the selection end closest to the pointer to the pointer	Shift-click inside a marquee selection	Porta al puntatore il bordo della selezione più vicino	Maiusc+clic dentro la selezione a cornice
+Tracks	Add or remove other tracks to a marquee selection	Shift-click with the Marquee tool inside the marquee boundaries of other tracks	Aggiungi o togli altre tracce dalla selezione a cornice	Maiusc+clic con lo strumento Selezione dentro i bordi della cornice su altre tracce
+Tracks	Extend the cycle range to the clicked position	Shift-click in the cycle area of the ruler	Estendi il ciclo fino al punto cliccato	Maiusc+clic nell'area del ciclo del righello
+Tracks	Skip Cycle	Ctrl-click the cycle range	Salta ciclo	Ctrl+clic sull'intervallo del ciclo
+Tracks	Skip Cycle on the autopunch range	Ctrl-click the autopunch range in the ruler	Salta ciclo sull'intervallo del punch automatico	Ctrl+clic sull'intervallo del punch automatico nel righello
+Tracks	Show or hide the autopunch area	Ctrl+Alt-click the ruler	Mostra o nascondi l'area del punch automatico	Ctrl+Alt+clic sul righello
+Tracks	Select or deselect multiple tracks	Shift-click multiple track headers	Seleziona o deseleziona più tracce	Maiusc+clic su più intestazioni di traccia
+Tracks	Change marquee selection start or end point	Shift-click in the Tracks area with the Marquee tool	Cambia l'inizio o la fine della selezione a cornice	Maiusc+clic nell'area Tracce con lo strumento Selezione
+Tracks	Marquee selection of the entire region	Alt-click a region with the Marquee tool	Selezione a cornice di tutta la regione	Alt+clic su una regione con lo strumento Selezione
+Tracks	Marquee selection from the first to the last clicked region	Alt+Shift-click multiple regions with the Marquee tool	Selezione a cornice dalla prima all'ultima regione cliccata	Alt+Maiusc+clic su più regioni con lo strumento Selezione
+Tracks	Display the notes of all selected MIDI regions in the Piano Roll	Shift-click multiple MIDI regions	Mostra nel piano roll le note di tutte le regioni MIDI selezionate	Maiusc+clic su più regioni MIDI
+Tracks	Restrict movement to the initial drag direction	Shift while dragging horizontally or vertically	Limita lo spostamento alla prima direzione di trascinamento	Maiusc mentre trascini in orizzontale o in verticale
+Tracks	Color only the selected tracks, not the selected regions	Ctrl-click a color in the Color palette	Colora solo le tracce selezionate, non le regioni	Ctrl+clic su un colore della tavolozza
+Tracks	Play the region in Solo from its beginning	Alt while long-clicking a region with the Solo tool	Suona la regione in solo dall'inizio	Alt con un clic lungo su una regione con lo strumento Solo
+Tracks	Move playhead to the click position	Shift-click the track lane	Porta il cursore al punto cliccato	Maiusc+clic sulla corsia della traccia
+Tracks	Start playback from the click position	Shift while double-clicking the background of the track header	Avvia la riproduzione dal punto cliccato	Maiusc con doppio clic sullo sfondo dell'intestazione
+Tracks	The Resize tool becomes the Stretch tool	Alt while dragging the left or right region border	Lo strumento Ridimensiona diventa Allunga	Alt mentre trascini il bordo sinistro o destro della regione
+Tracks	Open the Piano Roll as a separate window	Alt while double-clicking a MIDI region	Apri il piano roll in una finestra separata	Alt con doppio clic su una regione MIDI
+Tracks	Open the Audio File Editor as a separate window	Alt while double-clicking an audio region	Apri l'Editor file audio in una finestra separata	Alt con doppio clic su una regione audio
+Tracks	Select all members of a group	Alt-click a group in the Group Settings window	Seleziona tutti i membri di un gruppo	Alt+clic su un gruppo nella finestra Impostazioni gruppo
+Tracks	Set the playhead and a cycle as long as the marker	Shift-click the ruler	Imposta il cursore e un ciclo lungo come il marcatore	Maiusc+clic sul righello
+Tracks	Shorten a looped region	Click with the Join tool	Accorcia una regione in loop	Clic con lo strumento Unisci
+Tracks	Merge a looped region into a single region	Alt-click the looped region	Fondi la regione in loop in una sola regione	Alt+clic sulla regione in loop
+Tracks	Select all regions on the track lane	Shift while double-clicking a region	Seleziona tutte le regioni della corsia	Maiusc con doppio clic su una regione
+Tracks	Zoom vertically all tracks of the same type	Ctrl-drag the lower divider of a track header	Zoom verticale di tutte le tracce dello stesso tipo	Ctrl+trascina il bordo inferiore di un'intestazione
+Tracks	Reset all track headers to the default zoom	Shift-click the divider between track headers	Riporta tutte le intestazioni allo zoom predefinito	Maiusc+clic sul bordo tra due intestazioni
+Tracks	Zoom all tracks vertically in proportion	Alt while scrolling vertically in the Tracks area	Zoom verticale proporzionale di tutte le tracce	Alt mentre scorri in verticale nell'area Tracce
+Tracks	Record enable a track and disable it on all others	Alt-click the Record Enable button of a software instrument track	Abilita alla registrazione una traccia e disabilita le altre	Alt+clic sul pulsante Registra di una traccia strumento
+Tracks	Select a track header without changing the region selection	Alt-click the track header	Seleziona un'intestazione senza cambiare la selezione delle regioni	Alt+clic sull'intestazione della traccia
+Tracks	Show/hide the Library	Double-click the track icon (no patch loaded)	Mostra/nascondi la Libreria	Doppio clic sull'icona della traccia (senza patch)
+Tracks	Show/hide Smart Controls	Double-click the track icon (patch loaded)	Mostra/nascondi gli Smart Control	Doppio clic sull'icona della traccia (con una patch)
+Tracks	Record Automation with Audio/MIDI Regions for all tracks	Alt-click the item in the Automation Mode pop-up menu	Registra automazione con le regioni audio/MIDI per tutte le tracce	Alt+clic sulla voce del menu Modalità automazione
+Global	Rename marker	Ctrl+Shift while double-clicking a marker (global tracks hidden)	Rinomina marcatore	Ctrl+Maiusc con doppio clic su un marcatore (tracce globali nascoste)
+Global	Set cycle to the start and end of the clicked marker	Ctrl+Shift-click a marker (global tracks hidden)	Imposta il ciclo sull'inizio e la fine del marcatore	Ctrl+Maiusc+clic su un marcatore (tracce globali nascoste)
+Global	Set the playhead to the start of the clicked marker	Alt-click a marker	Porta il cursore all'inizio del marcatore cliccato	Alt+clic su un marcatore
+Global	Set the playhead to the start of the clicked arrangement marker	Alt-click an arrangement marker	Porta il cursore all'inizio del marcatore di arrangiamento	Alt+clic su un marcatore di arrangiamento
+Global	The Pointer becomes the Right Trim tool on a marker	Ctrl while moving over a marker	Il puntatore diventa lo strumento Taglio destro su un marcatore	Ctrl mentre passi sopra un marcatore
+Global	The Pointer becomes the Left Trim tool on a marker	Ctrl+Shift while moving over a marker	Il puntatore diventa lo strumento Taglio sinistro su un marcatore	Ctrl+Maiusc mentre passi sopra un marcatore
+Global	Open the Marker Text window	Alt while double-clicking a marker	Apri la finestra Testo marcatore	Alt con doppio clic su un marcatore
+Global	Open the Signature List	Shift while double-clicking the Signature track	Apri la Lista tempi in chiave	Maiusc con doppio clic sulla traccia Tempo in chiave
+Global	Reset the height of the track header	Shift-click the divider between two track headers	Riporta l'altezza dell'intestazione	Maiusc+clic sul bordo tra due intestazioni
+Global	Move an arrangement marker shortening the one at the drop point	Ctrl after starting to drag an arrangement marker	Sposta un marcatore di arrangiamento accorciando quello di destinazione	Ctrl dopo aver iniziato a trascinare un marcatore di arrangiamento
+Global	Create a marker	Ctrl+Alt+Shift-click the Marker track lane	Crea un marcatore	Ctrl+Alt+Maiusc+clic sulla traccia Marcatori
+Global	Restrict to horizontal movement	Shift while dragging a tempo event	Limita allo spostamento orizzontale	Maiusc mentre trascini un evento di ritmo
+Automation	Set the automation mode on all tracks	Alt while choosing from the Automation Mode pop-up menu	Imposta la modalità automazione su tutte le tracce	Alt mentre scegli dal menu Modalità automazione
+Automation	Adjust automation points or curves in fine increments	Ctrl+Alt after starting to drag points or curves vertically	Regola punti o curve di automazione a passi fini	Ctrl+Alt dopo aver iniziato a trascinare in verticale
+Automation	Bend the automation curve (temporary Curve tool)	Ctrl+Alt+Shift while dragging an automation curve	Curva l'automazione (strumento Curva temporaneo)	Ctrl+Alt+Maiusc mentre trascini una curva di automazione
+Automation	Add one automation point at each selection border	Alt+Shift while dragging a selection across the curve	Aggiungi un punto di automazione a ogni bordo della selezione	Alt+Maiusc mentre trascini una selezione sulla curva
+Automation	Add two automation points at each selection border	Ctrl+Alt+Shift while dragging a selection across the curve	Aggiungi due punti di automazione a ogni bordo della selezione	Ctrl+Alt+Maiusc mentre trascini una selezione sulla curva
+Automation	Select all automation points to the right of the click	Alt-click an automation curve	Seleziona tutti i punti a destra del clic	Alt+clic su una curva di automazione
+Automation	Toggle between stepped and interpolated automation	Alt-click a curve with the Automation Curve tool	Alterna automazione a gradini e interpolata	Alt+clic su una curva con lo strumento Curva automazione
+Automation	Create a series of curved or stepped points (Pencil tool setting)	Alt while dragging on a curve with the Pencil tool	Crea una serie di punti curvi o a gradini (impostazione Matita)	Alt mentre trascini sulla curva con lo strumento Matita
+Automation	Select noncontiguous automation points or curves	Shift-click or Shift-drag across them	Seleziona punti o curve di automazione non contigui	Maiusc+clic o Maiusc+trascina su di essi
+Automation	Let all automation points reach the maximum value	Alt while dragging up the automation value/trim field	Lascia arrivare tutti i punti al valore massimo	Alt mentre trascini in su il campo valore/regolazione
+LiveLoops	Queue a cell or scene for playback	Alt-click the center of a cell or a scene trigger	Accoda una cella o una scena	Alt+clic al centro di una cella o sul pulsante di una scena
+LiveLoops	Copy a cell to another row	Alt while dragging a cell	Copia una cella in un'altra riga	Alt mentre trascini una cella
+LiveLoops	Add or remove cells from a multiple selection	Shift-click the upper part of cells	Aggiungi o togli celle da una selezione multipla	Maiusc+clic sulla parte superiore delle celle
+LiveLoops	Create a new track for each dragged item	Shift while dragging items below the grid	Crea una traccia per ogni elemento trascinato	Maiusc mentre trascini gli elementi sotto la griglia
+LiveLoops	Rename cell	Ctrl-click a cell header	Rinomina cella	Ctrl+clic sull'intestazione di una cella
+LiveLoops	Rename scene	Ctrl-click a scene	Rinomina scena	Ctrl+clic su una scena
+LiveLoops	Change the stop action to pause/play	Alt-click the grid Stop button	Cambia l'azione di stop in pausa/riproduzione	Alt+clic sul pulsante Stop della griglia
+Mixer	Solo Safe for the channel strip	Ctrl+Alt-click the Solo button	Solo sicuro per il channel strip	Ctrl+Alt+clic sul pulsante Solo
+Mixer	Solo the channel strip and unsolo all others	Alt-click the Solo button	Solo del channel strip, togli il solo dagli altri	Alt+clic sul pulsante Solo
+Mixer	Solo on or off for all channel strips	Ctrl-click the Solo button	Solo attivo o no per tutti i channel strip	Ctrl+clic sul pulsante Solo
+Mixer	Mute the channel strip and unmute all others	Alt-click the Mute button	Mute del channel strip, togli il mute dagli altri	Alt+clic sul pulsante Mute
+Mixer	Mute on or off for all channel strips (except output and master)	Ctrl-click the Mute button	Mute attivo o no per tutti i channel strip (tranne uscite e master)	Ctrl+clic sul pulsante Mute
+Mixer	Adjust without affecting the selection or the group	Shift while dragging or clicking	Regola senza toccare la selezione o il gruppo	Maiusc mentre trascini o fai clic
+Mixer	Turn a plug-in on or off (bypass)	Alt-click the center of the plug-in slot	Accendi o spegni un plug-in (bypass)	Alt+clic al centro dello slot del plug-in
+Mixer	Copy a plug-in to another channel strip	Alt while dragging the plug-in between channel strips	Copia un plug-in in un altro channel strip	Alt mentre trascini il plug-in tra i channel strip
+Mixer	Add the EQ plug-in	Click the empty EQ display	Aggiungi il plug-in EQ	Clic sul display EQ vuoto
+Mixer	Show/hide the window of the EQ in the highest slot	Click the loaded EQ display	Mostra/nascondi la finestra dell'EQ nello slot più alto	Clic sul display EQ occupato
+Mixer	Add the EQ plug-in in the top slot	Alt-click the empty EQ display	Aggiungi l'EQ nel primo slot	Alt+clic sul display EQ vuoto
+Mixer	Remove the EQ in the highest slot	Ctrl-click the loaded EQ display	Togli l'EQ dallo slot più alto	Ctrl+clic sul display EQ occupato
+Mixer	Add the Compressor plug-in	Click the empty gain reduction meter	Aggiungi il compressore	Clic sul misuratore di riduzione del guadagno vuoto
+Mixer	Add the Compressor in the top slot	Alt-click the empty gain reduction meter	Aggiungi il compressore nel primo slot	Alt+clic sul misuratore di riduzione vuoto
+Mixer	Show/hide the window of the compressor or limiter	Click the loaded gain reduction meter	Mostra/nascondi la finestra del compressore o del limiter	Clic sul misuratore di riduzione occupato
+Mixer	Remove the compressor or limiter in the highest slot	Ctrl-click the loaded gain reduction meter	Togli il compressore o il limiter dallo slot più alto	Ctrl+clic sul misuratore di riduzione occupato
+Mixer	Remove a plug-in or a send	Ctrl-click the plug-in or send button	Togli un plug-in o una mandata	Ctrl+clic sul pulsante del plug-in o della mandata
+Mixer	Assign the channel strip to the last assigned group	Alt-click the Group slot	Assegna il channel strip all'ultimo gruppo	Alt+clic sullo slot Gruppo
+Mixer	Show the legacy category in the plug-in menu	Alt-click the plug-in slot pop-up menu	Mostra la categoria dei plug-in legacy	Alt+clic sul menu dello slot del plug-in
+Mixer	Set the automation mode on all channel strips	Alt-click the Automation Mode button and choose	Imposta la modalità automazione su tutti i channel strip	Alt+clic sul pulsante Modalità automazione e scegli
+Mixer	Swap left and right channels	Ctrl-click the stereo pan knob	Scambia i canali sinistro e destro	Ctrl+clic sulla manopola del pan stereo
+Mixer	Scroll to the destination channel strip and flash it	Shift-click the Output, Send or VCA slot	Scorri al channel strip di destinazione e fallo lampeggiare	Maiusc+clic sullo slot Uscita, Mandata o VCA
+Mixer	Select or deselect a channel strip keeping the others	Ctrl-click the channel strip	Seleziona o deseleziona un channel strip lasciando gli altri	Ctrl+clic sul channel strip
+Mixer	Select a range of channel strips	Shift-click the channel strip	Seleziona un intervallo di channel strip	Maiusc+clic sul channel strip
+Mixer	Expand or collapse all track stacks	Alt-click a track stack disclosure arrow	Apri o chiudi tutti gli stack di tracce	Alt+clic sul triangolo di uno stack
+Mixer	Show only one channel strip type	Alt-click a filter button	Mostra un solo tipo di channel strip	Alt+clic su un pulsante filtro
+Mixer	Assign sequential inputs or outputs to the selected channel strips	Alt while choosing an input or output	Assegna ingressi o uscite consecutivi ai channel strip selezionati	Alt mentre scegli un ingresso o un'uscita
+Mixer	Rename a channel strip without selecting it	Ctrl while double-clicking the channel strip name	Rinomina un channel strip senza selezionarlo	Ctrl con doppio clic sul nome del channel strip
+Environment	Show the hidden menu item Open MIDI Environment	Alt-click the Window menu	Mostra la voce nascosta Apri Environment MIDI	Alt+clic sul menu Finestra
+Environment	Move the selected object to the chosen layer	Alt while choosing a layer from the Layer menu	Sposta l'oggetto selezionato nel livello scelto	Alt mentre scegli un livello dal menu Livello
+PianoRoll	Adjust velocity (temporary Velocity tool)	Ctrl (with Ctrl+Alt) while dragging vertically on a note	Regola la velocity (strumento Velocity temporaneo)	Ctrl con Ctrl+Alt mentre trascini in verticale su una nota
+PianoRoll	Drag velocity to the maximum or minimum	Alt while dragging notes vertically with the Velocity tool	Porta la velocity al massimo o al minimo	Alt mentre trascini le note in verticale con lo strumento Velocity
+PianoRoll	Move notes in finer increments	Ctrl+Alt while dragging notes	Sposta le note a passi più fini	Ctrl+Alt mentre trascini le note
+PianoRoll	Move velocity lines in finer increments	Ctrl+Alt while dragging a velocity line	Sposta le linee di velocity a passi più fini	Ctrl+Alt mentre trascini una linea di velocity
+PianoRoll	Add a note exactly at the click, ignoring Snap	Ctrl+Alt+Shift while clicking with the Pencil tool	Aggiungi una nota esattamente nel punto cliccato, senza aggancio	Ctrl+Alt+Maiusc con un clic dello strumento Matita
+PianoRoll	Add multiple notes	Shift while dragging with the Pencil tool	Aggiungi più note	Maiusc mentre trascini con lo strumento Matita
+PianoRoll	Move notes in ticks	Ctrl+Alt+Shift after dragging notes	Sposta le note per tick	Ctrl+Alt+Maiusc dopo aver trascinato le note
+PianoRoll	Adjust the selected notes to the same length	Alt+Shift while dragging notes	Porta le note selezionate alla stessa lunghezza	Alt+Maiusc mentre trascini le note
+PianoRoll	Adjust the selected notes to the same velocity	Alt+Shift while dragging with the Velocity tool	Porta le note selezionate alla stessa velocity	Alt+Maiusc mentre trascini con lo strumento Velocity
+PianoRoll	Select all notes of the clicked pitches	Shift-click multiple keyboard keys	Seleziona tutte le note delle altezze cliccate	Maiusc+clic su più tasti della tastiera
+PianoRoll	Align the ends of all selected notes	Shift while dragging the ends of multiple selected notes	Allinea la fine di tutte le note selezionate	Maiusc mentre trascini la fine di più note selezionate
+PianoRoll	Add multiple notes with the same pitch and timing	Shift while dragging horizontally with the Brush tool	Aggiungi più note con la stessa altezza e lo stesso tempo	Maiusc mentre trascini in orizzontale con lo strumento Pennello
+PianoRoll	Open the Score Editor with that note selected	Alt while double-clicking a note	Apri l'editor partitura con la nota selezionata	Alt con doppio clic su una nota
+PianoRoll	Change velocity in smaller increments	Shift while dragging the Velocity slider of the local inspector	Cambia la velocity a passi più piccoli	Maiusc mentre trascini il cursore Velocity dell'inspector locale
+Score	Adjust the velocity of the note	Ctrl while dragging up or down on a note	Regola la velocity della nota	Ctrl mentre trascini in su o in giù una nota
+Score	Copy a note or symbol in the same region	Alt while dragging a note or symbol on a staff	Copia una nota o un simbolo nella stessa regione	Alt mentre trascini una nota o un simbolo sul pentagramma
+Score	Drag a symbol or note from the part box to any position	Alt while dragging from the part box	Trascina un simbolo o una nota dal riquadro delle parti in qualsiasi punto	Alt mentre trascini dal riquadro delle parti
+Score	Move global text vertically or horizontally	Shift while dragging text with the Pointer tool	Sposta il testo globale in verticale o in orizzontale	Maiusc mentre trascini il testo con il puntatore
+Score	Open the Event List with that note selected	Alt while double-clicking a note	Apri la lista eventi con la nota selezionata	Alt con doppio clic su una nota
+EventList	Override the maximum or minimum value limit	Alt while dragging the parameter value	Supera il limite massimo o minimo del valore	Alt mentre trascini il valore del parametro
+EventList	Set the same value for all selected events	Alt+Shift while dragging the parameter value	Imposta lo stesso valore per tutti gli eventi selezionati	Alt+Maiusc mentre trascini il valore del parametro
+EventList	Change values in larger increments	Shift while dragging a value field	Cambia i valori a passi più grandi	Maiusc mentre trascini un campo valore
+StepEditor	Select multiple steps	Shift-click individual steps	Seleziona più passi	Maiusc+clic sui singoli passi
+StepEditor	Select all steps of the clicked lanes	Shift-click one or more lane names	Seleziona tutti i passi delle corsie cliccate	Maiusc+clic sul nome di una o più corsie
+StepEditor	Select multiple contiguous steps	Shift while dragging across steps	Seleziona più passi contigui	Maiusc mentre trascini sui passi
+StepSequencer	Turn steps on or off	Ctrl-click steps in Value or Velocity mode	Accendi o spegni i passi	Ctrl+clic sui passi in modalità Valore o Velocity
+StepSequencer	Select steps	Shift-click steps (any mode except Loop Start/End)	Seleziona i passi	Maiusc+clic sui passi (tranne in Inizio/fine loop)
+StepSequencer	Tie steps together	Ctrl+Alt while dragging a step onto the adjacent steps	Lega i passi tra loro	Ctrl+Alt mentre trascini un passo su quelli vicini
+StepSequencer	Untie tied steps	Ctrl+Alt-click a tied step	Sciogli i passi legati	Ctrl+Alt+clic su un passo legato
+StepSequencer	Reset the displayed parameter of a step	Alt-click a step	Riporta il parametro del passo al valore predefinito	Alt+clic su un passo
+StepSequencer	Reset the displayed parameter of the dragged-over steps	Alt while dragging across steps	Riporta il parametro dei passi attraversati al valore predefinito	Alt mentre trascini sui passi
+StepSequencer	Show or hide all subrows	Alt-click a row disclosure arrow	Mostra o nascondi tutte le sottorighe	Alt+clic sul triangolo di una riga
+Flex	Move a flex marker without time stretching	Alt while dragging a flex marker	Sposta un marcatore flex senza allungamento temporale	Alt mentre trascini un marcatore flex
+Flex	Set all tracks to the chosen Flex mode	Shift-click a choice in the Flex pop-up menu	Imposta tutte le tracce sulla modalità Flex scelta	Maiusc+clic su una voce del menu Flex
+AudioFileEditor	Move the selection border closest to the click	Shift-click the waveform	Sposta il bordo della selezione più vicino al clic	Maiusc+clic sulla forma d'onda
+AudioFileEditor	Move the selection border farthest from the click	Alt+Shift-click the waveform	Sposta il bordo della selezione più lontano dal clic	Alt+Maiusc+clic sulla forma d'onda
+AudioFileEditor	Move the waveform selection left or right	Alt while dragging the selection	Sposta la selezione a sinistra o a destra	Alt mentre trascini la selezione
+AudioFileEditor	Scrub and extend the selection to the scrubbed area	Alt while dragging with the Solo tool	Fai lo scrubbing ed estendi la selezione	Alt mentre trascini con lo strumento Solo
+SmartTempo	Toggle a curve segment between straight and bendable dotted line	Alt-click the curve in the parameter graph	Alterna un segmento tra linea retta e linea tratteggiata curvabile	Alt+clic sulla curva nel grafico dei parametri
+SmartTempo	Bypass snapping in the Beat or Downbeat field	Ctrl+Alt-drag	Ignora l'aggancio nel campo Battito o Battere	Ctrl+Alt+trascina
+SurroundPanner	Lock the Diversity value	Alt while dragging the puck	Blocca il valore Diversità	Alt mentre trascini il puck
+SurroundPanner	Lock the Angle value	Alt+Shift while dragging the puck	Blocca il valore Angolo	Alt+Maiusc mentre trascini il puck
+ChannelEQ	Change the Q value	Ctrl+Alt while dragging a control point or the background vertically	Cambia il valore Q	Ctrl+Alt mentre trascini in verticale un punto o lo sfondo
+ChannelEQ	Restrict the drag direction	Press Ctrl, then drag vertically or horizontally	Limita la direzione di trascinamento	Premi Ctrl, poi trascina in verticale o in orizzontale
+Reverb	Change the Q value in the Output EQ display	Ctrl+Alt while dragging a control point or the background vertically	Cambia il valore Q nel display EQ di uscita	Ctrl+Alt mentre trascini in verticale un punto o lo sfondo
+Reverb	Restrict the drag direction	Press Ctrl, then drag vertically or horizontally	Limita la direzione di trascinamento	Premi Ctrl, poi trascina in verticale o in orizzontale
+Sampler	Move loop start and loop end together	Alt while dragging the loop start or end marker	Sposta insieme inizio e fine del loop	Alt mentre trascini il marcatore di inizio o fine loop
+Sampler	Move fade-in and fade-out together	Alt while dragging the fade-in or fade-out marker	Sposta insieme fade-in e fade-out	Alt mentre trascini il marcatore di fade-in o fade-out

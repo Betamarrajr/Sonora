@@ -1,0 +1,155 @@
+{
+ "plugin": "Tape Delay",
+ "finestra": [
+  [
+   808,
+   295
+  ],
+  [
+   430,
+   762
+  ]
+ ],
+ "parametri": [
+  {
+   "nome": "Feedback",
+   "tipo": "cursore",
+   "valore": 61,
+   "testo": "61 %",
+   "min": 0,
+   "max": 200
+  },
+  {
+   "nome": "High Cut",
+   "tipo": "cursore",
+   "valore": 74,
+   "testo": "1500 Hz",
+   "min": 0,
+   "max": 119
+  },
+  {
+   "nome": "Low Cut",
+   "tipo": "cursore",
+   "valore": 56,
+   "testo": "520 Hz",
+   "min": 0,
+   "max": 119
+  },
+  {
+   "nome": "Tempo Sync",
+   "tipo": "radio",
+   "opzioni": [
+    "Free",
+    "Sync"
+   ],
+   "valore": "Sync"
+  },
+  {
+   "nome": "Note",
+   "tipo": "menu",
+   "valore": "1/4"
+  },
+  {
+   "nome": "Deviation",
+   "tipo": "cursore",
+   "valore": 102,
+   "testo": "0.00 %",
+   "min": 0,
+   "max": 252
+  },
+  {
+   "nome": "Smoothing",
+   "tipo": "cursore",
+   "valore": 4,
+   "testo": "40 ms",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Flutter Rate",
+   "tipo": "cursore",
+   "valore": 16,
+   "testo": "1.6 Hz",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Flutter Intensity",
+   "tipo": "cursore",
+   "valore": 13,
+   "testo": "13 %",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "LFO Rate",
+   "tipo": "cursore",
+   "valore": 19,
+   "testo": "0.38 Hz",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "LFO Intensity",
+   "tipo": "cursore",
+   "valore": 50,
+   "testo": "50 %",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Freeze",
+   "tipo": "casella",
+   "valore": 0
+  },
+  {
+   "nome": "Dry",
+   "tipo": "cursore",
+   "valore": 90,
+   "testo": "90 %",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Wet",
+   "tipo": "cursore",
+   "valore": 30,
+   "testo": "30 %",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Clip Threshold",
+   "tipo": "cursore",
+   "valore": 73,
+   "testo": "-5.4 dB",
+   "min": 0,
+   "max": 200
+  },
+  {
+   "nome": "Delay Time",
+   "tipo": "cursore",
+   "valore": 6665,
+   "testo": "666.6 ms",
+   "min": 0,
+   "max": 9223372036854776000
+  },
+  {
+   "nome": "Tape Head Mode",
+   "tipo": "radio",
+   "opzioni": [
+    "Clean",
+    "Diffuse"
+   ],
+   "valore": "Clean"
+  },
+  {
+   "nome": "Sync Time",
+   "tipo": "cursore",
+   "valore": 900,
+   "testo": "0.25",
+   "min": 0,
+   "max": 1800
+  }
+ ]
+}

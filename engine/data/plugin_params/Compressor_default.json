@@ -1,0 +1,189 @@
+{
+ "plugin": "Compressor",
+ "finestra": [
+  [
+   808,
+   295
+  ],
+  [
+   430,
+   822
+  ]
+ ],
+ "parametri": [
+  {
+   "nome": "Catena laterale",
+   "tipo": "menu",
+   "valore": "Preset di default"
+  },
+  {
+   "nome": "Threshold",
+   "tipo": "cursore",
+   "valore": 60,
+   "testo": "-20.0 dB",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Ratio",
+   "tipo": "cursore",
+   "valore": 18,
+   "testo": "2.1:1",
+   "min": 0,
+   "max": 85
+  },
+  {
+   "nome": "Attack",
+   "tipo": "cursore",
+   "valore": 30,
+   "testo": "15.0 ms",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "Release",
+   "tipo": "cursore",
+   "valore": 40,
+   "testo": "51.0 ms",
+   "min": 0,
+   "max": 119
+  },
+  {
+   "nome": "Make Up",
+   "tipo": "cursore",
+   "valore": 40,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 110
+  },
+  {
+   "nome": "Knee",
+   "tipo": "cursore",
+   "valore": 7,
+   "testo": "0.7",
+   "min": 0,
+   "max": 10
+  },
+  {
+   "nome": "Peak/RMS",
+   "tipo": "radio",
+   "opzioni": [
+    "Peak",
+    "RMS"
+   ],
+   "valore": "RMS"
+  },
+  {
+   "nome": "Auto Gain",
+   "tipo": "menu",
+   "valore": "-12 dB"
+  },
+  {
+   "nome": "Distortion",
+   "tipo": "menu",
+   "valore": "Off"
+  },
+  {
+   "nome": "Circuit Type",
+   "tipo": "menu",
+   "valore": "Platinum Digital"
+  },
+  {
+   "nome": "Side Chain Detection",
+   "tipo": "radio",
+   "opzioni": [
+    "Max",
+    "Sum"
+   ],
+   "valore": "Max"
+  },
+  {
+   "nome": "Limiter Threshold",
+   "tipo": "cursore",
+   "valore": 100,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "nome": "State",
+   "tipo": "menu",
+   "valore": "Off"
+  },
+  {
+   "nome": "Mode",
+   "tipo": "menu",
+   "valore": "LP"
+  },
+  {
+   "nome": "Frequency",
+   "tipo": "cursore",
+   "valore": 105,
+   "testo": "7040.0 Hz",
+   "min": 0,
+   "max": 123
+  },
+  {
+   "nome": "Q",
+   "tipo": "cursore",
+   "valore": 6,
+   "testo": "1.00",
+   "min": 0,
+   "max": 20
+  },
+  {
+   "nome": "Gain",
+   "tipo": "cursore",
+   "valore": 48,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 9223372036854776000
+  },
+  {
+   "nome": "Mix",
+   "tipo": "cursore",
+   "valore": 200,
+   "testo": "100.0 %",
+   "min": 0,
+   "max": 200
+  },
+  {
+   "nome": "Gain Reduction",
+   "tipo": "cursore",
+   "valore": 0,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 9223372036854776000
+  },
+  {
+   "nome": "Input Gain",
+   "tipo": "cursore",
+   "valore": 60,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 120
+  },
+  {
+   "nome": "Output Gain",
+   "tipo": "cursore",
+   "valore": 60,
+   "testo": "0.0 dB",
+   "min": 0,
+   "max": 120
+  },
+  {
+   "nome": "Display Select",
+   "tipo": "radio",
+   "opzioni": [
+    "Meter",
+    "Graph"
+   ],
+   "valore": "Meter"
+  },
+  {
+   "nome": "View Select",
+   "tipo": "menu",
+   "valore": "Output"
+  }
+ ]
+}

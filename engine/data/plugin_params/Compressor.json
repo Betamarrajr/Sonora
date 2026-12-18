@@ -1,0 +1,310 @@
+{
+ "plugin": "Compressor",
+ "finestra": {
+  "editor_pt": [
+   1028,
+   796
+  ],
+  "controlli_pt": [
+   430,
+   822
+  ]
+ },
+ "fonte": "vista Controlli (accessibilita') + scansione Compressor_scan.json + screenshot/plugin_Compressor_*.png",
+ "affidabilita": "A",
+ "editor_default": "tipo di circuito Platinum Digital (7 pulsanti in alto), meter a lancetta con schede Meter/Graph, Auto Gain -12 dB, Release AUTO acceso, Limiter con pulsante ON (parametro Limiter On = 0), Side Chain/Output in alto a destra, meter ingresso e uscita da +3 a -60",
+ "intestazione": {
+  "Catena laterale": {
+   "default": "Interno",
+   "opzioni": [
+    "Interno",
+    "Ingresso ▸",
+    "Strum. ▸",
+    "Bus ▸"
+   ],
+   "file": "ax/menu/popup_IT_plugin_catena_laterale.json"
+  }
+ },
+ "parametri": [
+  {
+   "nome_it": "Threshold",
+   "nome_en": "Threshold",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "-20.0 dB",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: dB = -50 + 0.5*i (0..100)",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Ratio",
+   "nome_en": "Ratio",
+   "tipo": "cursore",
+   "default": 18,
+   "default_testo": "2.1:1",
+   "min": 0,
+   "max": 85,
+   "step": 1,
+   "legge": "circa 5^(i/40) (1:1..30:1) ma il testo e' arrotondato in modo non uniforme: USARE LA TABELLA della scansione",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Attack",
+   "nome_en": "Attack",
+   "tipo": "cursore",
+   "default": 30,
+   "default_testo": "15.0 ms",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "a tratti: 0..40 passo 0.5 ms (0-20 ms), 40..100 passo 3 ms (20-200 ms)",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Release",
+   "nome_en": "Release",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "51.0 ms",
+   "min": 0,
+   "max": 119,
+   "step": 1,
+   "legge": "circa 5 ms * 2^(i/12) (5..5000 ms) con arrotondamenti: USARE LA TABELLA",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Make Up",
+   "nome_en": "Make Up",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 110,
+   "step": 1,
+   "legge": "a tratti: 0..80 passo 0.5 dB (-20..+20), 80..110 passo 1 dB (+20..+50)",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Knee",
+   "nome_en": "Knee",
+   "tipo": "cursore",
+   "default": 7,
+   "default_testo": "0.7",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "legge": "lineare: 0.1*i (0..1.0)",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Peak/RMS",
+   "nome_en": "Peak/RMS",
+   "tipo": "radio",
+   "default": "RMS",
+   "opzioni": [
+    "Peak",
+    "RMS"
+   ]
+  },
+  {
+   "nome_it": "Auto Gain",
+   "nome_en": "Auto Gain",
+   "tipo": "menu",
+   "default": "-12 dB",
+   "opzioni": [
+    "Off",
+    "0 dB",
+    "-12 dB"
+   ]
+  },
+  {
+   "nome_it": "Distortion",
+   "nome_en": "Distortion",
+   "tipo": "menu",
+   "default": "Off",
+   "opzioni": [
+    "Off",
+    "Soft",
+    "Hard",
+    "Clip"
+   ]
+  },
+  {
+   "nome_it": "Circuit Type",
+   "nome_en": "Circuit Type",
+   "tipo": "menu",
+   "default": "Platinum Digital",
+   "opzioni": [
+    "Platinum Digital",
+    "Studio VCA",
+    "Studio FET",
+    "Classic VCA",
+    "Vintage VCA",
+    "Vintage FET",
+    "Vintage Opto"
+   ]
+  },
+  {
+   "nome_it": "Side Chain Detection",
+   "nome_en": "Side Chain Detection",
+   "tipo": "radio",
+   "default": "Max",
+   "opzioni": [
+    "Max",
+    "Sum"
+   ]
+  },
+  {
+   "nome_it": "Limiter Threshold",
+   "nome_en": "Limiter Threshold",
+   "tipo": "cursore",
+   "default": 100,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: dB = -10 + 0.1*i",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Limiter On",
+   "nome_en": "Limiter On",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Auto Release",
+   "nome_en": "Auto Release",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "State",
+   "nome_en": "State",
+   "tipo": "menu",
+   "default": "Off",
+   "opzioni": [
+    "Off",
+    "Listen",
+    "On"
+   ]
+  },
+  {
+   "nome_it": "Mode",
+   "nome_en": "Mode",
+   "tipo": "menu",
+   "default": "LP",
+   "opzioni": [
+    "LP",
+    "BP",
+    "HP",
+    "Par EQ",
+    "Hi Shelf"
+   ]
+  },
+  {
+   "nome_it": "Frequency",
+   "nome_en": "Frequency",
+   "tipo": "cursore",
+   "default": 105,
+   "default_testo": "7040.0 Hz",
+   "min": 0,
+   "max": 123,
+   "step": 1,
+   "legge": "note musicali: Hz = 16.3516 * 2^(i/12) (C0..), default 105 = 7040 Hz (A8); testo con 5 cifre significative",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Q",
+   "nome_en": "Q",
+   "tipo": "cursore",
+   "default": 6,
+   "default_testo": "1.00",
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "legge": "circa 0.5*10^(i/20) (0.50..5.00), sotto 1 due decimali, da 1 in su arrotondato a 0.1: USARE LA TABELLA",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Gain",
+   "nome_en": "Gain",
+   "tipo": "cursore",
+   "default": 48,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 9223372036854776000,
+   "step": 1,
+   "legge": null,
+   "sola_lettura": true,
+   "nota": "Gain del filtro della catena laterale: disattivo finche' State=Off o Mode non e' Par EQ/Hi Shelf"
+  },
+  {
+   "nome_it": "Mix",
+   "nome_en": "Mix",
+   "tipo": "cursore",
+   "default": 200,
+   "default_testo": "100.0 %",
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "legge": "lineare: % = 0.5*i",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Gain Reduction",
+   "nome_en": "Gain Reduction",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 9223372036854776000,
+   "step": 1,
+   "legge": null,
+   "sola_lettura": false,
+   "nota": "indicatore in sola lettura (meter di riduzione)"
+  },
+  {
+   "nome_it": "Input Gain",
+   "nome_en": "Input Gain",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 120,
+   "step": 1,
+   "legge": "lineare: dB = -30 + 0.5*i",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Output Gain",
+   "nome_en": "Output Gain",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 120,
+   "step": 1,
+   "legge": "lineare: dB = -30 + 0.5*i",
+   "sola_lettura": false
+  },
+  {
+   "nome_it": "Display Select",
+   "nome_en": "Display Select",
+   "tipo": "radio",
+   "default": "Meter",
+   "opzioni": [
+    "Meter",
+    "Graph"
+   ]
+  },
+  {
+   "nome_it": "View Select",
+   "nome_en": "View Select",
+   "tipo": "menu",
+   "default": "Output"
+  }
+ ]
+}

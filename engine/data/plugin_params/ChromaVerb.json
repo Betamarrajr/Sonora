@@ -1,0 +1,664 @@
+{
+ "plugin": "ChromaVerb",
+ "finestra": {
+  "editor_pt": [
+   1028,
+   796
+  ],
+  "controlli_pt": [
+   430,
+   822
+  ]
+ },
+ "affidabilita": "A",
+ "fonte": "vista Controlli (accessibilita') + scansioni ChromaVerb_scan*.json + screenshot/plugin_ChromaVerb_*.png",
+ "editor_default": "algoritmo Room; schede MAIN/DETAILS; grafico Damping EQ 20 Hz-20 kHz con scala 0-200% a sinistra e tempo di decadimento a destra (0.2-2.2 s); manopole Attack 0%, Size 60%, Density 60%, Decay 1.10 s (0.3-100, pulsante sync a nota e Freeze), Distance 50%, Predelay 8 ms con pulsante sync; fader Dry 100% e Wet 50%; colore di accento arancio",
+ "note": [
+  "Logic si era chiuso durante la prima scansione (13:13); ripetuta Predelay da sola senza problemi: causa probabile la sospensione del Mac, non il parametro"
+ ],
+ "parametri": [
+  {
+   "nome_it": "Dry",
+   "nome_en": "Dry",
+   "tipo": "cursore",
+   "default": 100,
+   "default_testo": "100 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan.json"
+  },
+  {
+   "nome_it": "Wet",
+   "nome_en": "Wet",
+   "tipo": "cursore",
+   "default": 50,
+   "default_testo": "50 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan.json"
+  },
+  {
+   "nome_it": "Room Type",
+   "nome_en": "Room Type",
+   "tipo": "menu",
+   "default": "Room",
+   "opzioni": [
+    "Room",
+    "Chamber",
+    "Concert Hall",
+    "Theatre",
+    "Synth Hall",
+    "Digital",
+    "Dark Room",
+    "Dense Room",
+    "Smooth Space",
+    "Vocal Hall",
+    "Reflective Hall",
+    "Strange Room",
+    "Airy",
+    "Bloomy"
+   ]
+  },
+  {
+   "nome_it": "Predelay",
+   "nome_en": "Predelay",
+   "tipo": "cursore",
+   "default": 8,
+   "default_testo": "8 ms",
+   "min": 0,
+   "max": 999,
+   "step": 1,
+   "legge": "lineare: ms = i (0..999)",
+   "scansione": "ChromaVerb_scan_Predelay.json"
+  },
+  {
+   "nome_it": "Predelay Sync",
+   "nome_en": "Predelay Sync",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Decay Time",
+   "nome_en": "Decay Time",
+   "tipo": "cursore",
+   "default": 80,
+   "default_testo": "1.10 s",
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "legge": "0.25..1.00 s a passi di 0.01 s, poi crescita esponenziale fino a 100 s con testo a 2 cifre significative: USARE LA TABELLA",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "DecayTime Sync",
+   "nome_en": "DecayTime Sync",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Attack",
+   "nome_en": "Attack",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "0 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Size",
+   "nome_en": "Size",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "60 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Density",
+   "nome_en": "Density",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "60 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Distance",
+   "nome_en": "Distance",
+   "tipo": "cursore",
+   "default": 50,
+   "default_testo": "50 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Early/Late Mix",
+   "nome_en": "Early/Late Mix",
+   "tipo": "cursore",
+   "default": 50,
+   "default_testo": "50 | 50",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: testo \"100-i | i\" (early | late)",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Width",
+   "nome_en": "Width",
+   "tipo": "cursore",
+   "default": 100,
+   "default_testo": "100 %",
+   "min": 0,
+   "max": null,
+   "step": 1,
+   "nota": "disattivato su istanza Mono (AX riporta un massimo non valido): da misurare su Mono->Stereo"
+  },
+  {
+   "nome_it": "Mono Maker",
+   "nome_en": "Mono Maker",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "Off",
+   "min": 0,
+   "max": null,
+   "step": 1,
+   "nota": "disattivato su istanza Mono (AX riporta un massimo non valido): da misurare su Mono->Stereo"
+  },
+  {
+   "nome_it": "Mono Maker Freq",
+   "nome_en": "Mono Maker Freq",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "20 Hz",
+   "min": 0,
+   "max": null,
+   "step": 1,
+   "nota": "disattivato su istanza Mono (AX riporta un massimo non valido): da misurare su Mono->Stereo"
+  },
+  {
+   "nome_it": "Freeze",
+   "nome_en": "Freeze",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Quality",
+   "nome_en": "Quality",
+   "tipo": "menu",
+   "default": "High",
+   "opzioni": [
+    "Low",
+    "High",
+    "Ultra"
+   ]
+  },
+  {
+   "nome_it": "Modulation Depth",
+   "nome_en": "Modulation Depth",
+   "tipo": "cursore",
+   "default": 25,
+   "default_testo": "25 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Modulation Speed",
+   "nome_en": "Modulation Speed",
+   "tipo": "cursore",
+   "default": 79,
+   "default_testo": "0.50 Hz",
+   "min": 0,
+   "max": 227,
+   "step": 1,
+   "legge": "circa 0.1*100^(i/227) (0.10..10.00 Hz): USARE LA TABELLA",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Modulation Source",
+   "nome_en": "Modulation Source",
+   "tipo": "menu",
+   "default": "Random",
+   "opzioni": [
+    "Sine",
+    "Random",
+    "Noise"
+   ]
+  },
+  {
+   "nome_it": "Modulation Smoothing",
+   "nome_en": "Modulation Smoothing",
+   "tipo": "cursore",
+   "default": 12,
+   "default_testo": "12 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Damping Low Shelf Freq",
+   "nome_en": "Damping Low Shelf Freq",
+   "tipo": "cursore",
+   "default": 163,
+   "default_testo": "210 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Damping Low Shelf Ratio",
+   "nome_en": "Damping Low Shelf Ratio",
+   "tipo": "cursore",
+   "default": 90,
+   "default_testo": "1.00 x",
+   "min": 0,
+   "max": 190,
+   "step": 1,
+   "legge": "lineare: x = 0.10 + 0.01*i (0.10..2.00)",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Damping Low Shelf Q",
+   "nome_en": "Damping Low Shelf Q",
+   "tipo": "cursore",
+   "default": 35,
+   "default_testo": "0.75",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "circa 0.1*20^(i/52): usare la tabella",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Damping Low Peak Freq",
+   "nome_en": "Damping Low Peak Freq",
+   "tipo": "cursore",
+   "default": 227,
+   "default_testo": "530 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping Low Peak Ratio",
+   "nome_en": "Damping Low Peak Ratio",
+   "tipo": "cursore",
+   "default": 65,
+   "default_testo": "0.75 x",
+   "min": 0,
+   "max": 190,
+   "step": 1,
+   "legge": "lineare: x = 0.10 + 0.01*i (0.10..2.00)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping Low Peak Q",
+   "nome_en": "Damping Low Peak Q",
+   "tipo": "cursore",
+   "default": 55,
+   "default_testo": "2.00",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Damping High Peak Freq",
+   "nome_en": "Damping High Peak Freq",
+   "tipo": "cursore",
+   "default": 318,
+   "default_testo": "1960 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping High Peak Ratio",
+   "nome_en": "Damping High Peak Ratio",
+   "tipo": "cursore",
+   "default": 60,
+   "default_testo": "0.70 x",
+   "min": 0,
+   "max": 190,
+   "step": 1,
+   "legge": "lineare: x = 0.10 + 0.01*i (0.10..2.00)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping High Peak Q",
+   "nome_en": "Damping High Peak Q",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "0.88",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping High Shelf Freq",
+   "nome_en": "Damping High Shelf Freq",
+   "tipo": "cursore",
+   "default": 389,
+   "default_testo": "5500 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping High Shelf Ratio",
+   "nome_en": "Damping High Shelf Ratio",
+   "tipo": "cursore",
+   "default": 78,
+   "default_testo": "0.88 x",
+   "min": 0,
+   "max": 190,
+   "step": 1,
+   "legge": "lineare: x = 0.10 + 0.01*i (0.10..2.00)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Damping High Shelf Q",
+   "nome_en": "Damping High Shelf Q",
+   "tipo": "cursore",
+   "default": 38,
+   "default_testo": "0.89",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "circa 0.1*20^(i/52): usare la tabella",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "EQ On/Off",
+   "nome_en": "EQ On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Low Cut On/Off",
+   "nome_en": "Low Cut On/Off",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Low Cut Freq",
+   "nome_en": "Low Cut Freq",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "20.0 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Low Cut Order",
+   "nome_en": "Low Cut Order",
+   "tipo": "radio",
+   "default": "12dB/Oct",
+   "opzioni": [
+    "6dB/Oct",
+    "12dB/Oct"
+   ]
+  },
+  {
+   "nome_it": "Low Cut Q",
+   "nome_en": "Low Cut Q",
+   "tipo": "cursore",
+   "default": 36,
+   "default_testo": "0.71",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Low Shelf On/Off",
+   "nome_en": "Low Shelf On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Low Shelf Freq",
+   "nome_en": "Low Shelf Freq",
+   "tipo": "cursore",
+   "default": 160,
+   "default_testo": "200 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Low Shelf Gain",
+   "nome_en": "Low Shelf Gain",
+   "tipo": "cursore",
+   "default": 48,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 96,
+   "step": 1,
+   "legge": "lineare: dB = -24 + 0.5*i",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Low Shelf Q",
+   "nome_en": "Low Shelf Q",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "1.00",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "circa 0.1*20^(i/52): usare la tabella",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "Low Peak On/Off",
+   "nome_en": "Low Peak On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Low Peak Freq",
+   "nome_en": "Low Peak Freq",
+   "tipo": "cursore",
+   "default": 223,
+   "default_testo": "500 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Low Peak Gain",
+   "nome_en": "Low Peak Gain",
+   "tipo": "cursore",
+   "default": 48,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 96,
+   "step": 1,
+   "legge": "lineare: dB = -24 + 0.5*i",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Low Peak Q",
+   "nome_en": "Low Peak Q",
+   "tipo": "cursore",
+   "default": 33,
+   "default_testo": "0.60",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "ChromaVerb_scan2.json"
+  },
+  {
+   "nome_it": "High Peak On/Off",
+   "nome_en": "High Peak On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "High Peak Freq",
+   "nome_en": "High Peak Freq",
+   "tipo": "cursore",
+   "default": 319,
+   "default_testo": "2000 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Peak Gain",
+   "nome_en": "High Peak Gain",
+   "tipo": "cursore",
+   "default": 48,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 96,
+   "step": 1,
+   "legge": "lineare: dB = -24 + 0.5*i",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Peak Q",
+   "nome_en": "High Peak Q",
+   "tipo": "cursore",
+   "default": 33,
+   "default_testo": "0.60",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Shelf On/Off",
+   "nome_en": "High Shelf On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "High Shelf Freq",
+   "nome_en": "High Shelf Freq",
+   "tipo": "cursore",
+   "default": 383,
+   "default_testo": "5000 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Shelf Gain",
+   "nome_en": "High Shelf Gain",
+   "tipo": "cursore",
+   "default": 48,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 96,
+   "step": 1,
+   "legge": "lineare: dB = -24 + 0.5*i",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Shelf Q",
+   "nome_en": "High Shelf Q",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "1.00",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "circa 0.1*20^(i/52): usare la tabella",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Cut On/Off",
+   "nome_en": "High Cut On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "High Cut Freq",
+   "nome_en": "High Cut Freq",
+   "tipo": "cursore",
+   "default": 433,
+   "default_testo": "10400 Hz",
+   "min": 0,
+   "max": 479,
+   "step": 1,
+   "legge": "Hz = 20 * 1000^(i/479) (20 Hz..20 kHz), testo: 1 decimale sotto 100 Hz, intero sopra; 0 scarti",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "High Cut Order",
+   "nome_en": "High Cut Order",
+   "tipo": "radio",
+   "default": "12dB/Oct",
+   "opzioni": [
+    "6dB/Oct",
+    "12dB/Oct"
+   ]
+  },
+  {
+   "nome_it": "High Cut Q",
+   "nome_en": "High Cut Q",
+   "tipo": "cursore",
+   "default": 36,
+   "default_testo": "0.71",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "circa 0.1*1000^(i/127) come Channel EQ: usare la tabella (arrotondamento a 2 cifre significative)",
+   "scansione": "stessa legge di un parametro scansionato dello stesso tipo"
+  },
+  {
+   "nome_it": "Visualizer",
+   "nome_en": "Visualizer",
+   "tipo": "casella",
+   "default": 1
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "plugin": "Tape Delay",
+ "finestra": {
+  "editor_pt": [
+   772,
+   629
+  ],
+  "vista_default": "75%",
+  "controlli_pt": [
+   430,
+   762
+  ]
+ },
+ "affidabilita": "A",
+ "fonte": "vista Controlli (accessibilita') + TapeDelay_scan.json + screenshot/plugin_TapeDelay_*.png",
+ "editor_default": "sezioni DELAY (Tempo Sync acceso, Delay Time 666.6 ms in grigio, Note 1/4, Deviation 0.00%, pulsanti :2 e x2, Smoothing 40 ms), CHARACTER (Clip Threshold -5.4 dB, Spread 0, Tape Head Mode Clean/Diffuse, Low Cut 520 Hz e High Cut 1500 Hz su un unico cursore a due maniglie), FEEDBACK (61%, Freeze OFF), MODULATION (LFO Rate 0.38 Hz, LFO Intensity 50%, Flutter Rate 1.6 Hz, Flutter Intensity 13%), OUTPUT (Dry 90%, Wet 30%); colore di accento verde acqua",
+ "parametri": [
+  {
+   "nome_it": "Feedback",
+   "nome_en": "Feedback",
+   "tipo": "cursore",
+   "default": 61,
+   "default_testo": "61 %",
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "legge": "a tratti: 0..110 passo 1% (0-110%), 110..120 passo 2% (110-130%), 120..186 passo 5% (130-460%), 186..200 passo 10% (460-600%) — valori sopra 100% letti da Logic, da confermare con misura audio"
+  },
+  {
+   "nome_it": "High Cut",
+   "nome_en": "High Cut",
+   "tipo": "cursore",
+   "default": 74,
+   "default_testo": "1500 Hz",
+   "min": 0,
+   "max": 119,
+   "step": 1,
+   "legge": "circa 20*1000^(i/119), testo a 2 cifre significative: USARE LA TABELLA"
+  },
+  {
+   "nome_it": "Low Cut",
+   "nome_en": "Low Cut",
+   "tipo": "cursore",
+   "default": 56,
+   "default_testo": "520 Hz",
+   "min": 0,
+   "max": 119,
+   "step": 1,
+   "legge": "circa 20*1000^(i/119), testo a 2 cifre significative: USARE LA TABELLA"
+  },
+  {
+   "nome_it": "Tempo Sync",
+   "nome_en": "Tempo Sync",
+   "tipo": "radio",
+   "default": "Sync",
+   "opzioni": [
+    "Free",
+    "Sync"
+   ]
+  },
+  {
+   "nome_it": "Note",
+   "nome_en": "Note",
+   "tipo": "menu",
+   "default": "1/4",
+   "opzioni": [
+    "1/16 triplet",
+    "1/32 dotted",
+    "1/16",
+    "1/8 triplet",
+    "1/16 dotted",
+    "1/8",
+    "1/4 triplet",
+    "1/8 dotted",
+    "1/4",
+    "1/2 triplet",
+    "1/4 dotted",
+    "1/2",
+    "1/1 triplet",
+    "1/2 dotted",
+    "1/1",
+    "2/1 triplet",
+    "1/1 dotted"
+   ]
+  },
+  {
+   "nome_it": "Deviation",
+   "nome_en": "Deviation",
+   "tipo": "cursore",
+   "default": 102,
+   "default_testo": "0.00 %",
+   "min": 0,
+   "max": 252,
+   "step": 1,
+   "legge": "lineare: % = (i-102)/3, testo con segno e 2 decimali"
+  },
+  {
+   "nome_it": "Smoothing",
+   "nome_en": "Smoothing",
+   "tipo": "cursore",
+   "default": 4,
+   "default_testo": "40 ms",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: ms = 10*i"
+  },
+  {
+   "nome_it": "Flutter Rate",
+   "nome_en": "Flutter Rate",
+   "tipo": "cursore",
+   "default": 16,
+   "default_testo": "1.6 Hz",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: Hz = 0.1*i"
+  },
+  {
+   "nome_it": "Flutter Intensity",
+   "nome_en": "Flutter Intensity",
+   "tipo": "cursore",
+   "default": 13,
+   "default_testo": "13 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i"
+  },
+  {
+   "nome_it": "LFO Rate",
+   "nome_en": "LFO Rate",
+   "tipo": "cursore",
+   "default": 19,
+   "default_testo": "0.38 Hz",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "a tratti: 0..50 passo 0.02 Hz (0-1 Hz), 50..100 passo 0.18 Hz (1-10 Hz)"
+  },
+  {
+   "nome_it": "LFO Intensity",
+   "nome_en": "LFO Intensity",
+   "tipo": "cursore",
+   "default": 50,
+   "default_testo": "50 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i"
+  },
+  {
+   "nome_it": "Freeze",
+   "nome_en": "Freeze",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Dry",
+   "nome_en": "Dry",
+   "tipo": "cursore",
+   "default": 90,
+   "default_testo": "90 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i"
+  },
+  {
+   "nome_it": "Wet",
+   "nome_en": "Wet",
+   "tipo": "cursore",
+   "default": 30,
+   "default_testo": "30 %",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "legge": "lineare: % = i"
+  },
+  {
+   "nome_it": "Clip Threshold",
+   "nome_en": "Clip Threshold",
+   "tipo": "cursore",
+   "default": 73,
+   "default_testo": "-5.4 dB",
+   "min": 0,
+   "max": 200,
+   "step": 1,
+   "legge": "lineare: dB = -20 + 0.2*i"
+  },
+  {
+   "nome_it": "Delay Time",
+   "nome_en": "Delay Time",
+   "tipo": "cursore",
+   "default": 6665,
+   "default_testo": "666.6 ms",
+   "min": 0,
+   "max": null,
+   "step": 1,
+   "legge": null,
+   "nota": "disattivato mentre Tempo Sync e' attivo (default); mostra 666.6 ms in grigio"
+  },
+  {
+   "nome_it": "Tape Head Mode",
+   "nome_en": "Tape Head Mode",
+   "tipo": "radio",
+   "default": "Clean",
+   "opzioni": [
+    "Clean",
+    "Diffuse"
+   ]
+  },
+  {
+   "nome_it": "Sync Time",
+   "nome_en": "Sync Time",
+   "tipo": "cursore",
+   "default": 900,
+   "default_testo": "0.25",
+   "min": 0,
+   "max": 1800,
+   "step": 1,
+   "legge": "parametro nascosto (frazione di intero 0.03..2.25, default 900 = 0.25 = 1/4): USARE LA TABELLA; in pratica si sceglie con il menu Note"
+  },
+  {
+   "nome_it": "Spread",
+   "nome_en": "Spread",
+   "tipo": "cursore",
+   "nota": "solo in istanza stereo; in mono e' disattivato (Editor: 0)"
+  }
+ ]
+}

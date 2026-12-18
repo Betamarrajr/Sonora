@@ -1,0 +1,2308 @@
+# Comandi da tastiera di Logic Pro 13.0 (sessione 25): gruppo, nome inglese (User Guide 12.3 pp. 1128–1158 e comandi nuovi della 13; vuoto per i comandi presi solo dall'elenco IT), nome italiano di Logic (audit13/ref/key_commands_IT.txt), tasto Mac, azione di Sonora (@ = tasto fisso nella finestra). Tasti: quelli del catalogo 12.3 (manuale US) salvo i cambi reali della 13 (diversi anche dal manuale 12.3); i cambi dovuti solo al preset U.S. dell'audit non sono applicati.
+Global Commands	Record	Registra	R	Record
+Global Commands		Registra/Ripeti registrazione		
+Global Commands		Ripeti registrazione		
+Global Commands		Attiva/disattiva registrazione		
+Global Commands	Record/Record Toggle	Registra/Disattiva registrazione	𝍖 Asterisk (*)	
+Global Commands	Discard Recording and Return to Last Play Position	Elimina registrazione e torna all’ultima posizione di riproduzione	Command-Period (.)	DiscardRecording
+Global Commands	Record Into Cell	Registra nella cella	Option-R	LiveLoops(18)
+Global Commands	Flashback Capture as Recording	Acquisizione flashback come registrazione	Shift-R	CaptureRecording
+Global Commands		Acquisizione flashback come registrazione e riproduci		
+Global Commands	Play	Riproduci	𝍖 Enter (⌅)	
+Global Commands	Pause	Pausa	𝍖 Period (.)	
+Global Commands	Stop	Interrompi	𝍖0	
+Global Commands	Play or Stop	Riproduci o interrompi	Space bar	PlayStop
+Global Commands	Preview Selection-Based Processing	Anteprima dell’elaborazione sulla selezione	Option-Shift-Space bar	
+Global Commands	Rewind	Riavvolgi	Comma (,)	PrevBar
+Global Commands		Interrompi o riproduci dall’ultima posizione		
+Global Commands		Riproduci o interrompi e vai all’ultima posizione individuata		
+Global Commands		Indietro	Comma (,)	
+Global Commands	Forward	Avanti	Period (.)	NextBar
+Global Commands	Fast Rewind	Riavvolgimento veloce	Shift-Comma (,)	
+Global Commands		Indietro veloce	Shift-Comma (,)	
+Global Commands	Fast Forward	Avanti veloce	Shift-Period (.)	
+Global Commands	Forward by Transient	Avanti per transiente	Control-Period (.)	
+Global Commands	Rewind by Transient	Indietro per transiente	Control-Comma (,)	
+Global Commands		Indietro 1 transiente	Control-Comma (,)	
+Global Commands		Avanti 1 transiente	Control-Period (.)	
+Global Commands		Indietro 1 fotogramma		
+Global Commands		Avanti 1 fotogramma		
+Global Commands		Indietro 1 valore di divisione		
+Global Commands		Avanti 1 valore di divisione		
+Global Commands		Indietro 1 croma		
+Global Commands		Avanti 1 croma		
+Global Commands		Indietro 1 semicroma		
+Global Commands		Avanti 1 semicroma		
+Global Commands		Indietro 1 valore di spostamento		
+Global Commands		Avanti 1 valore spostamento		
+Global Commands		Indietro accelerato		
+Global Commands		Avanti accelerato		
+Global Commands		Scorrimento indietro		
+Global Commands		Scorrimento avanti		
+Global Commands		Riproduci dall’inizio		
+Global Commands		Riproduci dalla misura precedente		
+Global Commands		Riproduci dal localizzatore sinistro		
+Global Commands		Riproduci dal localizzatore destro		
+Global Commands	Play from Left Window Edge	Riproduci dal bordo sinistro della finestra	Shift-Enter (⌅)	
+Global Commands	Go to Left Locator	Vai al localizzatore sinistro	Control-Shift-Comma (,)	GoToLeftLocator
+Global Commands	Go to Right Locator	Vai al localizzatore destro	Control-Shift-Period (.)	GoToRightLocator
+Global Commands		Vai all'ultima posizione localizzata		
+Global Commands		Interrompi e vai all’ultima posizione individuata		
+Global Commands		Interrompi e vai al localizzatore sinistro		
+Global Commands		Interrompi e vai all’inizio		
+Global Commands	Go to Position	Vai a posizione…	Slash (/)	GoToPosition
+Global Commands		Imposta localizzatore sinistro numericamente…		
+Global Commands		Imposta localizzatore destro numericamente…		
+Global Commands		Imposta localizzatore sinistro sulla testina di riproduzione		
+Global Commands		Imposta localizzatore sinistro sulla posizione arrotondata della testina		
+Global Commands	Set Punch In Locator by Playhead	Imposta localizzatore di inizio punch sulla testina di riproduzione	Control-Option-Command-I	
+Global Commands	Set Punch In Locator by Rounded Playhead	Imposta localizzatore di inizio punch sulla posizione arrotondata della testina	Control-Option-Shift-Command-I	
+Global Commands		Imposta localizzatore destro sulla testina di riproduzione		
+Global Commands		Imposta localizzatore destro sulla posizione arrotondata della testina		
+Global Commands	Set Punch Out Locator by Playhead	Imposta localizzatore di fine punch sulla testina di riproduzione	Control-Option-Command-O	
+Global Commands	Set Punch Out Locator Point by Rounded Playhead	Imposta localizzatore di fine punch sulla posizione arrotondata della testina	Control-Option-Shift-Command-O	
+Global Commands		Imposta localizzatori/loop su regioni/eventi/selezione a cornice		
+Global Commands	Set Locators/Loop by Regions/Events/Marquee and Enable Cycle/Loop	Imposta localizzatori/loop su regioni/eventi/selezione a cornice e abilita ciclo/loop	Command-U	LocatorsExact
+Global Commands		Imposta localizzatori arrotondati/loop su regioni/eventi/selezione a cornice		
+Global Commands	Set Rounded Locators/Loop by Regions/Events/ Marquee and Enable Cycle/Loop	Imposta localizzatori arrotondati/loop su regioni/eventi/selezione a cornice e abilita ciclo/loop	U	LocatorsByRegions
+Global Commands		Imposta localizzatori e riproduci		
+Global Commands		Imposta localizzatori arrotondati e riproduci		
+Global Commands		Imposta localizzaotori arrotondati e avvia riproduzione in ciclo		
+Global Commands		Imposta localizzatori arrotondati e registra		
+Global Commands		Imposta localizzaotori arrotondati e avvia registrazione in ciclo		
+Global Commands	Play from Selection	Riproduci dalla selezione	Shift-Space bar	PlayFromSelection
+Global Commands		Imposta localizzatori punch su regioni/eventi/selezione a cornice		
+Global Commands		Imposta localizzatori del punch arrotondati su regioni/eventi		
+Global Commands		Imposta localizzatori del punch sui localizzatori del ciclo		
+Global Commands	Skip Cycle	Salta ciclo	𝍖 Equal Sign (=)	SkipCycle
+Global Commands	Move Locators Forward by Cycle Length / Loop Forward by Loop Length	Sposta avanti localizzatori della lunghezza del ciclo / Loop avanti della lunghezza del loop	Shift-Command-Period (.)	LocatorsForward
+Global Commands	Move Locators Backwards by Cycle Length / Loop Backwards by Loop Length	Sposta indietro localizzatori della lunghezza del ciclo / Loop indietro della lunghezza del loop	Shift-Command-Comma (,)	LocatorsBackward
+Global Commands		Sposta avanti localizzatori/il loop di 1 misura		
+Global Commands		Sposta indietro localizzatori/ il loop di 1 misura		
+Global Commands	Double Cycle/Loop Length	Raddoppia lunghezza del ciclo/loop	Option-Shift-Command-Period (.)	
+Global Commands	Halve Cycle/Loop Length	Dimezza durata ciclo/loop	Option-Shift-Command-Comma (,)	
+Global Commands		Attiva/disattiva Imposta localizzatori automaticamente		
+Global Commands	Go to Selection Start	Vai a inizio selezione	Control-Home (↖)	GoToSelectionStart
+Global Commands	Go to Selection End	Vai a fine selezione	Control-End (↘)	GoToSelectionEnd
+Global Commands		Vai all’inizio della prima regione		
+Global Commands	Go to End of Last Region	Vai alla fine dell’ultima regione	Option-Return (↩)	GoToLastRegionEnd
+Global Commands	Go to Beginning	Vai all’inizio	Return (↩)	ToStart
+Global Commands		Vai alla fine		
+Global Commands		Seleziona sezione precedente per composizione in tempo reale		
+Global Commands	Create Marker	Crea marcatore	Option-Apostrophe (’)	AddMarker
+Global Commands	Create Marker Without Rounding	Crea marcatore senza arrotondamento	Control-Option-Apostrophe (’)	
+Global Commands	Create Marker for Region/Marquee Selection	Crea marcatore per la selezione di regioni o a cornice	Option-Shift-Apostrophe (’)	
+Global Commands		Crea marcatore per regione/selezione a cornice		
+Global Commands		Crea marcatore da area di ciclo		
+Global Commands	Delete Marker	Elimina marcatore	Option-Delete (⌫)	DeleteMarker
+Global Commands		Apri elenco marcatori		
+Global Commands		Apri testo marcatore		
+Global Commands	Set Locators by Marker and Enable Cycle	Imposta localizzatori sui marcatori e abilita ciclo	Control-Option-C	
+Global Commands	Set Locators by Previous Marker and Enable Cycle	Imposta localizzatori sui marcatori precedenti e abilita ciclo	Control-Option-Comma (,)	
+Global Commands	Set Locators by Next Marker and Enable Cycle	Imposta localizzatori sui marcatori successivi e abilita ciclo	Control-Option-Period (.)	
+Global Commands		Vai al marcatore precedente		
+Global Commands		Vai al marcatore successivo		
+Global Commands	Go to Previous Marker and Set Locators	Vai al marcatore precedente e imposta i localizzatori	Option-Comma (,)	PrevMarker
+Global Commands	Go to Next Marker and Set Locators	Vai al marcatore successivo e imposta i localizzatori	Option-Period (.)	NextMarker
+Global Commands	Go to Marker Number	Vai al marcatore numero…	Option-Slash (/)	
+Global Commands	Rename Marker	Rinomina marcatore	Shift-Apostrophe (’)	RenameMarker
+Global Commands	Go to Marker Number 1	Vai al marcatore numero 1	𝍖1	
+Global Commands	Go to Marker Number 2	Vai al marcatore numero 2	𝍖2	
+Global Commands	Go to Marker Number 3	Vai al marcatore numero 3	𝍖3	
+Global Commands	Go to Marker Number 4	Vai al marcatore numero 4	𝍖4	
+Global Commands	Go to Marker Number 5	Vai al marcatore numero 5	𝍖5	
+Global Commands	Go to Marker Number 6	Vai al marcatore numero 6	𝍖6	
+Global Commands	Go to Marker Number 7	Vai al marcatore numero 7	𝍖7	
+Global Commands	Go to Marker Number 8	Vai al marcatore numero 8	𝍖8	
+Global Commands	Go to Marker Number 9	Vai al marcatore numero 9	𝍖9	
+Global Commands	Go to Marker Number 10	Vai al marcatore numero 10	𝍖 Control-0	
+Global Commands	Go to Marker Number 11	Vai al marcatore numero 11	𝍖 Control-1	
+Global Commands	Go to Marker Number 12	Vai al marcatore numero 12	𝍖 Control-2	
+Global Commands	Go to Marker Number 13	Vai al marcatore numero 13	𝍖 Control-3	
+Global Commands	Go to Marker Number 14	Vai al marcatore numero 14	𝍖 Control-4	
+Global Commands	Go to Marker Number 15	Vai al marcatore numero 15	𝍖 Control-5	
+Global Commands	Go to Marker Number 16	Vai al marcatore numero 16	𝍖 Control-6	
+Global Commands	Go to Marker Number 17	Vai al marcatore numero 17	𝍖 Control-7	
+Global Commands	Go to Marker Number 18	Vai al marcatore numero 18	𝍖 Control-8	
+Global Commands	Go to Marker Number 19	Vai al marcatore numero 19	𝍖 Control-9	
+Global Commands		Vai al marcatore numero 20		
+Global Commands		Crea marcatore di arrangiamento		
+Global Commands		Seleziona progetto precedente		
+Global Commands		Seleziona progetto successivo		
+Global Commands		Seleziona progetto 1		
+Global Commands		Seleziona progetto 2		
+Global Commands		Seleziona progetto 3		
+Global Commands		Seleziona progetto 4		
+Global Commands		Seleziona progetto 5		
+Global Commands		Seleziona progetto 6		
+Global Commands		Seleziona progetto 7		
+Global Commands		Seleziona progetto 8		
+Global Commands		Seleziona progetto 9		
+Global Commands		Seleziona progetto 10		
+Global Commands		Seleziona progetto 11		
+Global Commands		Seleziona progetto 12		
+Global Commands		Seleziona progetto 13		
+Global Commands		Seleziona progetto 14		
+Global Commands		Seleziona progetto 15		
+Global Commands		Seleziona progetto 16		
+Global Commands		Seleziona progetto 17		
+Global Commands		Seleziona progetto 18		
+Global Commands		Seleziona progetto 19		
+Global Commands		Seleziona progetto 20		
+Global Commands	Toggle Cycle Mode	Attiva/disattiva Modalità ciclo	C	Cycle
+Global Commands	Toggle Autopunch Mode	Attiva/disattiva Modalità punch automatico	Control-Option-Command-P	Punch
+Global Commands	Toggle Replace	Attiva/disattiva Sostituisci	𝍖 Slash (/)	ReplaceToggle
+Global Commands	Engage Solo Tracks (Channel Strips) of Selected Regions/Cells	Attiva il solo delle tracce (channel strip) delle regioni/celle selezionate	Control-S	SoloSelectedRegions
+Global Commands	Clear/Recall Solo	Elimina/richiama solo	Option-S	ClearRecallSolo
+Global Commands		Attiva/disattiva Assolo regione	Control-S	
+Global Commands		Attiva/disattiva Tracce in assolo (channel strip) delle regioni/celle selezionate		
+Global Commands		Attiva tracce in assolo (strip channel) delle regioni/celle selezionate		
+Global Commands		Imposta modalità blocco in assolo	Option-S	
+Global Commands		Riseleziona regioni bloccate in assolo	Option-Shift-S	
+Global Commands		Cancella/riattiva assolo	Control-Option-Command-S	
+Global Commands	Mute Off for All	Muto disattivato per tutto	Control-Shift-M	MuteOffAll
+Global Commands		Disabilita registrazione per tutto		
+Global Commands		Attiva/disattiva Sincronizza interno/esterno		
+Global Commands		Ritmo manuale		
+Global Commands		Attiva/disattiva Machine Control MIDI		
+Global Commands	Toggle Cycle Preview	Attiva/disattiva Anteprima ciclo	Control-C	
+Global Commands		Imposta divisione successiva superiore		
+Global Commands		Imposta divisione successiva inferiore		
+Global Commands		Imposta valore di divisione su nota da 1/4		
+Global Commands		Imposta valore di divisione su nota da 1/8		
+Global Commands		Imposta valore di divisione su nota da 1/16		
+Global Commands		Imposta valore di divisione su nota da 1/32		
+Global Commands		Imposta valore di divisione su nota da 1/64		
+Global Commands		Imposta valore di divisione su nota da 1/128		
+Global Commands		Imposta valore di divisione su terzina da 1/4 (1/6)		
+Global Commands		Imposta valore di divisione su terzina da 1/8 (1/12)		
+Global Commands		Imposta valore di divisione su terzina da 1/16 (1/24)		
+Global Commands		Imposta valore di divisione su terzina da 1/32 (1/48)		
+Global Commands		Imposta valore di divisione su terzina da 1/64 (1/96)		
+Global Commands		Imposta valore di divisione su terzina da 1/128 (1/192)		
+Global Commands	Toggle Metronome Click	Attiva/disattiva Clic metronomo	K	Metronome
+Global Commands	Toggle Count-in	Attiva/disattiva Conteggio	Shift-K	CountIn
+Global Commands	Recall Screenset 1	Richiama screenset 1	𝍖1	Screenset(1)
+Global Commands	Recall Screenset 2	Richiama screenset 2	𝍖2	Screenset(2)
+Global Commands	Recall Screenset 3	Richiama screenset 3	𝍖3	Screenset(3)
+Global Commands	Recall Screenset 4	Richiama screenset 4	𝍖4	Screenset(4)
+Global Commands	Recall Screenset 5	Richiama screenset 5	𝍖5	Screenset(5)
+Global Commands	Recall Screenset 6	Richiama screenset 6	𝍖6	Screenset(6)
+Global Commands	Recall Screenset 7	Richiama screenset 7	𝍖7	Screenset(7)
+Global Commands	Recall Screenset 8	Richiama screenset 8	𝍖8	Screenset(8)
+Global Commands	Recall Screenset 9	Richiama screenset 9	𝍖9	Screenset(9)
+Global Commands	Recall Screenset 1x	Richiama screenset 1x	𝍖 Control-1	
+Global Commands	Recall Screenset 2x	Richiama screenset 2x	𝍖 Control-2	
+Global Commands	Recall Screenset 3x	Richiama screenset 3x	𝍖 Control-3	
+Global Commands	Recall Screenset 4x	Richiama screenset 4x	𝍖 Control-4	
+Global Commands	Recall Screenset 5x	Richiama screenset 5x	𝍖 Control-5	
+Global Commands	Recall Screenset 6x	Richiama screenset 6x	𝍖 Control-6	
+Global Commands	Recall Screenset 7x	Richiama screenset 7x	𝍖 Control-7	
+Global Commands	Recall Screenset 8x	Richiama screenset 8x	𝍖 Control-8	
+Global Commands	Recall Screenset 9x	Richiama screenset 9x	𝍖 Control-9	
+Global Commands		Invia comando di reimpostazione controller		
+Global Commands		Invia messaggi di disattivazione nota discreti (panico)		
+Global Commands		Invia volume massimo		
+Global Commands		Invia impostazioni MIDI degli strumenti usati		
+Global Commands		Invia tutti i valori attuali dei fader, eccetto SysEx		
+Global Commands		Invia tutti i valori attuali dei fader		
+Global Commands		Duplica insieme di schermate…		
+Global Commands		Rinomina insieme di schermate…		
+Global Commands		Elimina insieme di schermate		
+Global Commands		Blocca/sblocca l’insieme di schermate attuale		
+Global Commands		Ripristina insieme di schermate salvato		
+Global Commands		Insieme di schermate successivo		
+Global Commands		Insieme di schermate precedente		
+Global Commands		Ripristina insieme di schermate 1	1	
+Global Commands		Ripristina insieme di schermate 2	2	
+Global Commands		Ripristina insieme di schermate 3	3	
+Global Commands		Ripristina insieme di schermate 4	4	
+Global Commands		Ripristina insieme di schermate 5	5	
+Global Commands		Ripristina insieme di schermate 6	6	
+Global Commands		Ripristina insieme di schermate 7	7	
+Global Commands		Ripristina insieme di schermate 8	8	
+Global Commands		Ripristina insieme di schermate 9	9	
+Global Commands		Ripristina insieme di schermate 1x	Shift-1	
+Global Commands		Ripristina insieme di schermate 2x	Shift-2	
+Global Commands		Ripristina insieme di schermate 3x	Shift-3	
+Global Commands		Ripristina insieme di schermate 4x	Shift-4	
+Global Commands		Ripristina insieme di schermate 5x	Shift-5	
+Global Commands		Ripristina insieme di schermate 6x	Shift-6	
+Global Commands		Ripristina insieme di schermate 7x	Shift-7	
+Global Commands		Ripristina insieme di schermate 8x	Shift-8	
+Global Commands		Ripristina insieme di schermate 9x	Shift-9	
+Global Commands	Region Inspector Float	Finestra fluttuante inspector regione	Option-Shift-R	RegionInspectorFloat
+Global Commands		Impostazioni progetto Importazione…		
+Global Commands		Apri impostazioni progetto Sincronizzazione…		
+Global Commands		Apri impostazioni progetto Metronomo…		
+Global Commands		Apri impostazioni di “Ritmo smart”…		
+Global Commands		Apri impostazioni progetto Registrazione…		
+Global Commands		Apri impostazioni progetto Accordatura…		
+Global Commands		Apri impostazioni progetto Audio…		
+Global Commands		Apri impostazioni progetto MIDI…		
+Global Commands		Apri impostazioni progetto Inseguimento eventi…		
+Global Commands		Apri impostazioni progetto Partitura…		
+Global Commands		Apri impostazioni progetto Filmato…		
+Global Commands		Apri impostazioni progetto Risorse…		
+Global Commands	Open Settings	Apri Impostazioni…	Command-Comma (,)	Settings
+Global Commands		Apri impostazioni Generali…		
+Global Commands		Apri impostazioni Audio…		
+Global Commands		Apri impostazioni Registrazione…		
+Global Commands		Apri impostazioni MIDI…		
+Global Commands		Apri impostazioni Vista…		
+Global Commands		Apri impostazioni partitura…		
+Global Commands		Apri impostazioni filmato…		
+Global Commands	Open Automation Settings	Apri impostazioni Automazione…	Option-A	OpenAutomationSettings
+Global Commands		Apri impostazioni “Superfici di controllo”…		
+Global Commands		Apri impostazioni “Informazioni personali”…		
+Global Commands		Apri impostazioni surround…		
+Global Commands		Ripristina tutte le impostazioni, eccetto le assegnazioni dei comandi da tastiera…		
+Global Commands		Gestore plugin…		
+Global Commands		Apri libreria griglie di accordi…		
+Global Commands	Open Event List	Apri elenco eventi…	Command-7	OpenEventList
+Global Commands	Open Main Window	Apri finestra principale…	Command-1	OpenMainWindow
+Global Commands	Open Mixer	Apri mixer…	Command-2	OpenMixer
+Global Commands		Apri Smart Control…		
+Global Commands	Open Score Editor	Apri editor Partitura…	Command-5	OpenScoreEditor
+Global Commands	Open Step Sequencer	Apri “Step sequencer”…	Command-3	
+Global Commands	Open Transform	Apri Trasformazione…	Command-9	
+Global Commands		Apri editor step…		
+Global Commands	Open Piano Roll	Apri “Piano roll”…	Command-4	OpenPianoRoll
+Global Commands		Apri finestra fluttuante dei controlli di riproduzione…		
+Global Commands	Open Environment	Apri Ambiente…	Command-0	OpenEnvironment
+Global Commands	Show/Hide Environment	Mostra/nascondi Environment		ToggleEnvironment
+Global Commands	Open Project Audio	Apri audio progetto…	Command-8	OpenProjectAudio
+Global Commands	Note Repeat	Ripetizione nota	Control-Option-Return (↩)	NoteRepeat
+Global Commands	Spot Erase	Eliminazione puntuale	Control-Option-Delete (⌫)	SpotErase
+Global Commands	Open Audio File Editor	Apri editor file audio…	Command-6	OpenAudioFileEditor
+Global Commands		Apri editor “Ritmo smart”…		
+Global Commands		Apri editor traccia audio		
+Global Commands		Apri elenco metri e armature…		
+Global Commands	Show/Hide Play Surface	Mostra/nascondi superficie sonora	Command-K	OnscreenKeyboard
+Global Commands		Mostra/Nascondi tastiera grafica		
+Global Commands	Show/Hide Musical Typing	Mostra/Nascondi tastiera musicale		MusicalTyping
+Global Commands	Show/Hide Event Float	Mostra/nascondi finestra fluttuante Evento	Option-E	
+Global Commands		Mostra/nascondi elenco eventi		
+Global Commands		Mostra/nascondi finestra principale		
+Global Commands	Show/Hide Mixer	Mostra/nascondi mixer	X	Mixer
+Global Commands	Show/Hide Smart Controls	Mostra/nascondi Smart Control	Y	SmartControls
+Global Commands		Mostra/nascondi tasti articolazione		
+Global Commands		Mostra/nascondi finestra tasti articolazione		
+Global Commands	Show/Hide Score Editor	Mostra/nascondi editor partitura	N	
+Global Commands	Show/Hide Staff Style Window	Mostra/nascondi finestra stile pentagramma	Control-Option-Shift-S	
+Global Commands	Show/Hide Score Sets Window	Mostra/nascondi finestra set partitura	Control-Option-Shift-I	
+Global Commands		Mostra/nascondi finestra stile testo		
+Global Commands		Mostra/nascondi step sequencer		
+Global Commands		Mostra/nascondi trasformazione		
+Global Commands		Mostra/nascondi editor step		
+Global Commands	Show/Hide Piano Roll	Mostra/nascondi “Piano roll”	P	PianoRoll
+Global Commands		Mostra/nascondi finestra fluttuante dei controlli di riproduzione		
+Global Commands		Mostra/nascondi ambiente		
+Global Commands	Show/Hide Step Input Keyboard	Mostra/nascondi tastiera di inserimento step	Option-Command-K	StepInputKeyboard
+Global Commands		Mostra/nascondi audio progetto		
+Global Commands	Show/Hide Library	Mostra/nascondi browser	B	Library
+Global Commands	Search in Browser	Cerca nel browser	Command-F	SearchBrowser
+Global Commands	Show/Hide Loop Browser	Mostra loop e one-shot nel browser		LoopBrowser
+Global Commands	Show Instruments in Browser	Mostra strumenti nel browser		BrowserInstruments
+Global Commands	Show Effects in Browser	Mostra effetti nel browser		BrowserEffects
+Global Commands		Cerca patch		
+Global Commands	Show/Hide All Files	Mostra/nascondi tutti i file		
+Global Commands		Mostra/nascondi editor traccia		
+Global Commands	Show/Hide Audio File Editor	Mostra/nascondi editor file audio	W	
+Global Commands		Mostra/nascondi elenco marcatori		
+Global Commands		Mostra/nascondi “Elenco ritmo”		
+Global Commands		Mostra/nascondi elenco metri e armature		
+Global Commands	Show/Hide Quick Help	Mostra/nascondi aiuto rapido	Shift-Slash (/)	QuickHelp
+Global Commands		Cambia aspetto dell’aiuto rapido tra fumetti e finestra fluttuante/pannello inspector		
+Global Commands	Show Detailed Help	Mostra Aiuto dettagliato	Command-Slash (/)	
+Global Commands		Mostra/nascondi etichette di aiuto		
+Global Commands	Open in External Sample Editor	Apri in editor campioni esterno	Shift-W	OpenExternalEditor
+Global Commands		Mostra/nascondi “Indicatore prestazioni”		
+Global Commands	Open Tempo List	Apri “Elenco ritmo”…	Option-Shift-T	OpenTempoList
+Global Commands		Apri “Operazioni sul ritmo”…		
+Global Commands		Apri “Interprete ritmo”…		
+Global Commands	Open Key Command Assignments	Apri assegnazioni dei comandi da tastiera…	Option-K	KeyCommands
+Global Commands	Show/Hide Colors	Mostra/nascondi colori	Option-C	AssignTrackColor
+Global Commands	Enter/Exit Full Screen	Entra/esci da schermo intero	Control-Command-F	
+Global Commands		Attiva/Disattiva modalità a tutto schermo	Control-Command-F	
+Global Commands		Mostra/nascondi accordatore		
+Global Commands		Attiva/disattiva “MIDI Remote” per interruttori di articolazione		
+Global Commands	Open Movie	Apri filmato…	Option-Command-O	OpenMovie
+Global Commands		Mostra/nascondi finestra filmato		
+Global Commands		Rimuovi filmato		
+Global Commands		Importa audio da filmato		
+Global Commands		Esporta audio su filmato…		
+Global Commands		Crea marcatori di taglio scena filmato (intervallo automatico)		
+Global Commands		Rimuovi marcatori di taglio scena filmato (intervallo automatico)		
+Global Commands		Attiva/disattiva muto su audio del filmato		
+Global Commands		Attiva/disattiva assolo audio filmato		
+Global Commands		Imposta inizio regione filmato sulla testina di riproduzione		
+Global Commands		Imposta fine regione filmato sulla testina di riproduzione		
+Global Commands		Reimposta regione filmato		
+Global Commands		Sposta regione filmato (e posizione SMPTE) all’inizio del progetto		
+Global Commands		Sposta regione filmato (e posizione SMPTE) sulla testina di riproduzione		
+Global Commands		Sposta regione filmato sulla testina di riproduzione		
+Global Commands		Mostra filmato nel Finder		
+Global Commands		Apri mixer ambiente…		
+Global Commands		Attiva/disattiva livello delle channel strip ingresso		
+Global Commands		Attiva/disattiva livello delle channel strip audio		
+Global Commands		Attiva/disattiva livello delle channel strip ausiliarie		
+Global Commands		Attiva/disattiva livello delle channel strip bus		
+Global Commands		Attiva/disattiva livello delle channel strip uscita		
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Off/Read	Attiva/disattiva “Non attiva”/Read delle automazioni delle tracce o channel strip selezionate	Control-Command-O	
+Global Commands		Imposta tracce o channel strip selezionate su automazione Read		
+Global Commands		Attiva/disattiva Touch/Read delle automazioni delle tracce o channel strip selezionate		
+Global Commands	Toggle Selected Tracks or Channel Strips Automation Latch/Read	Attiva/disattiva Latch/Read delle automazioni delle tracce o channel strip selezionate	Control-Command-A	
+Global Commands		Attiva/disattiva Write/Read delle automazioni delle tracce o channel strip selezionate		
+Global Commands		Attiva/disattiva modalità Trim delle automazioni delle tracce o channel strip selezionate		
+Global Commands		Attiva/disattiva modalità Write/Relativa delle automazioni delle tracce o channel strip selezionate		
+Global Commands		Attiva/disattiva modalità di registrazione delle automazioni sulle regioni delle tracce o channel strip selezionate		
+Global Commands	Set All Tracks to Automation Off	Imposta tutte le tracce su automazione disattivata	Control-Shift-Command-O	
+Global Commands	Set All Tracks to Automation Read	Imposta tutte le tracce su automazione Read	Control-Shift-Command-R	
+Global Commands	Set All Tracks to Automation Touch	Imposta tutte le tracce su automazione Touch	Control-Shift-Command-T	
+Global Commands	Set All Tracks to Automation Latch	Imposta tutte le tracce su automazione Latch	Control-Shift-Command-L	
+Global Commands		Imposta tutte le tracce su automazione Write		
+Global Commands	Track Automation Event List	Elenco eventi automazione traccia…	Control-Command-E	
+Global Commands		Attiva/disattiva Scrittura automazione volume in modalità Write		
+Global Commands		Attiva/disattiva Scrittura automazione panning in modalità Write		
+Global Commands		Attiva/disattiva Scrittura automazione muto in modalità Write		
+Global Commands		Attiva/disattiva Scrittura automazione livelli mandate in modalità Write		
+Global Commands		Attiva/disattiva Scrittura di automazione parametri plugin in modalità Write		
+Global Commands		Attiva/disattiva Scrittura automazione assolo in modalità Write		
+Global Commands	Toggle Automation Quick Access	Attiva/disattiva Accesso rapido automazioni	Control-Option-Command-A	
+Global Commands		Imposta “Sposta automazione traccia con regioni” su Mai		
+Global Commands		Imposta “Sposta automazione traccia con regioni” su Sempre		
+Global Commands		Imposta “Sposta automazione traccia con regioni” su Chiedi		
+Global Commands		Includi code delle regioni dell’automazione della traccia, se possibile		
+Global Commands		Sposta automazione traccia con regioni		
+Global Commands		Attiva/disattiva Seleziona automaticamente automazione in modalità Read		
+Global Commands	Enable/Disable Groups	Abilita/disabilita gruppi	Shift-G	
+Global Commands		Apri impostazioni Gruppo…		
+Global Commands	Show/Hide Groups Window	Mostra/nascondi finestra dei gruppi	Option-Shift-G	
+Global Commands	Create Group for Selected Channel Strips/Tracks	Crea gruppo per le channel strip/tracce selezionate	Control-Command-G	
+Global Commands		Elimina gruppi selezionati		
+Global Commands		Elimina gruppi non usati		
+Global Commands		Seleziona i membri dei gruppi selezionati		
+Global Commands		Aggiungi channel strip selezionate ai gruppi selezionati		
+Global Commands		Rimuovi channel strip selezionate dai gruppi selezionati		
+Global Commands		Copia impostazioni del gruppo		
+Global Commands		Incolla impostazioni gruppo		
+Global Commands		Definisci impostazioni del gruppo come default		
+Global Commands		Seleziona membri del gruppo 1		
+Global Commands		Seleziona membri del gruppo 2		
+Global Commands		Seleziona membri del gruppo 3		
+Global Commands		Seleziona membri del gruppo 4		
+Global Commands		Seleziona membri del gruppo 5		
+Global Commands		Seleziona membri del gruppo 6		
+Global Commands		Seleziona membri del gruppo 7		
+Global Commands		Seleziona membri del gruppo 8		
+Global Commands		Seleziona membri del gruppo 9		
+Global Commands		Seleziona membri del gruppo 10		
+Global Commands		Seleziona membri del gruppo 11		
+Global Commands		Seleziona membri del gruppo 12		
+Global Commands		Seleziona membri del gruppo 13		
+Global Commands		Seleziona membri del gruppo 14		
+Global Commands		Seleziona membri del gruppo 15		
+Global Commands		Seleziona membri del gruppo 16		
+Global Commands		Seleziona membri del gruppo 17		
+Global Commands		Seleziona membri del gruppo 18		
+Global Commands		Seleziona membri del gruppo 19		
+Global Commands		Seleziona membri del gruppo 20		
+Global Commands		Seleziona membri del gruppo 21		
+Global Commands		Seleziona membri del gruppo 22		
+Global Commands		Seleziona membri del gruppo 23		
+Global Commands		Seleziona membri del gruppo 24		
+Global Commands		Seleziona membri del gruppo 25		
+Global Commands		Seleziona membri del gruppo 26		
+Global Commands		Seleziona membri del gruppo 27		
+Global Commands		Seleziona membri del gruppo 28		
+Global Commands		Seleziona membri del gruppo 29		
+Global Commands		Seleziona membri del gruppo 30		
+Global Commands		Seleziona membri del gruppo 31		
+Global Commands		Seleziona membri del gruppo 32		
+Global Commands		Seleziona membri del gruppo 33		
+Global Commands		Seleziona membri del gruppo 34		
+Global Commands		Seleziona membri del gruppo 35		
+Global Commands		Seleziona membri del gruppo 36		
+Global Commands		Seleziona membri del gruppo 37		
+Global Commands		Seleziona membri del gruppo 38		
+Global Commands		Seleziona membri del gruppo 39		
+Global Commands		Seleziona membri del gruppo 40		
+Global Commands		Seleziona membri del gruppo 41		
+Global Commands		Seleziona membri del gruppo 42		
+Global Commands		Seleziona membri del gruppo 43		
+Global Commands		Seleziona membri del gruppo 44		
+Global Commands		Seleziona membri del gruppo 45		
+Global Commands		Seleziona membri del gruppo 46		
+Global Commands		Seleziona membri del gruppo 47		
+Global Commands		Seleziona membri del gruppo 48		
+Global Commands		Seleziona membri del gruppo 49		
+Global Commands		Seleziona membri del gruppo 50		
+Global Commands		Seleziona membri del gruppo 51		
+Global Commands		Seleziona membri del gruppo 52		
+Global Commands		Seleziona membri del gruppo 53		
+Global Commands		Seleziona membri del gruppo 54		
+Global Commands		Seleziona membri del gruppo 55		
+Global Commands		Seleziona membri del gruppo 56		
+Global Commands		Seleziona membri del gruppo 57		
+Global Commands		Seleziona membri del gruppo 58		
+Global Commands		Seleziona membri del gruppo 59		
+Global Commands		Seleziona membri del gruppo 60		
+Global Commands		Seleziona membri del gruppo 61		
+Global Commands		Seleziona membri del gruppo 62		
+Global Commands		Seleziona membri del gruppo 63		
+Global Commands		Seleziona membri del gruppo 64		
+Global Commands	Toggle Hide Group 1	Mostra/nascondi gruppo 1	Control-Shift-1	
+Global Commands	Toggle Hide Group 2	Mostra/nascondi gruppo 2	Control-Shift-2	
+Global Commands	Toggle Hide Group 3	Mostra/nascondi gruppo 3	Control-Shift-3	
+Global Commands	Toggle Hide Group 4	Mostra/nascondi gruppo 4	Control-Shift-4	
+Global Commands	Toggle Hide Group 5	Mostra/nascondi gruppo 5	Control-Shift-5	
+Global Commands	Toggle Hide Group 6	Mostra/nascondi gruppo 6	Control-Shift-6	
+Global Commands	Toggle Hide Group 7	Mostra/nascondi gruppo 7	Control-Shift-7	
+Global Commands	Toggle Hide Group 8	Mostra/nascondi gruppo 8	Control-Shift-8	
+Global Commands	Toggle Hide Group 9	Mostra/nascondi gruppo 9	Control-Shift-9	
+Global Commands		Mostra/nascondi gruppo 10		
+Global Commands		Mostra/nascondi gruppo 11		
+Global Commands		Mostra/nascondi gruppo 12		
+Global Commands		Mostra/nascondi gruppo 13		
+Global Commands		Mostra/nascondi gruppo 14		
+Global Commands		Mostra/nascondi gruppo 15		
+Global Commands		Mostra/nascondi gruppo 16		
+Global Commands		Mostra/nascondi gruppo 17		
+Global Commands		Mostra/nascondi gruppo 18		
+Global Commands		Mostra/nascondi gruppo 19		
+Global Commands		Mostra/nascondi gruppo 20		
+Global Commands		Mostra/nascondi gruppo 21		
+Global Commands		Mostra/nascondi gruppo 22		
+Global Commands		Mostra/nascondi gruppo 23		
+Global Commands		Mostra/nascondi gruppo 24		
+Global Commands		Mostra/nascondi gruppo 25		
+Global Commands		Mostra/nascondi gruppo 26		
+Global Commands		Mostra/nascondi gruppo 27		
+Global Commands		Mostra/nascondi gruppo 28		
+Global Commands		Mostra/nascondi gruppo 29		
+Global Commands		Mostra/nascondi gruppo 30		
+Global Commands		Mostra/nascondi gruppo 31		
+Global Commands		Mostra/nascondi gruppo 32		
+Global Commands		Mostra/nascondi gruppo 33		
+Global Commands		Mostra/nascondi gruppo 34		
+Global Commands		Mostra/nascondi gruppo 35		
+Global Commands		Mostra/nascondi gruppo 36		
+Global Commands		Mostra/nascondi gruppo 37		
+Global Commands		Mostra/nascondi gruppo 38		
+Global Commands		Mostra/nascondi gruppo 39		
+Global Commands		Mostra/nascondi gruppo 40		
+Global Commands		Mostra/nascondi gruppo 41		
+Global Commands		Mostra/nascondi gruppo 42		
+Global Commands		Mostra/nascondi gruppo 43		
+Global Commands		Mostra/nascondi gruppo 44		
+Global Commands		Mostra/nascondi gruppo 45		
+Global Commands		Mostra/nascondi gruppo 46		
+Global Commands		Mostra/nascondi gruppo 47		
+Global Commands		Mostra/nascondi gruppo 48		
+Global Commands		Mostra/nascondi gruppo 49		
+Global Commands		Mostra/nascondi gruppo 50		
+Global Commands		Mostra/nascondi gruppo 51		
+Global Commands		Mostra/nascondi gruppo 52		
+Global Commands		Mostra/nascondi gruppo 53		
+Global Commands		Mostra/nascondi gruppo 54		
+Global Commands		Mostra/nascondi gruppo 55		
+Global Commands		Mostra/nascondi gruppo 56		
+Global Commands		Mostra/nascondi gruppo 57		
+Global Commands		Mostra/nascondi gruppo 58		
+Global Commands		Mostra/nascondi gruppo 59		
+Global Commands		Mostra/nascondi gruppo 60		
+Global Commands		Mostra/nascondi gruppo 61		
+Global Commands		Mostra/nascondi gruppo 62		
+Global Commands		Mostra/nascondi gruppo 63		
+Global Commands		Mostra/nascondi gruppo 64		
+Global Commands		Aggiorna file di congelamento		
+Global Commands		Configurazione hardware audio		
+Global Commands		Pannello di controllo Apogee		
+Global Commands		Etichette I/O…		
+Global Commands		Assistente di masterizzazione…		
+Global Commands		Attiva/disattiva Cambio velocità e tono		
+Global Commands		Attiva/disattiva Consenti punch rapido		
+Global Commands		Attiva/disattiva Monitoraggio ingresso automatico		
+Global Commands		Attiva/disattiva Misurazione pre-fader		
+Global Commands		Cancella contrassegni di sovraccarico nella visualizzazione del canale audio		
+Global Commands		Chiudi progetto senza salvare		
+Global Commands	Close Window	Chiudi finestra	Command-W	CloseWindow
+Global Commands	Cycle Through Windows	Passa da una finestra all'altra	Command-Grave Accent (`)	
+Global Commands	Cycle Through Windows (counterclockwise)	Passa da una finestra all'altra (senso antiorario)	Shift-Command-Grave Accent (`)	
+Global Commands		Scorri tra le finestre	Option-W	
+Global Commands		Scorri tra le finestre (in senso antiorario)	Option-Shift-W	
+Global Commands		Ridisegna finestra attuale		
+Global Commands		Attiva/disattiva Seleziona regioni quando si selezionano le tracce		
+Global Commands		Attiva/disattiva Seleziona traccia con selezione regione		
+Global Commands	Select Previous Track	Seleziona traccia precedente	Up Arrow (↑)	PrevTrack
+Global Commands	Select Next Track	Seleziona traccia successiva	Down Arrow (↓)	NextTrack
+Global Commands	Hide Logic Pro	Nascondi Sonora	Command-H	
+Global Commands		Seleziona tracce e imposta parametri regione/cella di default per regione/cella/cartella		
+Global Commands		Seleziona tracce delle regioni/celle/cartelle selezionate		
+Global Commands		Imposta parametri cella/regione di default in base alla cella/regione/cartella		
+Global Commands		Seleziona tutte le regioni delle tracce selezionate		
+Global Commands		Nascondi Logic Pro	Command-H	
+Global Commands	Hide Others	Nascondi altre	Option-Command-H	
+Global Commands	Quit	Esci	Command-Q	
+Global Commands	New Empty Project	Nuovo progetto vuoto	Shift-Command-N	NewEmptyProject
+Global Commands	New from Template	Nuovo da modello…	Command-N	New
+Global Commands	Open	Apri…	Command-O	Open
+Global Commands	Project Settings	Impostazioni progetto…	Option-P	ProjectSettings
+Global Commands		Ripulisci progetto…		
+Global Commands		Consolida progetto…		
+Global Commands		Rinomina progetto…		
+Global Commands	Close Project	Chiudi progetto	Option-Command-W	CloseProject
+Global Commands	Save	Salva	Command-S	Save
+Global Commands	Save Project as	Salva progetto come…	Shift-Command-S	SaveAs
+Global Commands		Salva una copia come…		
+Global Commands		Salva e ripulisci il progetto		
+Global Commands		Salva come modello…		
+Global Commands		Ripristina versione salvata…		
+Global Commands		Formato di stampa…		
+Global Commands	Print	Stampa	Command-P	
+Global Commands	Import	Importa…	Command-I	Import
+Global Commands	Export Selection as MIDI File	Esporta selezione come file MIDI…	Option-Command-E	ExportMidi
+Global Commands		Esporta tutte le tracce MIDI come file MIDI…		
+Global Commands		Esporta partitura come MusicXML…		
+Global Commands		Esporta selezione come file audio…		
+Global Commands		Esporta regioni come file audio…		
+Global Commands	Export Track as Audio File	Esporta tracce come file audio…	Command-E	ExportTrack
+Global Commands	Export All Tracks as Audio Files	Esporta tutte le tracce come file audio…	Shift-Command-E	ExportAllTracks
+Global Commands	Export Selected Tracks as MainStage Patch…	Esporta tracce selezionate come patch di MainStage…		
+Global Commands	Export Selected Tracks as MainStage Set…	Esporta tracce selezionate come set di MainStage…		
+Global Commands		Esporta progetto come file AAF…		
+Global Commands		Progetto in XML di Final Cut Pro…		
+Global Commands	Plug-in Undo	Annulla plugin	Control-Command-Z	
+Global Commands	Plug-in Redo	Ripristina plugin	Control-Shift-Command-Z	
+Global Commands	Cycle Through Window Views	Passa da una vista all'altra della finestra	Tab (⇥)	
+Global Commands		Annulla tutto dall’apertura		
+Global Commands		Copia impostazione del plugin		
+Global Commands		Incolla impostazione plugin		
+Global Commands		Copia impostazione del plugin		
+Global Commands		Salva impostazione plugin		
+Global Commands		Salva impostazione plugin come…		
+Global Commands		Salva una copia delle impostazioni del plugin come…		
+Global Commands		Salva impostazione plugin come default		
+Global Commands		Ripristina impostazione di default del plugin		
+Global Commands		Inizializza impostazione dei plugin		
+Global Commands		Elimina impostazione del plugin		
+Global Commands		Abilita filtro di ricerca impostazioni plugin		
+Global Commands		Filtro di ricerca impostazioni plugin…		
+Global Commands		Scorri tra le viste finestra	Tab	
+Global Commands	Cycle Through Window Views (counterclockwise)	Scorri tra le viste finestra (in senso antiorario)	Shift-Tab (⇥)	
+Global Commands	Minimize Window	Contrai finestra	Command-M	
+Global Commands	Minimize All Windows	Contrai tutte le finestre	Option-Command-M	
+Global Commands	Zoom Window	Ridimensiona finestra	Control-Command-M	
+Global Commands	Next Channel Strip Setting of Focused Track	Impostazione channel strip successiva della traccia in evidenza	Shift-Right Bracket (])	
+Global Commands	Previous Channel Strip Setting of Focused Track	Impostazione channel strip precedente della traccia in evidenza	Shift-Left Bracket ([)	
+Global Commands		Impostazione plugin successiva per finestra plugin più in alto		
+Global Commands		Impostazione plugin precedente per finestra plugin più in alto		
+Global Commands		Impostazione plugin successiva		
+Global Commands		Impostazione plugin precedente		
+Global Commands		Strumento del campionatore successivo		
+Global Commands		Strumento del campionatore precedente		
+Global Commands		Impostazione plugin o strumento del campionatore successivo		
+Global Commands		Impostazione plugin o strumento del campionatore precedente		
+Global Commands		Impostazione successiva della channel strip della traccia in evidenza		
+Global Commands		Impostazione precedente della channel strip della traccia in evidenza	Shift-Apostrophe (')	
+Global Commands	Copy Channel Strip Setting	Copia impostazione channel strip	Option-Command-C	
+Global Commands	Paste Channel Strip Setting	Incolla impostazione channel strip	Option-Command-V	
+Global Commands		Incolla solo i plugin delle impostazioni della channel strip		
+Global Commands		Incolla solo le mandate delle impostazioni della channel strip		
+Global Commands		Reimposta impostazione channel strip		
+Global Commands		Rimuovi slot di inserimento vuoti		
+Global Commands		Rimuovi plugin ignorati		
+Global Commands		Rimuovi tutti i plugin di effetti		
+Global Commands		Rimuovi tutte le mandate		
+Global Commands	Remove Bypassed Sends	Rimuovi le mandate ignorate		RemoveBypassedSends
+Global Commands		Ignora tutti i plugin di effetti		
+Global Commands		Salva impostazione channel strip come…		
+Global Commands		Salva come esecuzione…		
+Global Commands		Elimina impostazione channel strip		
+Global Commands	Next Patch, Plug-in Setting or Sampler Instrument	Patch, impostazione plugin o strumento del campionatore successivo	Right Bracket (])	
+Global Commands	Previous Patch, Plug-in Setting or Sampler Instrument	Patch, impostazione plugin o strumento del campionatore precedente	Left Bracket ([)	
+Global Commands	Toggle Channel Strip Mute	Attiva/disattiva muto channel strip	M	TrackMute
+Global Commands	Toggle Channel Strip Solo	Attiva/disattiva assolo channel strip	S	TrackSolo
+Global Commands		Attiva/disattiva abilitazione registrazione channel strip		
+Global Commands	Toggle Channel Strip Input Monitoring	Attiva/disattiva monitoraggio ingresso channel strip	Control-I	InputMonitor
+Global Commands	Toggle Channel Strip Format (mono/stereo)	Attiva/disattiva formato channel strip (mono/stereo)	Control-Shift-S	
+Global Commands		Attiva/disattiva Arpeggiatore nella channel strip		
+Global Commands		Imposta modalità compensazione latenza plugin		
+Global Commands		Attiva/disattiva Modalità di monitoraggio a bassa latenza		
+Global Commands		Attiva/disattiva Monitoraggio software		
+Global Commands	Show/Hide All Plug-in Windows	Mostra/nascondi tutte le finestre dei plugin	V	
+Global Commands		Chiudi tutte le finestre dei plugin		
+Global Commands		Apri/chiudi finestra plugin strumento della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 1 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 2 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 3 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 4 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 5 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 6 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 7 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 8 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 9 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 10 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 11 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 12 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 13 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 14 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento audio 15 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 1 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 2 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 3 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 4 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 5 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 6 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 7 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 8 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 9 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 10 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 11 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 12 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 13 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 14 della traccia in evidenza		
+Global Commands		Apri/chiudi finestra plugin inserimento MIDI 15 della traccia in evidenza		
+Global Commands		Informazioni progetto…		
+Global Commands		Attiva/disattiva Usa griglia musicale		
+Global Commands		Attiva/disattiva modalità di “Ritmo smart” (Mantieni/Adatta)		
+Global Commands		Imposta modalità “Ritmo smart” su Mantieni		
+Global Commands		Imposta modalità “Ritmo smart” su Adatta		
+Global Commands		Imposta modalità “Ritmo smart” su Automatico		
+Global Commands	Free Tempo Recording	Registrazione ritmo libera	Control-Option-Command-R	FreeTempoRecording
+Global Commands	Set Nudge Value to Bar	Imposta valore di spostamento su una misura	Control-Option-M	NudgeBar
+Global Commands	Set Nudge Value to Beat	Imposta valore di spostamento su un battito	Control-Option-B	NudgeBeat
+Global Commands	Set Nudge Value to Division	Imposta valore di spostamento su una divisione	Control-Option-D	NudgeDivision
+Global Commands		Imposta valore di spostamento su 10 tick		
+Global Commands	Set Nudge Value to Tick	Imposta valore di spostamento su un tick	Control-Option-T	NudgeTick
+Global Commands		Imposta valore di spostamento su un input step		
+Global Commands		Imposta valore di spostamento su nota da 1/1		
+Global Commands		Imposta valore di spostamento su nota da 1/2		
+Global Commands		Imposta valore di spostamento su nota da 1/4		
+Global Commands		Imposta valore di spostamento su nota da 1/8		
+Global Commands		Imposta valore di spostamento su nota da 1/16		
+Global Commands		Imposta valore di spostamento su nota da 1/32		
+Global Commands		Imposta valore di spostamento su nota da 1/64		
+Global Commands		Imposta valore di spostamento su terzina da 1/2 (1/3)		
+Global Commands		Imposta valore di spostamento su terzina da 1/4 (1/6)		
+Global Commands		Imposta valore di spostamento su terzina da 1/8 (1/12)		
+Global Commands		Imposta valore di spostamento su terzina da 1/16 (1/24)		
+Global Commands		Imposta valore di spostamento su terzina da 1/32 (1/48)		
+Global Commands		Imposta valore di spostamento su terzina da 1/64 (1/96)		
+Global Commands		Imposta valore di spostamento su 5 fotogrammi SMPTE		
+Global Commands	Set Nudge Value to SMPTE Frame	Imposta valore di spostamento su un fotogramma SMPTE	Control-Option-F	NudgeFrame
+Global Commands	Set Nudge Value to 0.5 SMPTE Frame	Imposta valore di spostamento su 0,5 fotogrammi SMPTE	Control-Option-H	NudgeHalfFrame
+Global Commands		Imposta valore di spostamento su un bit SMPTE		
+Global Commands	Set Nudge Value to 10 ms	Imposta valore di spostamento su 10 ms	Control-Option-0	Nudge10ms
+Global Commands	Set Nudge Value to 1 ms	Imposta valore di spostamento su 1 ms	Control-Option-1	Nudge1ms
+Global Commands	Set Nudge Value to Sample	Imposta valore di spostamento su un campione	Control-Option-S	NudgeSample
+Global Commands	Sustain inserted notes	Sostieni note inserite	Hyphen (-)	
+Global Commands		Nuova alternativa di progetto…		
+Global Commands		Modifica alternative di progetto		
+Global Commands		Esporta alternativa come progetto…		
+Global Commands		Annulla mixer		
+Global Commands		Ripristina mixer		
+Global Commands		Riproduci scena precedente		
+Global Commands		Riproduci scena successiva		
+Global Commands	Stop All Cells	Interrompi tutte le celle	Command-Return (↩)	
+Global Commands	Toggle Activation of All Tracks	Attiva/disattiva tutte le tracce	Control-Option-Shift-A	
+Global Commands		Live Loops: mantieni le celle quadrate durante lo zoom		
+Global Commands		Live Loops: mostra le posizioni iniziali come scarto		
+Global Commands		Live Loops: mostra la lunghezza come posizione		
+Global Control Surfaces Commands		Apri Configurazione		
+Global Control Surfaces Commands	Open Controller Assignments	Apri assegnazioni dei controller	Option-Shift-K	OpenControllerAssignments
+Global Control Surfaces Commands		Apri installazione		
+Global Control Surfaces Commands		Scansiona tutti i modelli		
+Global Control Surfaces Commands		Ripristina default		
+Global Control Surfaces Commands	Learn new Controller Assignment	Apprendi nuova assegnazione da controller	Command-L	LearnControllerAssignment
+Global Control Surfaces Commands		Attiva/disattiva Ignora tutte le superfici di controllo		
+Various Windows	Undo	Annulla	Command-Z	Undo
+Various Windows	Redo	Ripristina	Shift-Command-Z	Redo
+Various Windows	Undo History	Cronologia annullamenti…	Control-Option-Command-Z	UndoHistory
+Various Windows		Elimina cronologia annullamenti		
+Various Windows	Cut	Taglia	Command-X	Cut
+Various Windows	Copy	Copia	Command-C	Copy
+Various Windows	Paste	Incolla	Command-V	Paste
+Various Windows		Elimina		
+Various Windows		Elimina e sposta		
+Various Windows	Select All	Seleziona tutto	Command-A	SelectAll
+Various Windows	Deselect All	Deseleziona tutto	Shift-D	DeselectAll
+Various Windows	Invert Selection	Inverti selezione	Shift-I	InvertSelection
+Various Windows	Show Tool Menu	Mostra menu Strumenti	T	ToolMenu
+Various Windows	Set Next Tool or Edit Mode	Imposta strumento o modalità di modifica successivi	Option-Page Down (⇟)	
+Various Windows	Set Previous Tool or Edit Mode	Imposta strumento o modalità di modifica precedenti	Option-Page Up (⇞)	
+Various Windows		Imposta strumento Puntatore		
+Various Windows		Imposta strumento Matita		
+Various Windows		Imposta strumento Gomma		
+Various Windows		Imposta strumento Forbici		
+Various Windows		Imposta strumento Unisci		
+Various Windows		Imposta strumento Dito		
+Various Windows		Imposta strumento Testo		
+Various Windows		Imposta strumento Zoom		
+Various Windows		Imposta strumento Assolo		
+Various Windows		Imposta strumento Muto		
+Various Windows		Imposta strumento Quantizza		
+Various Windows		Imposta strumento Velocity		
+Various Windows		Imposta strumento “Selezione automazione”		
+Various Windows		Imposta strumento “Curva automazione”		
+Various Windows		Imposta strumento Dissolvenza		
+Various Windows		Imposta strumento “Selezione a cornice”		
+Various Windows		Imposta strumento Flex		
+Various Windows		Imposta strumento “Vibrato Flex Pitch”		
+Various Windows		Imposta strumento “Velocity Flex Pitch”		
+Various Windows		Imposta strumento Pennello		
+Various Windows		Imposta strumento Layout		
+Various Windows		Imposta strumento “Separazione voce”		
+Various Windows		Imposta strumento Ridimensiona		
+Various Windows		Imposta strumento Fotocamera		
+Various Windows		Imposta strumento Mirino		
+Various Windows		Imposta strumento “MIDI Thru”		
+Various Windows		Imposta strumento Sposta		
+Various Windows		Imposta strumento Guadagno		
+Various Windows		Imposta strumento Scivolamento		
+Various Windows		Imposta strumento Ruota		
+Various Windows		Imposta strumento impostato precedentemente		
+Various Windows	Zoom Horizontal Out	Zoom orizzontale indietro	Command-Left Arrow (←)	ZoomOut
+Various Windows	Zoom Horizontal In	Zoom orizzontale avanti	Command-Right Arrow (→)	ZoomIn
+Various Windows	Zoom Vertical Out	Riduci zoom verticale	Command-Up Arrow (↑)	ZoomVOut
+Various Windows	Zoom Vertical In	Aumenta zoom verticale	Command-Down Arrow (↓)	ZoomVIn
+Various Windows	Recall Zoom 1	Attiva zoom 1	Control-Option-Command-1	RecallZoom1
+Various Windows	Recall Zoom 2	Attiva zoom 2	Control-Option-Command-2	RecallZoom2
+Various Windows	Recall Zoom 3	Attiva zoom 3	Control-Option-Command-3	RecallZoom3
+Various Windows	Save as Zoom 1	Salva come zoom 1	Control-Option-Shift-Command-1	SaveZoom1
+Various Windows	Save as Zoom 2	Salva come zoom 2	Control-Option-Shift-Command-2	SaveZoom2
+Various Windows	Save as Zoom 3	Salva come zoom 3	Control-Option-Shift-Command-3	SaveZoom3
+Various Windows		Adatta selezione verticalmente e orizzontalmente, archivia istantanea di navigazione		
+Various Windows		Adatta selezione orizzontalmente, archivia istantanea di navigazione		
+Various Windows		Adatta selezione verticalmente, archivia istantanea di navigazione		
+Various Windows	Zoom to Fit Locators, Store Navigation Snapshot	Adatta localizzatori, archivia istantanea di navigazione	Control-Shift-Z	
+Various Windows		Adatta tutti i contenuti, archivia l’istantanea di navigazione		
+Various Windows	Toggle Zoom to Fit Selection or All Contents	Attiva/disattiva zoom per adattare la selezione o a tutti i contenuti	Z	AutoZoom
+Various Windows	Store Navigation Snapshot	Archivia istantanea di navigazione	Shift-Z	
+Various Windows	Navigation: Back	Navigazione: indietro	Option-Z	
+Various Windows	Navigation: Forward	Navigazione: avanti	Option-Shift-Z	
+Various Windows		Attiva/disattiva zoom orizzontale automatico		
+Various Windows		Zoom orizzontale automatico		
+Various Windows		Attiva/disattiva zoom verticale automatico		
+Various Windows		Zoom verticale automatico		
+Various Windows	Toggle Zoom Focused Track or Row	Attiva o disattiva lo zoom sulla traccia o sulla riga in evidenza	Control-Z	ZoomFocusedTrack
+Various Windows	Page Up	Pagina su	Page Up (⇞)	
+Various Windows		Inizio pagina	Page Up (⇞)	
+Various Windows	Page Down	Fine pagina	Page Down (⇟)	
+Various Windows	Page Left	Pagina a sinistra	Home (↖)	
+Various Windows	Page Right	Pagina a destra	End (↘)	
+Various Windows	Catch Playhead Position	Insegui la posizione del cursore di riproduzione	Grave Accent (`)	CatchPlayhead
+Various Windows		1/3 di pagina a sinistra		
+Various Windows		1/3 Pagina a destra		
+Various Windows		1/8 di pagina a sinistra		
+Various Windows		1/8 Pagina a destra		
+Various Windows		Inizio pagina		
+Various Windows		Fine pagina		
+Various Windows		Pagina più a sinistra		
+Various Windows		Pagina più a destra		
+Various Windows		Segui posizione testina di riproduzione		
+Various Windows		Mostra/nascondi barra di controllo		
+Various Windows		Mostra/nascondi inspector	I	
+Various Windows		Contrai/espandi tutte i riquadri dell’inspector		
+Various Windows	Show/Hide Local Inspector	Mostra/nascondi inspector locale	Option-Shift-I	
+Various Windows		Attiva/disattiva link vista (“Stesso livello”)		
+Various Windows		Attiva/disattiva link vista (Contenuto)		
+Various Windows		Scorri visualizzazione link		
+Various Windows		Imposta link vista su “Non attivo”		
+Various Windows		Imposta link vista su “Stesso livello”		
+Various Windows		Imposta link vista su Contenuto		
+Various Windows	Toggle MIDI Out (Note Preview)	Attiva/disattiva uscita MIDI (anteprima nota)	Option-O	
+Various Windows	Toggle MIDI In (Step Record)	Attiva/disattiva ingresso MIDI (Registrazione step)	Option-I	StepInput
+Various Windows	Increase Last Clicked Parameter by 1	Aumenta di 1 l'ultimo parametro su cui si è fatto clic	Equal Sign (=)	
+Various Windows	Decrease Last Clicked Parameter by 1	Diminuisci di 1 l'ultimo parametro su cui si è fatto clic	Hyphen (–)	
+Various Windows	Increase Last Clicked Parameter by 10	Aumenta di 10 l'ultimo parametro su cui si è fatto clic	Shift-Equal Sign (=)	
+Various Windows	Decrease Last Clicked Parameter by 10	Diminuisci di 10 l'ultimo parametro su cui si è fatto clic	Shift-Hyphen (–)	
+Various Windows		Applica accordi della regione alla traccia Accordo		
+Various Windows		Analizza accordi		
+Various Windows		Accordi globali: analizza l’armatura		
+Various Windows		Accordi regione: analizza l’armatura		
+Various Windows		Applica accordi dalla traccia Accordo		
+Various Windows		Applica armatura della regione all’armatura del progetto		
+Various Windows		Aumenta ultimo parametro selezionato di 1		
+Various Windows		Riduci ultimo parametro selezionato di 1	Hyphen (-)	
+Various Windows		Aumenta ultimo parametro selezionato di 10		
+Various Windows		Riduci ultimo parametro selezionato di 10	Shift-Hyphen (-)	
+Various Windows		Personalizza barra di controllo e schermo…		
+Various Windows		Applica impostazioni di default della barra di controllo e dello schermo		
+Various Windows		Salva come impostazioni di default della barra di controllo e dello schermo		
+Various Windows	Preview	Anteprima	Option-Space bar	
+Various Windows	Search and Add Plug-in	Cerca e aggiungi plugin…	Control-Command-P	
+Windows Showing Audio Files	Show Files in Finder	Mostra file nel Finder	Shift-Command-R	
+Windows Showing Audio Files	Toggle Snap Edits to Zero Crossings	Attiva/disattiva Allinea modifiche al passaggio dallo zero	𝍖 Control-0	SnapZeroCrossings
+Windows Showing Audio Files	Add to Tracks	Aggiungi alle tracce…	Command-Semicolon (;)	
+Windows Showing Audio Files	Remove Silence from Audio Region	Rimuovi silenzio dalla regione audio…	Control-X	RemoveSilence
+Windows Showing Audio Files	Show/Hide Selection-based Processing	Mostra/nascondi elaborazione sulla selezione	Option-Shift-P	SelectionProcessing
+Windows Showing Audio Files	Apply Selection-based Processing Again	Applica di nuovo elaborazione sulla selezione	Control-Option-P	SelectionProcessingAgain
+Windows Showing Audio Files		Separatore stem…		StemSplitter
+Windows Showing Audio Files		Separatore stem preset 1 (a cappella)		StemPreset(0)
+Windows Showing Audio Files		Separatore stem preset 6 (separa tutti gli stem)		StemPreset(1)
+Windows Showing Audio Files		Separatore stem preset 3 (voci + strumenti)		StemPreset(2)
+Windows Showing Audio Files		Separatore stem preset 4 (voci + strumenti + percussioni)		StemPreset(3)
+Windows Showing Audio Files		Separatore stem preset 5 (voci + strumenti + percussioni + basso)		StemPreset(4)
+Windows Showing Audio Files	Stem Splitter Preset 6 (Drums)	Separatore stem preset 6 (percussioni)		StemPreset(5)
+Windows Showing Audio Files	Stem Splitter Preset 7 (Separate All Stems)	Separatore stem preset 7 (separa tutti gli stem)		StemPreset(6)
+Windows Showing Audio Files	Stem Splitter Preset 8 (Drums, Individual Kit Pieces)	Separatore stem preset 8 (percussioni, componenti individuali)		StemPreset(7)
+Main Window Tracks and Various Editors	Show/Hide Automation	Mostra/nascondi automazione	A	ShowAutomation
+Main Window Tracks and Various Editors		Mostra automazione traccia		
+Main Window Tracks and Various Editors		Mostra automazione regione		
+Main Window Tracks and Various Editors	New Tracks	Nuove tracce…	Option-Command-N	NewTracks
+Main Window Tracks and Various Editors	New Audio Track	Nuova traccia audio	Option-Command-A	NewAudioTrack
+Main Window Tracks and Various Editors	New Software Instrument Track	Nuova traccia di strumento software	Option-Command-S	NewInstrumentTrack
+Main Window Tracks and Various Editors	New Session Player SI Track	Nuova traccia strumento software Session Player	Option-Command-P	
+Main Window Tracks and Various Editors		Nuova traccia SI Session Player…	Option-Command-U	
+Main Window Tracks and Various Editors		Nuova traccia SI Drummer		
+Main Window Tracks and Various Editors		Nuova traccia SI bassista		
+Main Window Tracks and Various Editors		Nuova traccia SI tastierista		
+Main Window Tracks and Various Editors	New External MIDI Track	Nuova traccia MIDI esterno	Option-Command-X	NewExternalMidiTrack
+Main Window Tracks and Various Editors	New Track with Duplicate Settings	Nuova traccia con impostazioni duplicate	Command-D	DuplicateTrack
+Main Window Tracks and Various Editors	New Track with Duplicate Settings and Content	Nuova traccia con impostazioni e contenuti duplicati	Option-Shift-Command-D	DuplicateTrackContent
+Main Window Tracks and Various Editors	New Track with Next Channel / MIDI Channel	Nuova traccia con canale/strumento successivo	Control-Return (↩)	NewTrackNextChannel
+Main Window Tracks and Various Editors	New Track with Same Channel Strip/Instrument	Nuova traccia con la stessa channel strip/strumento	Control-Shift-Return (↩)	NewTrackSameChannel
+Main Window Tracks and Various Editors		Aggiungi traccia all’elenco tracce		
+Main Window Tracks and Various Editors	Delete Track	Elimina traccia	Command-Delete (⌫)	DeleteTrack
+Main Window Tracks and Various Editors	Delete unused Tracks	Elimina tracce non usate	Option-Command-Delete (⌫)	DeleteUnusedTracks
+Main Window Tracks and Various Editors	Search and Select Track	Cerca e seleziona traccia…	Control-Command-T	SearchTrack
+Main Window Tracks and Various Editors	Import Audio File	Importa file audio…	Shift-Command-I	ImportAudio
+Main Window Tracks and Various Editors		Crea cella/regione MIDI		
+Main Window Tracks and Various Editors		Crea cella/regione motivo		
+Main Window Tracks and Various Editors		Crea regione/cella Session Player		
+Main Window Tracks and Various Editors		Riempi traccia con regioni Session Player		
+Main Window Tracks and Various Editors		Vai nella cartella o nella regione		
+Main Window Tracks and Various Editors		Esci dalla cartella o dalla regione		
+Main Window Tracks and Various Editors	Select All Following	Seleziona tutti gli elementi successivi	Shift-F	SelectAllFollowing
+Main Window Tracks and Various Editors	Select All Following of Same Track/Pitch	Seleziona tutti gli elementi successivi della stessa traccia/tono	Control-Shift-F	SelectAllFollowingSameTrack
+Main Window Tracks and Various Editors		Seleziona tutte le regioni/celle della stessa traccia		
+Main Window Tracks and Various Editors	Select All Inside Locators	Seleziona tutto all’interno dei localizzatori	Shift-L	SelectInsideLocators
+Main Window Tracks and Various Editors		Deseleziona fuori dai localizzatori		
+Main Window Tracks and Various Editors		Deseleziona tracce globali		
+Main Window Tracks and Various Editors		Seleziona regioni/celle vuote		
+Main Window Tracks and Various Editors		Seleziona regioni agganciate al timecode SMPTE		
+Main Window Tracks and Various Editors	Select Overlapped Regions/Events	Seleziona regioni/eventi sovrapposti	Shift-O	SelectOverlapped
+Main Window Tracks and Various Editors	Select Equal Regions/Events	Seleziona regioni/eventi uguali	Shift-E	SelectEqual
+Main Window Tracks and Various Editors	Select Similar Regions/Events	Seleziona regioni/eventi simili	Shift-S	SelectSimilar
+Main Window Tracks and Various Editors	Select Same Subpositions	Seleziona le stesse sottoposizioni	Shift-P	
+Main Window Tracks and Various Editors	Select Muted Regions/Cells/Events	Seleziona regioni/celle/eventi muti	Shift-M	SelectMuted
+Main Window Tracks and Various Editors	Select Same-Colored Regions/Cells/Events	Seleziona regioni/celle/eventi dello stesso colore	Shift-C	SelectSameColored
+Main Window Tracks and Various Editors	Select First, or Shift Marquee Selection Left	Seleziona il primo o sposta a sinistra la selezione a cornice	Shift-Home (↖)	SelectFirst
+Main Window Tracks and Various Editors	Select Last, or Shift Marquee Selection Right	Seleziona l'ultimo o sposta a destra la selezione a cornice	Shift-End (↘)	SelectLast
+Main Window Tracks and Various Editors		Seleziona primo elemento o sposta selezione a cornice a sinistra	Shift-Home (↖)	
+Main Window Tracks and Various Editors		Seleziona ultimo elemento o sposta selezione a cornice a destra	Shift-End (↘)	
+Main Window Tracks and Various Editors	Select Previous Region/Cell/Event or Move Marquee End (or Marquee Point) to Previous Transient	Seleziona regione/cella/evento precedente o sposta fine selezione a cornice (o punto di selezione a cornice) su transiente precedente	Left Arrow (←)	PrevRegion
+Main Window Tracks and Various Editors	Select Next Region/Cell/Event or Move Marquee End (or Marquee Point) to Next Transient	Seleziona regione/cella/evento successivo o sposta fine selezione a cornice (o punto di selezione a cornice) su transiente successivo	Right Arrow (→)	NextRegion
+Main Window Tracks and Various Editors	Toggle Previous Region/Cell/Event or Move Marquee Start (or Extend Marquee Selection) to Previous Transient	Attiva/disattiva regione/cella/evento precedente o sposta l’inizio della selezione a cornice (o estendi la selezione a cornice) al transiente precedente	Shift-Left Arrow (←)	
+Main Window Tracks and Various Editors	Toggle Next Region/Cell/Event or Move Marquee Start (or Extend Marquee Selection) to Next Transient	Attiva/disattiva regione/cella/evento successivo o sposta l’inizio della selezione a cornice (o estendi la selezione a cornice) al transiente successivo	Shift-Right Arrow (→)	
+Main Window Tracks and Various Editors		Seleziona regione/cella/evento precedente dello stesso tipo/numero		
+Main Window Tracks and Various Editors		Seleziona regione/cella/evento successivo dello stesso tipo/numero		
+Main Window Tracks and Various Editors		Imposta selezione a cornice su selezione		
+Main Window Tracks and Various Editors	Scroll to Selection	Scorri fino alla selezione	Shift-Grave Accent (`)	
+Main Window Tracks and Various Editors	Loop Regions/Cells/Folders On/Off	Attiva/disattiva loop regioni/celle/cartelle	Control-L	LoopRegion
+Main Window Tracks and Various Editors	Flex On/Off	Flex on/off	Control-F	
+Main Window Tracks and Various Editors	Reverse On/Off	Inversione on/off	Control-Shift-R	ReverseToggle
+Main Window Tracks and Various Editors		Attiva/disattiva Flex	Control-F	
+Main Window Tracks and Various Editors		Inverti attivo/non attivo	Control-Shift-R	
+Main Window Tracks and Various Editors		Guadagno regione +1 dB		
+Main Window Tracks and Various Editors		Guadagno regione -1 dB		
+Main Window Tracks and Various Editors		Guadagno regione +0,1 dB		
+Main Window Tracks and Various Editors		Guadagno regione -0,1 dB		
+Main Window Tracks and Various Editors	Quantize Selected Regions/Cells/Events	Quantizza regioni/celle/eventi selezionati	Q	Quantize
+Main Window Tracks and Various Editors	Dequantize	Annulla quantizzazione	Option-Command-Q	Dequantize
+Main Window Tracks and Various Editors		Imposta parametro quantizzazione sul valore successivo		
+Main Window Tracks and Various Editors		Imposta parametro quantizzazione sul valore precedente		
+Main Window Tracks and Various Editors		Dequantizza	Option-Command-Q	
+Main Window Tracks and Various Editors		Quantizzazione non attiva		
+Main Window Tracks and Various Editors		Quantizza nota da 1/1		
+Main Window Tracks and Various Editors		Quantizza nota da 1/2		
+Main Window Tracks and Various Editors		Quantizza nota da 1/4		
+Main Window Tracks and Various Editors		Quantizza nota da 1/8		
+Main Window Tracks and Various Editors		Quantizza nota da 1/16		
+Main Window Tracks and Various Editors		Quantizza nota da 1/32		
+Main Window Tracks and Various Editors		Quantizza nota da 1/64		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/2 (1/3)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/4 (1/6)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/8 (1/12)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/16 (1/24)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/32 (1/48)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/64 (1/96)		
+Main Window Tracks and Various Editors		Quantizza terzina da 1/128 (1/192)		
+Main Window Tracks and Various Editors		Quantizza swing su La da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su Si da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su Do da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su Re da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su Mi da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su Fa da 1/16		
+Main Window Tracks and Various Editors		Quantizza swing su La da 1/8		
+Main Window Tracks and Various Editors		Quantizza swing su Si da 1/8		
+Main Window Tracks and Various Editors		Quantizza swing su Do da 1/8		
+Main Window Tracks and Various Editors		Quantizza swing su Re da 1/8		
+Main Window Tracks and Various Editors		Quantizza swing su Mi da 1/8		
+Main Window Tracks and Various Editors		Quantizza swing su Fa da 1/8		
+Main Window Tracks and Various Editors		Quantizza quintina da 1/4		
+Main Window Tracks and Various Editors		Quantizza quintina da 1/8		
+Main Window Tracks and Various Editors		Quantizza settimina		
+Main Window Tracks and Various Editors		Quantizza nonina		
+Main Window Tracks and Various Editors		Quantizza 1/16 e terzina da 1/16		
+Main Window Tracks and Various Editors		Quantizza 1/16 e terzina da 1/8		
+Main Window Tracks and Various Editors		Quantizza 1/8 e terzina da 1/8		
+Main Window Tracks and Various Editors	Delete Duplicated MIDI Events	Elimina eventi MIDI duplicati	Option-D	
+Main Window Tracks and Various Editors		Elimina eventi MIDI all’interno dei localizzatori		
+Main Window Tracks and Various Editors		Elimina eventi MIDI fuori dai localizzatori		
+Main Window Tracks and Various Editors		Elimina eventi MIDI fuori dai limiti della regione		
+Main Window Tracks and Various Editors		Elimina regioni/eventi simili		
+Main Window Tracks and Various Editors		Elimina ma conserva regioni/ eventi simili		
+Main Window Tracks and Various Editors		Elimina e seleziona regione/evento successivo		
+Main Window Tracks and Various Editors		Incolla in posizione originale		
+Main Window Tracks and Various Editors	Paste Replace	Incolla e sostituisci	Shift-Command-V	PasteReplace
+Main Window Tracks and Various Editors		Elimina eventi MIDI non selezionati all’interno della selezione		
+Main Window Tracks and Various Editors	Repeat Regions/Cells/Events	Ripeti regioni/celle/eventi	Command-R	Duplicate
+Main Window Tracks and Various Editors	Set Optimal Region/Cell Lengths Rounded by Bar	Imposta le lunghezze ottimali di regioni/celle arrotondate alla misura	Control-Backslash (\)	OptimalLengths
+Main Window Tracks and Various Editors		Ripeti regioni/eventi più volte…		
+Main Window Tracks and Various Editors		Ripeti regioni/eventi come alias		
+Main Window Tracks and Various Editors		Imposta lunghezze regioni/celle ottimali arrotondate in base alla misura		
+Main Window Tracks and Various Editors		Imposta lunghezze regioni/celle ottimali arrotondate in base al valore della nota		
+Main Window Tracks and Various Editors		Raddoppia la lunghezza (regione/cella/evento/accordo)		
+Main Window Tracks and Various Editors		Dimezza lunghezza (regione/cella/evento/accordo)		
+Main Window Tracks and Various Editors		Modifica lunghezza regione/cella/evento…		
+Main Window Tracks and Various Editors		Copia eventi MIDI…		
+Main Window Tracks and Various Editors		Rigenera		
+Main Window Tracks and Various Editors	Convert to MIDI Region/Cell	Converti in regione/cella MIDI	Control-Option-Command-M	
+Main Window Tracks and Various Editors		Sostituisci con regione/cella Session Player		
+Main Window Tracks and Various Editors		Converti in regione/cella motivo		
+Main Window Tracks and Various Editors		Separa regione/cella motivo per componente		
+Main Window Tracks and Various Editors	Join Regions/Notes	Unisci regioni/note	Command-J	Join
+Main Window Tracks and Various Editors	Split Regions/Events at Locators or Marquee Selection	Suddividi regioni/eventi in corrispondenza dei localizzatori o della selezione a cornice	Option-Command-T	SplitByLocators
+Main Window Tracks and Various Editors		Suddividi regioni/eventi nella posizione arrotondata della testina di riproduzione		
+Main Window Tracks and Various Editors	Split Regions/Events at Playhead Position	Suddividi regioni/eventi nella posizione della testina di riproduzione	Command-T	SplitAtPlayhead
+Main Window Tracks and Various Editors	Transpose KeySignature/Chord/Region/Event +1 Semitone, Nudge Automation Up 1 Step or Move Marquee Top Up 1 Track	Trasponi armatura/accordo/regione/evento +1 semitono, sposta automazione su di 1 step o sposta selezione a cornice su di 1 traccia	Option-Up Arrow (↑)	TransposeUp
+Main Window Tracks and Various Editors	Transpose KeySignature/Chord/Region/Event -1 Semitone, Nudge Automation Down 1 Step or Move Marquee Top Down 1 Track	Trasponi armatura/accordo/regione/evento -1 semitono, sposta automazione giù di 1 step o sposta selezione a cornice giù 1 di traccia	Option-Down Arrow (↓)	TransposeDown
+Main Window Tracks and Various Editors	Transpose Region/Event +12 Semitone, Nudge Automation Up 10 Steps or Move Marquee Bottom Up 1 Track	Trasponi regione/evento +12 semitoni, sposta automazione su di 10 step o sposta parte inferiore di selezione a cornice su di 1 traccia	Option-Shift-Up Arrow (↑)	
+Main Window Tracks and Various Editors	Transpose Region/Event -12 Semitone, Nudge Automation Down 10 Steps or Move Marquee Bottom Down 1 Track	Trasponi regione/evento -12 semitoni, sposta automazione giù di 10 step o sposta parte inferiore di selezione a cornice giù di 1 traccia	Option-Shift-Down Arrow (↓)	
+Main Window Tracks and Various Editors	Move Region/Event to Playhead Position (Pickup Clock)	Sposta regione/evento alla posizione del cursore (Pickup Clock)	Semicolon (;)	MoveToPlayhead
+Main Window Tracks and Various Editors	Move Region/Event to Playhead Position and Select Next Region/Event (Pickup Clock+)	Sposta regione/evento alla posizione del cursore e seleziona il successivo (Pickup Clock+)	Shift-Semicolon (;)	MoveToPlayheadNext
+Main Window Tracks and Various Editors	Set Region/Event/Marquee Start to Playhead Position	Imposta l'inizio di regione/evento/selezione alla posizione del cursore	Command-Left Bracket ([)	StartToPlayhead
+Main Window Tracks and Various Editors	Set Region/Event/Marquee End to Playhead Position	Imposta la fine di regione/evento/selezione alla posizione del cursore	Command-Right Bracket (])	EndToPlayhead
+Main Window Tracks and Various Editors		Sposta regione/evento sulla posizione della testina di riproduzione		
+Main Window Tracks and Various Editors		Sposta regione/evento sulla posizione della testina di riproduzione e seleziona regione/evento successivi		
+Main Window Tracks and Various Editors		Imposta inizio regione/evento/selezione a cornice sulla posizione della testina di riproduzione	Command-Apostrophe (')	
+Main Window Tracks and Various Editors		Imposta fine regione/evento/selezione a cornice sulla posizione della testina di riproduzione		
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Position Right by Nudge Value	Sposta posizione regione/evento/selezione a cornice a destra di un valore di spostamento	Option-Right Arrow (→)	NudgeRight
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Position Left by Nudge Value	Sposta posizione regione/evento/selezione a cornice a sinistra di un valore di spostamento	Option-Left Arrow (←)	NudgeLeft
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di un tick		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di un tick		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra una divisione		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra una divisione		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di un battito		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di un battito		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di una misura		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di una misura		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di un fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di un fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di un bit SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di un bit SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di 1/2 fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di 1/2 fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di 5 fotogrammi SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di 5 fotogrammi SMPTE		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di un campione		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di un campione		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di 1 ms		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di 1 ms		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a destra di 10 ms		
+Main Window Tracks and Various Editors		Sposta posizione evento/regione a sinistra di 10 ms		
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Length Right by Nudge Value	Sposta lunghezza regione/evento/selezione a cornice a destra di un valore di spostamento	Option-Shift-Right Arrow (→)	NudgeLengthRight
+Main Window Tracks and Various Editors	Nudge Region/Event/Marquee Length Left by Nudge Value	Sposta lunghezza regione/evento/selezione a cornice a sinistra di un valore di spostamento	Option-Shift-Left Arrow (←)	NudgeLengthLeft
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di un tick		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di un tick		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di una divisione		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di una divisione		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di un battito		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di un battito		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di una misura		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di una misura		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di un fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di un fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di un bit SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di un bit SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di 1/2 fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di 1/2 fotogramma SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di 5 fotogrammi SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di 5 fotogrammi SMPTE		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di un campione		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di un campione		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di 1 ms		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di 1 ms		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a destra di 10 ms		
+Main Window Tracks and Various Editors		Sposta lunghezza evento/regione a sinistra di 10 ms		
+Main Window Tracks and Various Editors	Slip Right by Nudge Value	Fai scivolare a destra di un valore di spostamento	Control-Option-Right Arrow (→)	SlipRight
+Main Window Tracks and Various Editors	Slip Left by Nudge Value	Fai scivolare a sinistra di un valore di spostamento	Control-Option-Left Arrow (←)	SlipLeft
+Main Window Tracks and Various Editors	Rotate Right by Nudge Value	Ruota a destra di un valore di spostamento	Control-Option-Command-Right Arrow (→)	RotateRight
+Main Window Tracks and Various Editors	Rotate Left by Nudge Value	Ruota a sinistra di un valore di spostamento	Control-Option-Command-Left Arrow (←)	RotateLeft
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 1 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 2 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 3 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 4 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 5 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 6 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 7 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 8 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 9 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 10 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 11 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 12 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 13 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 14 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 15 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 16 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 17 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 18 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 19 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 20 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 21 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 22 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 23 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 24 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 25 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 26 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 27 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 28 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 29 agli eventi selezionati		
+Main Window Tracks and Various Editors		Applica preset utente trasformazione 30 agli eventi selezionati		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 1		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 2		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 3		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 4		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 5		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 6		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 7		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 8		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 9		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 10		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 11		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 12		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 13		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 14		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 15		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 16		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 17		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 18		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 19		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 20		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 21		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 22		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 23		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 24		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 25		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 26		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 27		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 28		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 29		
+Main Window Tracks and Various Editors		Seleziona ed esegui usando il preset di trasformazione utente 30		
+Main Window Tracks and Various Editors	Open Track Stack	Apri pila di tracce	Control-Command-Right Arrow (→)	OpenStack
+Main Window Tracks and Various Editors	Close Track Stack	Chiudi pila di tracce	Control-Command-Left Arrow (←)	CloseStack
+Main Window Tracks and Various Editors		Apri/chiudi pila di tracce		
+Main Window Tracks and Various Editors		Apri/chiudi tutte le pile di tracce		
+Main Window Tracks and Various Editors	Mute Notes/Regions/Cells/Folders On/Off	Attiva/disattiva muto su note/regioni/celle/cartelle	Control-M	MuteRegion
+Main Window Tracks and Various Editors	Unlock SMPTE Position	Sblocca posizione SMPTE	Command-Page Up (⇞)	
+Main Window Tracks and Various Editors	Lock SMPTE Position	Blocca posizione SMPTE	Command-Page Down (⇟)	
+Main Window Tracks and Various Editors		Blocca/sblocca posizione SMPTE		
+Main Window Tracks and Various Editors		Converti in marcatore scena		
+Main Window Tracks and Various Editors		Converti in marcatore standard		
+Main Window Tracks and Various Editors		Modalità allineamento: intelligente		
+Main Window Tracks and Various Editors		Modalità allineamento: misura		
+Main Window Tracks and Various Editors		Modalità allineamento: battito		
+Main Window Tracks and Various Editors		Modalità allineamento: divisione		
+Main Window Tracks and Various Editors		Modalità allineamento: tick		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/1		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/2		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/4		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/8		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/16		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/32		
+Main Window Tracks and Various Editors		Modalità allineamento: nota da 1/64		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/2 (1/3)		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/4 (1/6)		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/8 (1/12)		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/16 (1/24)		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/32 (1/48)		
+Main Window Tracks and Various Editors		Modalità allineamento: terzina da 1/64 (1/96)		
+Main Window Tracks and Various Editors		Modalità allineamento: fotogrammi		
+Main Window Tracks and Various Editors		Modalità allineamento: quarti di fotogramma		
+Main Window Tracks and Various Editors		Modalità allineamento: campioni		
+Main Window Tracks and Various Editors		Modalità allineamento: non attivo		
+Main Window Tracks and Various Editors	Toggle Snap to Grid	Attiva/disattiva Allinea alla griglia	Command-G	SnapToggle
+Main Window Tracks and Various Editors	Shuffle Left	Mescola a sinistra	Option-Left Bracket ([)	ShuffleLeft
+Main Window Tracks and Various Editors	Shuffle Right	Mescola a destra	Option-Right Bracket (])	ShuffleRight
+Main Window Tracks and Various Editors		Attiva/disattiva Allinea composizione rapida con scorrimento		
+Main Window Tracks and Various Editors		Attiva/disattiva Allinea regioni audio su cui è applicato Flex al tempo forte		
+Main Window Tracks and Various Editors		Allinea regioni a valore assoluto/relativo		
+Main Window Tracks and Various Editors		Allinea regioni al valore assoluto		
+Main Window Tracks and Various Editors		Allinea regioni a valore relativo		
+Main Window Tracks and Various Editors		Modalità allineamento: come quantizzazione ritmo		
+Main Window Tracks and Various Editors		Ridistribuzione a sinistra	Option-Apostrophe (')	
+Main Window Tracks and Various Editors		Ridistribuzione a destra		
+Main Window Tracks and Various Editors	Bounce	Esegui bounce…	Command-B	Export
+Main Window Tracks and Various Editors	Create Time Signature Change	Crea cambio di tempo in chiave	Control-Option-Shift-T	
+Main Window Tracks and Various Editors	Create Key Signature Change	Crea cambio di armatura	Control-Option-Shift-K	
+Main Window Tracks and Various Editors		Crea cambiamento di ritmo		
+Main Window Tracks and Various Editors		Crea modifica di metro		
+Main Window Tracks and Various Editors		Crea modifica di armatura		
+Main Window Tracks and Various Editors		Crea accordo		
+Main Window Tracks and Various Editors		Apri editor articolazione		
+Various Editors	Select Same Channels	Seleziona gli stessi canali	Shift-H	
+Various Editors	Select Same Articulation	Seleziona la stessa articolazione	Shift-A	SelectSameArticulation
+Various Editors	Trim Note End to Remove Overlaps to Following Notes (8 Ticks Gap)	Taglia la fine delle note per eliminare le sovrapposizioni con le successive (8 tick di distanza)	Backslash (\)	
+Various Editors	Trim Note End to Following Notes (8 Ticks Gap)	Taglia la fine delle note fino alle successive (8 tick di distanza)	Shift-Backslash (\)	
+Various Editors		Taglia fine nota per rimuovere sovrapposizioni con note successive (spazio di 8 tick)		
+Various Editors		Taglia fine nota alle note successive (spazio di 8 tick)		
+Various Editors		Taglia fine nota alle note successive (sovrapposizione di 4 tick)		
+Various Editors	Select Highest Notes	Seleziona note più alte	Shift-Up Arrow (↑)	
+Various Editors	Select Lowest Notes	Seleziona note più basse	Shift-Down Arrow (↓)	
+Various Editors		Imposta canale MIDI su numero voce		
+Various Editors		Converti pedale sustain in lunghezza nota		
+Various Editors		Taglia fine nota per rimuovere sovrapposizioni con note selezionate (spazio di 8 tick)		
+Various Editors		Taglia fine nota alle note selezionate (spazio di 8 tick)		
+Various Editors		Taglia fine nota alle note selezionate (sovrapposizione di 4 tick)		
+Various Editors		Taglia fine nota per rimuovere sovrapposizioni con note ripetute (spazio di 8 tick)		
+Various Editors		Canale evento +1		
+Various Editors		Canale evento -1		
+Various Editors		Canale evento =  1		
+Various Editors		Canale evento =  2		
+Various Editors		Canale evento =  3		
+Various Editors		Canale evento =  4		
+Various Editors		Canale evento =  5		
+Various Editors		Canale evento =  6		
+Various Editors		Canale evento =  7		
+Various Editors		Canale evento =  8		
+Various Editors		Canale evento =  9		
+Various Editors		Canale evento = 10		
+Various Editors		Canale evento = 11		
+Various Editors		Canale evento = 12		
+Various Editors		Canale evento = 13		
+Various Editors		Canale evento = 14		
+Various Editors		Canale evento = 15		
+Various Editors		Canale evento = 16		
+Various Editors		Imposta articolazione successiva		
+Various Editors		Imposta articolazione precedente		
+Various Editors		Non impostare articolazioni		
+Various Editors		Imposta articolazione  1		
+Various Editors		Imposta articolazione  2		
+Various Editors		Imposta articolazione  3		
+Various Editors		Imposta articolazione  4		
+Various Editors		Imposta articolazione  5		
+Various Editors		Imposta articolazione  6		
+Various Editors		Imposta articolazione  7		
+Various Editors		Imposta articolazione  8		
+Various Editors		Imposta articolazione  9		
+Various Editors		Imposta articolazione 10		
+Various Editors		Imposta articolazione 11		
+Various Editors		Imposta articolazione 12		
+Various Editors		Imposta articolazione 13		
+Various Editors		Imposta articolazione 14		
+Various Editors		Imposta articolazione 15		
+Various Editors		Imposta articolazione 16		
+Various Editors		Imposta articolazione 17		
+Various Editors		Imposta articolazione 18		
+Various Editors		Imposta articolazione 19		
+Various Editors		Imposta articolazione 20		
+Various Editors		Imposta articolazione 21		
+Various Editors		Imposta articolazione 22		
+Various Editors		Imposta articolazione 23		
+Various Editors		Imposta articolazione 24		
+Various Editors		Imposta articolazione 25		
+Various Editors		Imposta articolazione 26		
+Various Editors		Imposta articolazione 27		
+Various Editors		Imposta articolazione 28		
+Various Editors		Imposta articolazione 29		
+Various Editors		Imposta articolazione 30		
+Various Editors		Imposta articolazione 31		
+Various Editors		Imposta articolazione 32		
+Various Editors	Show Event Position and Length as Time or Bars/Beats	Mostra posizione e lunghezza evento come tempo o misure/battiti	Control-Option-R	
+Views Showing Time Ruler	Secondary Ruler	Righello secondario	Control-Option-Shift-R	
+Views Showing Time Ruler	Scroll in Play	Scorrimento durante la riproduzione	Control-Grave Accent (`)	ScrollInPlay
+Views Showing Time Ruler		Mostra/nascondi linee griglia		
+Views Showing Time Ruler		Mostra/nascondi accordi		
+Views Showing Time Ruler		Riproduzione con scorrimento		
+Views Showing Time Ruler	Show/Hide Global Tracks	Mostra/nascondi tracce globali	G	GlobalTracks
+Views Showing Time Ruler	Configure Global Tracks	Configura tracce globali…	Option-G	ConfigureGlobalTracks
+Views Showing Time Ruler	Show Single Global Track On/Off	Mostra una sola traccia globale on/off	Control-Option-Command-G	
+Views Showing Time Ruler		Attiva/disattiva “Mostra traccia globale singola”		
+Views Showing Time Ruler	Show/Hide Arrangement Track	Mostra/nascondi traccia arrangiamento	Shift-Command-A	ShowArrangementTrack
+Views Showing Time Ruler	Show/Hide Marker Track	Mostra/nascondi traccia marcatori	Shift-Command-K	ShowMarkerTrack
+Views Showing Time Ruler	Show/Hide Movie Track	Mostra/nascondi traccia filmato	Shift-Command-O	ShowMovieTrack
+Views Showing Time Ruler		Mostra/nascondi traccia metri e armature		
+Views Showing Time Ruler	Show/Hide Tempo Track	Mostra/nascondi traccia ritmo	Shift-Command-T	ShowTempoTrack
+Views Showing Time Ruler	Show/Hide Chord Track	Mostra/nascondi traccia Accordo	Shift-Command-C	ShowChordTrack
+Views Showing Time Ruler	Show/Hide Beat Mapping Track	Mostra/nascondi traccia di mappatura dei battiti	Shift-Command-B	
+Views Showing Time Ruler		Mostra/nascondi solo traccia arrangiamento		
+Views Showing Time Ruler	Show/Hide Marker Track Only	Mostra/nascondi solo traccia marcatori	Apostrophe (’)	
+Views Showing Time Ruler		Mostra/nascondi solo traccia filmato		
+Views Showing Time Ruler		Mostra/nascondi solo traccia metri e armature		
+Views Showing Time Ruler		Mostra/nascondi solo traccia ritmo		
+Views Showing Time Ruler		Mostra/nascondi solo traccia Accordo		
+Views Showing Time Ruler		Mostra/nascondi solo traccia di mappatura dei battiti		
+Views Showing Time Ruler		Scorri tra le tracce globali singole		
+Views Showing Time Ruler		Nascondi tutte le tracce globali		
+Views Showing Time Ruler		Mostra tutte le tracce globali		
+Views Showing Time Ruler		Traccia ritmo: estendi a sinistra		
+Views Showing Time Ruler		Traccia ritmo: sostituisci con media		
+Views Showing Time Ruler		Traccia ritmo: imposta tempo per l’ultimo ritmo selezionato		
+Views Showing Time Ruler		Automazione regione: volume		
+Views Showing Time Ruler		Automazione regione: panorama		
+Views Showing Time Ruler		Automazione regione: bilanciamento		
+Views Showing Time Ruler		Automazione regione: modulazione		
+Views Showing Time Ruler		Automazione regione: respirazione		
+Views Showing Time Ruler		Automazione regione: controllo pedale		
+Views Showing Time Ruler		Automazione regione: tempo portamento		
+Views Showing Time Ruler		Automazione regione: espressione		
+Views Showing Time Ruler		Automazione regione: pedale sustain		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 20		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 21		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 22		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 23		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 24		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 25		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 26		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 27		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 28		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 29		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 30		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 31		
+Views Showing Time Ruler		Automazione regione: modifica di controllo 32		
+Views Showing Time Ruler		Automazione regione: angolo surround		
+Views Showing Time Ruler		Automazione regione: elevazione surround		
+Views Showing Time Ruler		Automazione regione: diversità surround		
+Views Showing Time Ruler		Automazione regione: LFE surround		
+Views Showing Time Ruler		Taglia accordi		
+Views Showing Time Ruler		Copia accordi		
+Views Showing Time Ruler		Incolla accordi		
+Views Showing Time Ruler		Elimina accordi		
+Views Showing Time Ruler		Taglia tutti gli accordi		
+Views Showing Time Ruler		Copia tutti gli accordi		
+Views Showing Time Ruler		Incolla tutti gli accordi		
+Views Showing Time Ruler		Elimina tutti gli accordi		
+Views Showing Time Ruler		Modifica accordo…		
+Views Showing Time Ruler		Raggruppa accordi		
+Views Showing Time Ruler		Separa accordi		
+Views Showing Time Ruler		Seleziona tutti i gruppi di accordi		
+Views Showing Time Ruler		Seleziona tutti i gruppi di accordi nell’intervallo del ciclo		
+Views Showing Time Ruler		Seleziona tutti gli accordi nell’intervallo del ciclo		
+Views Showing Time Ruler		Seleziona tutti gli accordi		
+Views Showing Time Ruler		Seleziona tutti gli accordi della regione		
+Views Showing Time Ruler		Dimezza ritmo accordi		
+Views Showing Time Ruler		Raddoppia ritmo accordi		
+Views Showing Time Ruler	Transpose Chords +1 Semitone	Trasponi accordi di +1 semitono	Option-Shift-Command-Up Arrow (↑)	
+Views Showing Time Ruler	Transpose Chords –1 Semitone	Trasponi accordi di -1 semitono	Option-Shift-Command-Down Arrow (↓)	
+Views Showing Time Ruler		Segui traccia globale Accordo		
+Views Showing Time Ruler		Segui accordi regione		
+Views Showing Time Ruler		Crea accordo		
+Views Showing Time Ruler		Automazione regione: aftertouch		
+Views Showing Time Ruler		Automazione regione: pitch bend		
+Views Showing Time Ruler		Automazione regione: modifica di programma		
+Views Showing Time Ruler		Automazione regione: velocity nota		
+Views Showing Automation		Automazione: attiva/disattiva traccia/regione		
+Views Showing Automation	Automation: Cycle Through Used Parameters	Automazione: scorri tra i parametri utilizzati	Command-Y	
+Views Showing Automation	Automation: Display Off	Automazione: disattiva visualizzazione	Shift-Command-Y	
+Views Showing Automation		Attiva/disattiva Allinea automazione		
+Views Showing Automation		Modalità allineamento automazione: automatica		
+Views Showing Automation		Modalità allineamento automazione: misura		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/2		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/4		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/8		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/16		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/32		
+Views Showing Automation		Modalità allineamento automazione: nota da 1/64		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/2 (1/3)		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/4 (1/6)		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/8 (1/12)		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/16 (1/24)		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/32 (1/48)		
+Views Showing Automation		Modalità allineamento automazione: terzina da 1/64 (1/96)		
+Views Showing Automation		Sposta automazione su di 1 step		
+Views Showing Automation		Sposta automazione giù di 1 step		
+Views Showing Automation		Sposta automazione su di 10 step		
+Views Showing Automation		Sposta automazione giù di 10 step		
+Main Window Tracks		Seleziona tutte le tracce		
+Main Window Tracks		Seleziona tracce non usate		
+Main Window Tracks		Seleziona tracce mute		
+Main Window Tracks		Seleziona tracce in assolo		
+Main Window Tracks		Seleziona tracce congelate		
+Main Window Tracks		Seleziona tracce dello stesso colore		
+Main Window Tracks		Seleziona tracce strumenti		
+Main Window Tracks		Seleziona tracce MIDI		
+Main Window Tracks		Seleziona tracce audio		
+Main Window Tracks		Seleziona tracce aux		
+Main Window Tracks		Seleziona tracce Sub/VCA		
+Main Window Tracks		Seleziona tracce pila somma		
+Main Window Tracks		Seleziona tracce pila cartella		
+Main Window Tracks		Seleziona tracce cartella		
+Main Window Tracks		Seleziona traccia più recente successiva		
+Main Window Tracks		Seleziona traccia meno recente successiva		
+Main Window Tracks		Seleziona traccia più recente		
+Main Window Tracks		Seleziona traccia meno recente		
+Main Window Tracks		Seleziona regione più recente successiva		
+Main Window Tracks		Seleziona regione meno recente successiva		
+Main Window Tracks		Seleziona regione più recente		
+Main Window Tracks		Seleziona regione meno recente		
+Main Window Tracks		Seleziona regione modificata successiva		
+Main Window Tracks		Seleziona regione modificata precedente		
+Main Window Tracks		Seleziona prima regione modificata		
+Main Window Tracks		Seleziona ultima regione modificata		
+Main Window Tracks	Extend Track Selection Up	Estendi selezione della traccia verso l’alto	Shift-Up Arrow (↑)	
+Main Window Tracks	Extend Track Selection Down	Estendi selezione della traccia verso il basso	Shift-Down Arrow (↓)	
+Main Window Tracks		Estendi selezione della traccia in cima		
+Main Window Tracks		Estendi selezione della traccia in fondo		
+Main Window Tracks	Select Previous Region/Cell on Focused Track	Scegli regione/cella precedente sulla traccia in evidenza	Left Arrow (←)	
+Main Window Tracks	Select Next Region/Cell on Focused Track	Scegli regione/cella successiva sulla traccia in evidenza	Right Arrow (→)	
+Main Window Tracks	Pack Take Folder	Comprimi cartella take	Control-Shift-Command-F	
+Main Window Tracks	Unpack Take Folder to Existing Tracks	Espandi cartella take nelle tracce esistenti	Control-Command-U	
+Main Window Tracks	Unpack Take Folder to New Tracks	Espandi cartella take in nuove tracce	Control-Shift-Command-U	
+Main Window Tracks		Riempi traccia Accordo da regioni selezionate		
+Main Window Tracks		Deseleziona tutte le regioni/cella tranne quelle sulla traccia in evidenza		
+Main Window Tracks	Create Folder Stack	Crea cartella	Control-Option-Shift-F	FolderStack
+Main Window Tracks		Estrai cartella di registrazioni in tracce indipendenti o estrai la cartella/cella di registrazioni in nuove tracce	Control-Shift-Command-U	
+Main Window Tracks		Estrai cartella di registrazioni in tracce indipendenti (silenzia inattive) o estrai la cartella/cella di registrazioni in tracce esistenti	Control-Command-U	
+Main Window Tracks		Estrai cartella di registrazioni in tracce con lo stesso canale		
+Main Window Tracks		Estrai cartella di registrazioni in tracce alternative		
+Main Window Tracks	Create 1 Track Automation Point at Region Borders	Crea 1 punto di automazione traccia ai bordi della regione	Control-Shift-Command-1	
+Main Window Tracks	Create 2 Track Automation Points at Region Borders	Crea 2 punti di automazione traccia ai bordi della regione	Control-Shift-Command-2	
+Main Window Tracks	Create 1 Track Automation Point at Every Region Border	Crea 1 punto di automazione traccia a ogni bordo di regione	Control-Command-1	
+Main Window Tracks	Create 2 Track Automation Points at Every Region Border	Crea 2 punti di automazione traccia a ogni bordo di regione	Control-Command-2	
+Main Window Tracks	Delete Redundant Automation Points	Elimina punti di automazione ridondanti	Control-Delete (⌫)	
+Main Window Tracks	Delete Visible Automation on Selected Track	Elimina automazioni visibili sulle tracce selezionate	Control-Command-Delete (⌫)	
+Main Window Tracks	Delete All Automation on Selected Track	Elimina tutte le automazioni sulle tracce selezionate	Control-Shift-Command-Delete (⌫)	
+Main Window Tracks	Delete Orphaned Automation on Selected Track	Elimina automazione non collegata sulle tracce selezionate	Control-Shift-Delete (⌫)	
+Main Window Tracks		Elimina tutte le automazioni della traccia		
+Main Window Tracks	Move Visible Region Data to Track Automation	Sposta dati visibili della regione sull’automazione della traccia	Control-Command-Up Arrow (↑)	
+Main Window Tracks	Move Visible Track Automation to Region	Sposta automazione traccia visibile nella regione	Control-Command-Down Arrow (↓)	
+Main Window Tracks	Move All Region Data to Track Automation	Sposta tutti i dati della regione nell’automazione della traccia	Control-Shift-Command-Up Arrow (↑)	
+Main Window Tracks	Move All Track Automation to Region	Sposta tutta l’automazione della traccia nella regione	Control-Shift-Command-Down Arrow (↓)	
+Main Window Tracks		Elimina tutte le automazioni della regione		
+Main Window Tracks		Comprimi cartella di registrazioni	Control-Option-Command-F	
+Main Window Tracks	Un/disclose Take Folder	Apri/chiudi cartella di registrazioni	Option-F	OpenTakeFolder
+Main Window Tracks	Flatten Take Folder/Cell	Appiattisci cartella/cella di registrazioni	Option-Shift-U	FlattenTakes
+Main Window Tracks	Flatten and Merge Take Folder/Cell	Appiattisci e unisci cartella/cella di registrazioni	Option-U	
+Main Window Tracks		Crea nuova registrazione MIDI vuota		
+Main Window Tracks		Duplica registrazione MIDI attiva		
+Main Window Tracks	Rename Take or Comp	Rinomina registrazione o composizione	Shift-T	
+Main Window Tracks	Delete Take or Comp	Elimina registrazione o composizione	Option-Shift-Delete (⌫)	
+Main Window Tracks		Esporta registrazione o composizione attiva su nuova traccia		
+Main Window Tracks		Sposta registrazione o composizione attiva su nuova traccia		
+Main Window Tracks	Toggle Take Folder Quick Swipe Comping Mode	Attiva/disattiva modalità composizione rapida con scorrimento della cartella di registrazioni	Option-Q	QuickSwipe
+Main Window Tracks		Crea nuova composizione		
+Main Window Tracks	Select Previous Take or Comp	Seleziona registrazione o composizione precedente	Shift-Command-Up Arrow (↑)	PrevTakeOrComp
+Main Window Tracks	Select Next Take or Comp	Seleziona registrazione o composizione successiva	Shift-Command-Down Arrow (↓)	NextTakeOrComp
+Main Window Tracks		Seziona ai bordi della sezione della composizione		
+Main Window Tracks		Taglia in corrispondenza delle sezioni attive della composizione		
+Main Window Tracks		Nuova tracce per le regioni sovrapposte		
+Main Window Tracks		Nuova tracce per le regioni selezionate		
+Main Window Tracks	Create Track Stack	Crea pila di tracce…	Shift-Command-D	CreateStack
+Main Window Tracks		Crea pila cartella	Shift-Command-H	
+Main Window Tracks	Create Summing Stack	Crea pila somma	Shift-Command-G	SummingStack
+Main Window Tracks	Flatten Stack	Appiattisci stack	Shift-Command-U	FlattenStack
+Main Window Tracks		Compatta pila	Shift-Command-U	
+Main Window Tracks		Converti pila cartella in pila somma		
+Main Window Tracks	Bounce Regions/Cells in Place	Esegui bounce delle regioni/celle in posizione…	Control-B	BounceInPlace
+Main Window Tracks	Bounce Tracks in Place	Esegui bounce delle tracce in posizione	Control-Command-B	BounceTracksInPlace
+Main Window Tracks	Drum Replacement/Doubling	Sostituzione/raddoppio percussione	Control-D	
+Main Window Tracks	Hide/Show Selected Tracks	Nascondi/mostra tracce selezionate	Control-H	HideSelected
+Main Window Tracks		Nascondi/mostra tracce non selezionate		
+Main Window Tracks	Unhide All Tracks	Mostra tutte le tracce	Control-Shift-H	UnhideAll
+Main Window Tracks	Toggle Hide View	Attiva/disattiva vista Nascondi	H	ToggleHideView
+Main Window Tracks		Mostra/nascondi vista	H	
+Main Window Tracks		Nascondi/mostra tutte le tracce vuote		
+Main Window Tracks		Nascondi/mostra tracce vuote nell’area di ciclo		
+Main Window Tracks	Toggle Track On	Attiva/disattiva traccia	Option-M	TrackOnOff
+Main Window Tracks		Attiva/disattiva tutte le tracce della cartella		
+Main Window Tracks		Attiva/disattiva tutte le tracce con lo stesso strumento nel progetto		
+Main Window Tracks		Attiva/disattiva assolo traccia		
+Main Window Tracks		Attiva/disattiva protezione traccia		
+Main Window Tracks		Attiva/disattiva congelamento traccia		
+Main Window Tracks	Toggle Track Record Enable	Attiva/disattiva abilitazione registrazione traccia	Control-R	RecordEnable
+Main Window Tracks	Individual Track Zoom In	Zoom avanti singola traccia	Option-Command-Down Arrow (↓)	TrackZoomIn
+Main Window Tracks	Individual Track Zoom Out	Zoom indietro singola traccia	Option-Command-Up Arrow (↑)	TrackZoomOut
+Main Window Tracks		Attiva/disattiva sottotracce di automazione		
+Main Window Tracks		Nascondi sottotracce di automazione		
+Main Window Tracks		Mostra sottotracce di automazione		
+Main Window Tracks		Reimposta sottotracce di automazione		
+Main Window Tracks		Ingrandisci traccia individuale	Option-Command-Down Arrow (↓)	
+Main Window Tracks		Riduci traccia individuale	Option-Command-Up Arrow (↑)	
+Main Window Tracks	Toggle Individual Track Zoom	Attiva/disattiva zoom traccia individuale	Option-Command-Z	
+Main Window Tracks	Reset Individual Track Zoom	Reimposta zoom traccia individuale	Option-Command-Delete (⌫)	TrackZoomReset
+Main Window Tracks	Individual Track Zoom Reset for All Tracks	Reimposta zoom traccia individuale per tutte le tracce	Option-Shift-Command-Delete (⌫)	TrackZoomResetAll
+Main Window Tracks		Crea alias		
+Main Window Tracks		Crea alias ma copia cartella		
+Main Window Tracks	Convert Alias to a Region Copy	Converti alias in copia di regione	Control-A	AliasToCopy
+Main Window Tracks		Riassegna alias		
+Main Window Tracks		Trova originale dell’alias		
+Main Window Tracks	Select All Aliases of Region	Seleziona tutti gli alias della regione	Option-Shift-A	SelectAliases
+Main Window Tracks		Seleziona tutti gli alias senza originale		
+Main Window Tracks		Elimina tutti gli alias senza originale		
+Main Window Tracks	Audio Crossfade Options for Merge	Opzioni dissolvenza incrociata audio per unione…	Option-X	
+Main Window Tracks	Apply Default Crossfade	Applica dissolvenza incrociata di default	Control-Option-X	ApplyDefaultCrossfade
+Main Window Tracks	Apply Last Edited Fade Again	Applica di nuovo ultima dissolvenza modificata	Option-Shift-X	ApplyLastFade
+Main Window Tracks		Rimuovi dissolvenze		
+Main Window Tracks		Rimuovi dissolvenze in entrata		
+Main Window Tracks		Rimuovi dissolvenze incrociate		
+Main Window Tracks		Rimuovi dissolvenze in uscita		
+Main Window Tracks	Join Regions per Tracks / Fill Cell	Unisci regioni per tracce/Riempi cella	J	JoinPerTrack
+Main Window Tracks		Elimina sezione tra i localizzatori (selezione)		
+Main Window Tracks		Elimina sezione tra i localizzatori (globale)		
+Main Window Tracks		Taglia sezione tra i localizzatori (selezione)		
+Main Window Tracks	Cut Section Between Locators (Global)	Taglia sezione tra i localizzatori (globale)	Control-Command-X	CutSection
+Main Window Tracks		Copia sezione tra i localizzatori (globale)		
+Main Window Tracks		Copia sezione tra i localizzatori (selezione)		
+Main Window Tracks		Inserisci silenzio tra i localizzatori (selezione)		
+Main Window Tracks	Insert Silence Between Locators (Global)	Inserisci silenzio tra i localizzatori (globale)	Control-Command-I	InsertSilence
+Main Window Tracks		Inserisci sezione in corrispondenza della testina di riproduzione (selezione)		
+Main Window Tracks	Insert Section at Playhead (Global)	Inserisci sezione in corrispondenza della testina di riproduzione (globale)	Control-Command-V	InsertSection
+Main Window Tracks		Ripeti sezione tra i localizzatori (selezione)		
+Main Window Tracks	Repeat Section Between Locators (Global)	Ripeti sezione tra i localizzatori (globale)	Control-Command-R	RepeatSection
+Main Window Tracks	Cut Sections of Selected Arrangement Markers	Taglia sezioni dei marcatori di arrangiamento selezionati	Option-Command-Forward delete (⌦)	
+Main Window Tracks	Insert Scenes at Playhead	Inserisci scene al cursore di riproduzione	Command-End (↘)	
+Main Window Tracks		Inserisci scene in corrispondenza della testina di riproduzione	Command-End (↘)	
+Main Window Tracks		Copia scene sulla testina di riproduzione		
+Main Window Tracks		Separa regione MIDI per canale MIDI		
+Main Window Tracks		Separa regione MIDI per tono di nota		
+Main Window Tracks		Separa regione MIDI per articolazione		
+Main Window Tracks	Rename Track	Rinomina traccia	Shift-Return (↩)	RenameTrack
+Main Window Tracks		Elimina nome della traccia		
+Main Window Tracks	Move Selected Regions to Focused Track	Sposta regioni selezionate sulla traccia in evidenza	Control-Shift-T	MoveToSelectedTrack
+Main Window Tracks		Copia regioni selezionate sulla traccia in evidenza		
+Main Window Tracks		Regola ritmo usando la lunghezza della regione e i localizzatori		
+Main Window Tracks		Sposta selezione con il primo transiente alla battuta più vicina		
+Main Window Tracks		Crea marcatore Flex sulla posizione della testina di riproduzione		
+Main Window Tracks		Crea marcatore Flex sul transiente precedente		
+Main Window Tracks		Crea marcatore Flex sul transiente successivo		
+Main Window Tracks	Move Region to Recorded Position	Sposta regione nella posizione di registrazione	Option-Shift-Command-R	MoveToRecordedPosition
+Main Window Tracks	Convert Regions to New Regions	Converti regioni in nuove regioni	Option-Command-R	
+Main Window Tracks	Convert Regions to New Audio Files	Converti regioni in nuovi file audio…	Option-Command-F	
+Main Window Tracks	Convert Regions to New Sampler Track	Converti regioni in nuova traccia campionatore…	Control-E	
+Main Window Tracks	Time Stretch Region Length to Locators	Allunga temporalmente lunghezza della regione fino ai localizzatori	Option-Command-L	TimeStretchToLocators
+Main Window Tracks	Time Stretch Region Length to Nearest Bar	Allunga temporalmente lunghezza della regione fino alla misura più vicina	Option-Command-B	TimeStretchToBar
+Main Window Tracks		Mostra traccia di mappatura dei battiti		
+Main Window Tracks	Normalize Region/Cell Gain	Normalizza regione/guadagno cella…	Control-Option-G	NormalizeRegionGain
+Main Window Tracks	Apply Normalize Region/Cell Gain Again	Applica di nuovo “Normalizza guadagno regione/cella”	Control-G	
+Main Window Tracks	Add Region/Cell to Loop Library	Aggiungi al browser…	Control-Shift-O	AddToLoopLibrary
+Main Window Tracks	Apply All Region/Cell Parameters Permanently	Applica tutti i parametri della regione/cella in modo permanente	Control-N	ApplyParamsPermanently
+Main Window Tracks		Applica parametri della regione/cella tranne il canale in modo permanente		
+Main Window Tracks		Applica parametri della regione/cella tranne il canale e il ritardo in modo permanente		
+Main Window Tracks	Apply Quantization Permanently	Applica quantizzazione in modo permanente	Control-Q	ApplyQuantization
+Main Window Tracks	Convert Loops to Regions	Converti loop in regioni	Control-Command-L	LoopsToRegions
+Main Window Tracks	Remove Overlaps	Elimina le sovrapposizioni	Backslash (\)	RemoveOverlaps
+Main Window Tracks	Trim Region End to Next Region	Taglia la fine della regione fino alla successiva	Shift-Backslash (\)	TrimEndToNext
+Main Window Tracks		Converti loop MIDI in alias		
+Main Window Tracks		Converti ripetizioni in loop		
+Main Window Tracks		Riattiva riproduzione degli eventi sul tempo debole		
+Main Window Tracks		Imposta inizio regione sulla misura		
+Main Window Tracks		Risolvi sovrapposizioni		
+Main Window Tracks		Taglia fine regione alla regione successiva		
+Main Window Tracks		Taglia inizio regione alla regione precedente		
+Main Window Tracks	Trim Regions to Fill within Locators	Taglia regioni per riempire tra i localizzatori	Option-Backslash (\)	FillWithinLocators
+Main Window Tracks		Inserisci impostazioni MIDI dello strumento come eventi		
+Main Window Tracks	Crop Regions/Cells outside Locators/Playable Range or Marquee Selection	Ritaglia regioni/celle fuori dai localizzatori, dall’intervallo riproducibile o dalla selezione a cornice	Command-Backslash (\)	CropOutsideLocators
+Main Window Tracks		Rimuovi modello groove dall’elenco		
+Main Window Tracks		Crea modello groove		
+Main Window Tracks		Parametri quantizzazione avanzati		
+Main Window Tracks	Show Live Loops Grid only	Mostra/nascondi griglia Live Loops		LiveLoops(19)
+Main Window Tracks		Mostra/nascondi area Tracce	Option-N	
+Main Window Tracks	Switch between Live Loops Grid and Tracks View	Passa dalla griglia Live Loops alla vista Tracce	L	ToggleLiveLoops
+Main Window Tracks		Mostra solo la griglia Live Loops		
+Main Window Tracks	Show Tracks View only	Mostra solo vista Tracce	Option-N	
+Main Window Tracks	Show Both, Live Loops Grid and Tracks View	Mostra entrambe le viste, Live Loops e Tracce	Option-L	LiveLoops(20)
+Main Window Tracks	Copy to Live Loops Scene	Copia in scena Live Loops	Command-Home (↖)	LiveLoops(21)
+Main Window Tracks	Hide/Show Track Automation	Nascondi/mostra automazione della traccia	A	
+Main Window Tracks		Copia ciclo in scena Live Loops		
+Main Window Tracks	Show/Hide Flex Pitch/Time	Mostra/nascondi Flex Pitch/Time	F	ShowFlex
+Main Window Tracks		Seziona ai marcatori dei transienti		
+Main Window Tracks		Seziona ai marcatori Flex		
+Main Window Tracks	Trim Region Start to Previous Transient	Taglia inizio regione al transiente precedente	Control-Shift-Left Bracket ([)	
+Main Window Tracks	Trim Region Start to Next Transient	Taglia inizio regione al transiente successivo	Control-Shift-Right Bracket (])	
+Main Window Tracks	Trim Region End to Previous Transient	Taglia fine regione al transiente precedente	Control-Left Bracket ([)	
+Main Window Tracks	Trim Region End to Next Transient	Taglia fine regione al transiente successivo	Control-Right Bracket (])	
+Main Window Tracks	Rename Regions/Cells/Scenes	Rinomina regioni/celle/scene	Shift-N	RenameRegion
+Main Window Tracks	Name Regions/Cells by Track Name	Assegna nomi alle regioni/celle in base al nome della traccia	Option-Shift-N	NameRegionsByTrack
+Main Window Tracks	Name Tracks by Region/Cell Name	Assegna nome alle tracce in base al nome della regione/cella	Option-Shift-Command-N	NameTracksByRegion
+Main Window Tracks	Color Regions/Cells by Track Color	Colora regioni/celle in base al colore della traccia	Option-Shift-C	ColorByTrack
+Main Window Tracks	Color Tracks by Region/Cell Color	Colora tracce in base al colore della regione/cella	Option-Shift-Command-C	ColorTracksByRegion
+Main Window Tracks		Modalità trascinamento: sovrapposizione		
+Main Window Tracks		Modalità trascinamento: nessuna sovrapposizione		
+Main Window Tracks		Modalità trascinamento: dissolvenza incrociata		
+Main Window Tracks		Modalità trascinamento: ridistribuzione S		
+Main Window Tracks		Modalità trascinamento: ridistribuzione D		
+Main Window Tracks		Zoom verticale forma d’onda x 1 (normale)		
+Main Window Tracks		Zoom verticale forma d’onda x 2		
+Main Window Tracks		Zoom verticale forma d’onda x 4		
+Main Window Tracks		Zoom verticale forma d’onda x 8		
+Main Window Tracks	Waveform Vertical Zoom Out	Riduci zoom verticale forma d’onda	Command-Hyphen (-)	
+Main Window Tracks	Waveform Vertical Zoom In	Zoom verticale avanti della forma d'onda	Command-Equal Sign (=)	
+Main Window Tracks		Aumenta zoom verticale forma d’onda		
+Main Window Tracks		Attiva/disattiva zoom verticale forma d’onda		
+Main Window Tracks	Show/Hide Toolbar	Mostra/nascondi barra strumenti	Control-Option-Command-T	
+Main Window Tracks		Personalizza barra strumenti…		
+Main Window Tracks	Configure Track Header	Configura intestazione traccia…	Option-T	ConfigureHeader
+Main Window Tracks	Use as Default Patch	Usa come patch di default		UseAsDefaultPatch
+Main Window Tracks	Save as Patch	Salva come patch		SaveAsPatch
+Main Window Tracks		Assegna colore traccia…		
+Main Window Tracks		Assegna icona traccia…		
+Main Window Tracks		Salva configurazione dell’intestazione della traccia come impostazione di default dell’utente		
+Main Window Tracks		Applica impostazione di default dell’utente della configurazione dell’intestazione della traccia		
+Main Window Tracks		Ripristina impostazioni di default della configurazione delle intestazioni delle tracce		
+Main Window Tracks		Righello selezione a cornice		
+Main Window Tracks	Show/Hide Editor	Mostra/nascondi editor	E	EditorToggle
+Main Window Tracks	Show/Hide Note Pad	Mostra/nascondi blocco note	Control-Shift-P	NotePad
+Main Window Tracks	Show/Hide List Editors	Mostra/nascondi editor elenco	D	ListEditors
+Main Window Tracks	Show/Hide Browsers	Mostra/nascondi file di progetto	O	Browser
+Main Window Tracks	Show/Hide Output Track	Mostra/nascondi traccia di uscita	Shift-Command-M	
+Main Window Tracks	Toggle Alignment Guides	Attiva/disattiva Guide di allineamento	Option-Command-G	
+Main Window Tracks		Mostra/nascondi linee marcatori		
+Main Window Tracks		Crea dissolvenza volume in uscita sull’output principale		
+Main Window Tracks		Crea 1 punto di automazione traccia per ogni volume, panning, mandata		
+Main Window Tracks		Crea 2 punti di automazione traccia per ogni volume, panning, mandata		
+Main Window Tracks		Crea 1 punto di automazione traccia per parametro visibile		
+Main Window Tracks		Crea 2 punti si automazione traccia per parametro visibile		
+Main Window Tracks	New Track Alternative	Nuova traccia alternativa	Control-Option-Command-N	NewAlternative
+Main Window Tracks	Duplicate Track Alternative	Duplica traccia alternativa	Control-Option-Command-D	
+Main Window Tracks	Delete Inactive Track Alternatives	Elimina tracce alternative inattive	Control-Option-Command-Forward Delete (⌦)	
+Main Window Tracks	Rename Track Alternative	Rinomina alternativa della traccia	Control-Option-Command-Return (↩︎)	
+Main Window Tracks		Elimina tracce alternative non usate		
+Main Window Tracks		Rinomina traccia alternativa per regione selezionata		
+Main Window Tracks		Rinomina traccia alternativa	Control-Option-Command-Return (↩)	
+Main Window Tracks	Show/Hide Inactive Track Alternatives	Mostra/nascondi tracce alternative inattive	Control-Option-A	
+Main Window Tracks		Mostra/nascondi tutte le tracce alternative inattive		
+Main Window Tracks		Taglia inizio regione alla posizione della testina di riproduzione		
+Main Window Tracks		Taglia fine regione alla posizione della testina di riproduzione		
+Main Window Tracks		Il file audio è un loop		
+Main Window Tracks		Applica ritmo della regione a quello del progetto…		
+Main Window Tracks		Applica ritmo del progetto alla regione e al tempo forte		
+Main Window Tracks		Sposta regione sul battito		
+Main Window Tracks		Scrivi ritmo del progetto su file audio		
+Main Window Tracks		Mostra/nascondi editor “Ritmo smart”		
+Main Window Tracks	Activate Next Track Alternative	Attiva traccia alternativa successiva	Control-Option-Up Arrow (↑)	
+Main Window Tracks	Activate Previous Track Alternative	Attiva traccia alternativa precedente	Control-Option-Down Arrow (↓)	
+Main Window Tracks	Move to next chord in chord group or create new chord after the last chord	Vai all'accordo successivo del gruppo o crea un nuovo accordo dopo l'ultimo	Tab (when Edit Chord dialog is open)	
+Main Window Tracks	Move to previous chord in chord group when Edit Chord dialog is open	Vai all'accordo precedente del gruppo (con il dialogo Modifica accordo aperto)	Shift-Tab (when Edit Chord dialog is open)	
+Main Window Tracks		Imposta ancoraggio regione sulla testina di riproduzione		
+Main Window Tracks		Imposta ancoraggio regione a inizio selezione a cornice		
+Main Window Tracks		Imposta ancoraggio regione a fine selezione a cornice		
+Main Window Tracks		Imposta ancoraggio regione all’inizio della regione		
+Live Loops Grid	Queue Cell/Scene Playback	Metti in coda riproduzione cella/scena	Option-Return (↩)	LiveLoops(0)
+Live Loops Grid	Trigger Cells or Scene	Attiva celle o scena	Return (↩)	LiveLoops(1)
+Live Loops Grid	Trigger Focused Scene	Attiva scena in evidenza	Option-Command-Return (↩)	LiveLoops(2)
+Live Loops Grid	Retrigger Selected Cells or Focused Scene	Attiva di nuovo le celle selezionate o la scena in evidenza	Control-Command-Return (↩)	LiveLoops(3)
+Live Loops Grid	Insert Empty Scene	Inserisci scena vuota	Command-Page Down (⇟)	LiveLoops(4)
+Live Loops Grid	Copy Playing Cells Here	Copia celle in riproduzione qui	Command-Page Up (⇞)	LiveLoops(5)
+Live Loops Grid	Select Playing Cells	Seleziona celle in riproduzione	Shift-P	LiveLoops(6)
+Live Loops Grid		Seleziona tutte le celle della stessa scena		LiveLoops(17)
+Live Loops Grid	Select Next Lower Cell, or Next Track	Seleziona cella inferiore successiva o traccia successiva	Down Arrow (↓)	LiveLoops(7)
+Live Loops Grid	Select Next Upper Cell, or Previous Track	Seleziona cella superiore successiva o traccia precedente	Up Arrow (↑)	LiveLoops(8)
+Live Loops Grid	Extend Cell, or Track Selection Up	Estendi cella o selezione della traccia verso l’alto	Shift-Up Arrow (↑)	LiveLoops(9)
+Live Loops Grid	Extend Cell, or Track Selection Down	Estendi cella o selezione della traccia verso il basso	Shift-Down Arrow (↓)	LiveLoops(10)
+Live Loops Grid	Select Previous Scene	Seleziona scena precedente	Option-Left Arrow (←)	LiveLoops(11)
+Live Loops Grid	Select Next Scene	Seleziona scena successiva	Option-Right Arrow (→)	LiveLoops(12)
+Live Loops Grid	Enable Performance Recording On/Off	Attiva/ disattiva “Abilita registrazione esecuzioni”	Control-P	LiveLoops(13)
+Live Loops Grid	Unpack Take Cell to Existing Scenes	Estrai cella registrazione in scene esistenti	Control-Option-Command-U	LiveLoops(14)
+Live Loops Grid	Unpack Take Cell to New Scenes	Estrai cella registrazione in nuove scene	Control-Option-Shift-Command-U	LiveLoops(15)
+Live Loops Grid	Toggle Grid Horizontal Zoom	Attiva/disattiva zoom orizzontale griglia	Control-Option-Z	LiveLoops(16)
+Mixer		Elimina cronologia annullamenti del mixer		
+Mixer		Includi passaggi di annullamento del mixer nella cronologia degli annullamenti del progetto		
+Mixer		Mostra/nascondi strumenti MIDI		
+Mixer		Mostra/nascondi channel strip ingresso		
+Mixer		Mostra/nascondi channel strip audio		
+Mixer		Mostra/nascondi channel strip strumento		
+Mixer		Mostra/nascondi channel strip ausiliaria		
+Mixer		Mostra/nascondi channel strip bus		
+Mixer		Mostra/nascondi channel strip uscita		
+Mixer	Cycle Through Mixer Modes (Single, Track, All)	Scorri tra le modalità del mixer (Singolo, Tracce, Tutto)	Shift-X	
+Mixer	Toggle Narrow/Wide Channel Strips	Attiva channel strip strette/ampie		NarrowStrips
+Mixer	Select Audio Channel Strips	Seleziona channel strip audio	Shift-A	
+Mixer	Select Instrument Channel Strips	Seleziona channel strip strumento	Shift-S	
+Mixer		Seleziona channel strip pila somma		
+Mixer	Select Auxiliary Channel Strips	Seleziona channel strip ausiliarie	Shift-F	
+Mixer	Select Output Channel Strips	Seleziona channel strip uscita	Shift-O	
+Mixer	Select MIDI Channel Strips	Seleziona channel strip MIDI	Shift-E	
+Mixer	Select Same-Colored Channel Strips	Seleziona channel strip dello stesso colore	Shift-C	
+Mixer		Seleziona channel strip con lo stesso tipo di panning		
+Mixer	Select Muted Channel Strips	Seleziona channel strip mute	Shift-M	
+Mixer	Select Previous (Left) Channel Strip	Seleziona channel strip precedente (a sinistra)	Left Arrow (←)	
+Mixer	Select Next (Right) Channel Strip	Seleziona channel strip successiva (a destra)	Right Arrow (→)	
+Mixer	Create New Auxiliary Channel Strip	Crea nuova channel strip ausiliaria	Control-N	
+Mixer		Crea nuovo fader VCA		
+Mixer	Create Tracks for Selected Channel Strips	Crea tracce per le channel strip selezionate	Control-T	
+Mixer		Crea pile di tracce per le channel strip selezionate		
+Mixer		Appiattisci pile di tracce per le channel strip selezionate		
+Mixer		Invia tutti i dati del mixer MIDI		
+Mixer		Attiva/disattiva Collega superfici di controllo		
+Mixer		Scorri automaticamente fino alla selezione		
+Mixer		Scorri fino all’audio		
+Mixer		Scorri fino agli strumenti		
+Mixer		Scorri fino agli ausiliari		
+Mixer		Scorri fino ai bus		
+Mixer		Scorri fino agli ingressi		
+Mixer		Scorri fino alle uscite		
+Mixer		Scorri fino al master/VCA		
+Mixer		Scorri fino agli strumenti MIDI		
+Mixer		Mostra/nascondi canali con solo mandate		
+Mixer		Mostra/nascondi channel strip flusso segnale		
+Mixer		Mostra/nascondi tracce cartella		
+Mixer		Mostra/nascondi altre tracce		
+Mixer		Mostra/nascondi tutte le tracce con la stessa channel strip/strumento		
+Mixer		Attiva/disattiva “Segui pila di tracce”		
+Mixer		Attiva/disattiva “Segui l’opzione Nascondi”		
+Mixer	Show/Hide Long Faders	Mostra/nascondi fader lunghi	Control-Shift-L	
+Mixer		Mostra/nascondi nome strumento		
+Mixer		Mostra/nascondi programma		
+Mixer		Mostra/nascondi banco		
+Mixer		Mostra/nascondi “Assegna 1”		
+Mixer		Mostra/nascondi “Assegna 2”		
+Mixer		Mostra/nascondi “Assegna 3”		
+Mixer		Mostra/nascondi “Assegna 4”		
+Mixer		Mostra/nascondi “Assegna 5”		
+Mixer		Mostra/nascondi controlli dispositivo audio		
+Mixer		Mostra/nascondi etichetta tipo e numero		
+Mixer		Mostra/nascondi menu Impostazioni		
+Mixer		Mostra/nascondi miniature EQ		
+Mixer		Mostra/nascondi misuratore di riduzione guadagno		
+Mixer		Mostra/nascondi effetti MIDI		
+Mixer		Mostra/nascondi ingresso/strumento		
+Mixer		Mostra/nascondi effetti audio		
+Mixer		Mostra/nascondi mandate		
+Mixer		Mostra/nascondi uscita		
+Mixer	Show/Hide Grouping	Mostra/nascondi raggruppamento	Control-Shift-G	
+Mixer		Mostra/nascondi menu modalità di automazione		
+Mixer	Show/Hide Track Icon	Mostra/nascondi icona traccia	Control-Shift-I	
+Mixer		Mostra/nascondi manopola panning		
+Mixer	Show/Hide VCA	Mostra/nascondi VCA	Control-Shift-V	
+Mixer		Mostra/nascondi colore traccia		
+Mixer		Mostra/nascondi pile di tracce		
+Mixer		Mostra/nascondi nome traccia		
+Mixer	Show/Hide Track Number	Mostra/nascondi numero traccia	Control-Shift-X	
+Mixer		Mostra/nascondi barre delle superfici di controllo		
+Mixer	Show/Hide Notes	Mostra/nascondi note	Control-Shift-N	
+Mixer	Configure Channel Strip Components	Configura componenti channel strip…	Option-X	
+Mixer		Salva configurazione della channel strip come impostazioni di default dell’utente		
+Mixer	Apply Channel Strip Configuration User Default	Applica impostazioni di default dell’utente della configurazione della channel strip	Control-Shift-U	
+Mixer		Ripristina configurazione di default della channel strip		
+Mixer		Annulla mixer per le channel strip selezionate		
+Mixer		Ripristina mixer per le channel strip selezionate		
+Mixer		Attiva/disattiva mandate sui fader		SofToggle
+Mixer		Mandate sui fader - Mandata successiva		SofNext
+Mixer		Mandate sui fader - Mandata precedente		SofPrev
+Mixer	Sends on Faders - Cycle Through Sends	Mandate sui fader - Scorri tra le mandate	Control-Option-Command-S	SofCycle
+Mixer		Mandate sui fader - Scorri tra i ritorni		SofCycleReturns
+MIDI Environment		Nuovo strumento MIDI		
+MIDI Environment		Nuovo strumento multiplo		
+MIDI Environment		Nuovo strumento mappato		
+MIDI Environment		Nuovo fader/manopola/…		
+MIDI Environment		Nuova tastiera		
+MIDI Environment		Nuovo monitoraggio		
+MIDI Environment		Nuovo arpeggiatore		
+MIDI Environment		Nuovo trasformatore		
+MIDI Environment		Nuova linea di ritardo		
+MIDI Environment		Nuovo limitatore voce		
+MIDI Environment		Nuovo splitter canale		
+MIDI Environment		Nuovo memorizzatore accordi		
+MIDI Environment		Nuova channel strip audio		
+MIDI Environment	Clear Cables only	Cancella solo i cavi	Control-Delete (⌫)	@
+MIDI Environment		Ripulisci posizioni		
+MIDI Environment		Reimposta le dimensioni		
+MIDI Environment		Allinea oggetti		
+MIDI Environment	Object move left	Sposta oggetto a sinistra	Option-Left Arrow (←)	@
+MIDI Environment	Object move right	Sposta oggetto a destra	Option-Right Arrow (→)	@
+MIDI Environment	Object move up	Sposta oggetto in alto	Option-Up Arrow (↑)	@
+MIDI Environment	Object move down	Sposta oggetto in basso	Option-Down Arrow (↓)	@
+MIDI Environment	Object Width -1 Pixel	Larghezza oggetto -1 pixel	Option-Shift-Left Arrow (←)	@
+MIDI Environment	Object Width +1 Pixel	Larghezza oggetto +1 pixel	Option-Shift-Right Arrow (→)	@
+MIDI Environment	Object Height -1 Pixel	Altezza oggetto -1 pixel	Option-Shift-Up Arrow (↑)	@
+MIDI Environment	Object Height +1 Pixel	Altezza oggetto +1 pixel	Option-Shift-Down Arrow (↓)	@
+MIDI Environment	Show/Hide Cables	Mostra/nascondi cavi	Control-C	@
+MIDI Environment	Protect Cabling/Positions	Proteggi cavi/posizioni	Control-P	@
+MIDI Environment	Define Custom Bank Messages	Definisci messaggi personalizzati per il banco…	Shift-I	@
+MIDI Environment		Attiva/disattiva impostazione di default per la visualizzazione del canale dello strumento multiplo		
+MIDI Environment		Seleziona strumenti usati		
+MIDI Environment	Select Unused Instruments	Seleziona strumenti non usati	Shift-U	@
+MIDI Environment	Select Cable Destination	Seleziona destinazione del cavo	Shift-Right Arrow (→)	@
+MIDI Environment	Select Cable Origin	Seleziona origine del cavo	Shift-Left Arrow (←)	@
+MIDI Environment	Select Next Object Above	Seleziona oggetto successivo sopra	Up Arrow (↑)	@
+MIDI Environment	Select Next Object Below	Seleziona oggetto successivo sotto	Down Arrow (↓)	@
+MIDI Environment	Select Next Object Left	Seleziona oggetto successivo a sinistra	Left Arrow (←)	@
+MIDI Environment	Select Next Object Right	Seleziona oggetto successivo a destra	Right Arrow (→)	@
+MIDI Environment		Vai al livello dell’oggetto		
+MIDI Environment		Vai al livello precedente		
+MIDI Environment	Send Selected Fader Values	Invia valori fader selezionati	Control-V	@
+MIDI Environment	Delete Layer	Elimina il livello	Command-Delete (⌫)	@
+MIDI Environment		Crea livello		
+MIDI Environment	Cable serially	Collega in serie	Control-S	@
+MIDI Environment		Applica modello buffer alla posizione e alle dimensioni		
+MIDI Environment		Applica modello buffer alla posizione		
+MIDI Environment		Applica modello buffer alle dimensioni		
+MIDI Environment		Applica modello buffer alla definizione		
+MIDI Environment		Applica modello buffer alla definizione, incrementa canale		
+MIDI Environment		Applica modello buffer alla definizione, incrementa numero		
+MIDI Environment		Applica modello buffer ai cavi		
+Piano Roll		Includi eventi MIDI che non sono note		
+Piano Roll		Modalità visualizzazione: una traccia		
+Piano Roll		Modalità visualizzazione: regioni selezionate		
+Piano Roll		Attiva/disattiva modalità di visualizzazione		
+Piano Roll	Toggle Time Handles	Attiva/disattiva maniglie tempo	Shift-T	
+Piano Roll		Imposta colore nota in base al colore della regione		
+Piano Roll		Imposta colore nota in base alla velocity		
+Piano Roll		Imposta colore nota in base al canale MIDI		
+Piano Roll		Imposta colore nota in base all’articolazione		
+Piano Roll	Define Brush Pattern and Set Brush Tool	Definisci pennello motivo e imposta strumento Pennello	Control-Shift-B	
+Piano Roll	Reset Brush Pattern	Ripristina schema pennello	Control-Shift-Delete (⌫)	
+Piano Roll		Inizializza pennello motivo	Control-Shift-Delete (⌫)	
+Piano Roll		Attiva/disattiva modalità contratta		
+Score Editor		Vista asse lineare		
+Score Editor		Vista a più righe		
+Score Editor	Page View	Vista pagine	Control-P	
+Score Editor		Modifica vista		
+Score Editor	Explode Folders	Espandi cartelle	Control-F	
+Score Editor	Explode Polyphony	Espandi polifonia	Control-X	
+Score Editor	Hide/Show Instrument Names	Mostra/nascondi nomi strumenti	Control-Shift-N	
+Score Editor	Hide/Show Page Rulers	Mostra/nascondi righelli pagina	Control-Shift-R	
+Score Editor		Visualizzazione colore: individuale		
+Score Editor		Visualizzazione colore: mostra tono		
+Score Editor		Visualizzazione colore: mostra velocity		
+Score Editor		Visualizzazione colore: mostra polifonia		
+Score Editor		Visualizzazione colore: forza bianco e nero		
+Score Editor		Attiva/disattiva barra di durata		
+Score Editor		Mostra/nascondi linea guida		
+Score Editor	Go to Page	Vai alla pagina…	Control-Slash (/)	
+Score Editor	Paste Multiple	Incolla più elementi	Option-Shift-Command-V	PasteMultiple
+Score Editor		Incolla più elementi nella posizione originale		
+Score Editor		Inserimento diatonico		
+Score Editor		Allinea sì/no		
+Score Editor	Next Staff	Pentagramma successivo	Down Arrow (↓)	
+Score Editor	Previous Staff	Pentagramma precedente	Up Arrow (↑)	
+Score Editor		Seleziona tutte le regioni e gli eventi		
+Score Editor		Sincope di default		
+Score Editor	Force Syncopation	Forza sincope	Control-Shift-Y	
+Score Editor	Defeat Syncopation	Rifiuta sincope	Control-Y	
+Score Editor		Interpretazione di default		
+Score Editor	Force Interpretation	Forza interpretazione	Control-Shift-I	
+Score Editor	Defeat Interpretation	Rifiuta interpretazione	Control-I	
+Score Editor		Fissa posizioni delle note visualizzate		
+Score Editor		Fissa posizioni e durate delle note visualizzate		
+Score Editor		Gambi: predefiniti		
+Score Editor	Stems: Up	Gambi: in alto	Control-Option-Up Arrow (↑)	
+Score Editor	Stems: Down	Gambi: in basso	Control-Option-Down Arrow (↓)	
+Score Editor		Gambi: nascondi		
+Score Editor		Posizione gambo: default		
+Score Editor		Posizione gambo: al centro		
+Score Editor		Posizione gambo: automatica		
+Score Editor		Posizione gambo: laterale		
+Score Editor		Fine gambo: lunghezza di default		
+Score Editor	Stem End: Move Up	Fine gambo: sposta verso l’alto	Option-Command-Up Arrow (↑)	
+Score Editor	Stem End: Move Down	Fine gambo: sposta verso il basso	Option-Command-Down Arrow (↓)	
+Score Editor		Assegnazione voce/pentagramma: default		
+Score Editor		Assegnazione voce/pentagramma: pentagramma sopra la voce		
+Score Editor		Assegnazione voce/pentagramma: pentagramma sotto la voce		
+Score Editor		Legature di valore: default		
+Score Editor	Ties: Up	Legature di valore: sopra	Control-Option-Shift-Up Arrow (↑)	
+Score Editor	Ties: Down	Legature di valore: sotto	Control-Option-Shift-Down Arrow (↓)	
+Score Editor	Beam Selected Notes	Tratto d’unione tra le note selezionate	Control-B	
+Score Editor	Unbeam Selected Notes	Rimuovi tratto d’unione tra le note selezionate	Control-U	
+Score Editor	Default Beams	Travature predefinite	Control-D	
+Score Editor		Tratti d’unione di default	Control-D	
+Score Editor		Non indipendenti		
+Score Editor		Indipendente		
+Score Editor		Abbellimento indipendente		
+Score Editor		Alterazioni di default		
+Score Editor	Enharmonic Shift: #	Spostamento enarmonico: #	Shift-3	
+Score Editor	Enharmonic Shift: b	Spostamento enarmonico: b	Shift-B	
+Score Editor		Da bemolle a diesis		
+Score Editor		Da diesis a bemolle		
+Score Editor		Forza alterazioni		
+Score Editor		Nascondi alterazioni		
+Score Editor		Alterazioni di cortesia		
+Score Editor		Forza alterazioni (solo bemolle e diesis)		
+Score Editor	Reset Note Attributes	Reimposta attributi note	Control-Shift-Delete (⌫)	
+Score Editor		Reimposta layout righe		
+Score Editor		Allinea posizioni degli oggetti verticalmente		
+Score Editor		Allinea posizioni degli oggetti orizzontalmente		
+Score Editor		Allinea posizioni degli oggetti		
+Score Editor	Assign MIDI Channels Based on Score Split	Assegna canali MIDI in base alla suddivisione della partitura	Control-Shift-C	
+Score Editor	Nudge Position Up	Sposta posizione su	Control-Option-Command-Up Arrow (↑)	
+Score Editor	Nudge Position Down	Sposta posizione giù	Control-Option-Command-Down Arrow (↓)	
+Score Editor	Nudge Position Left	Sposta posizione a sinistra	Control-Option-Command-Left Arrow (←)	
+Score Editor	Nudge Position Right	Sposta posizione a destra	Control-Option-Command-Right Arrow (→)	
+Score Editor	Settings: Global Format	Impostazioni: “Formato globale”	Control-Option-Shift-F	ScoreSettings(0)
+Score Editor	Settings: Numbers and Names	Impostazioni: “Numeri e nomi”	Control-Option-Shift-N	ScoreSettings(1)
+Score Editor	Settings: Guitar Tablature	Impostazioni: intavolatura chitarra	Control-Option-Shift-G	ScoreSettings(2)
+Score Editor	Settings: Chords and Grids	Impostazioni: “Accordi e griglie”	Control-Option-Shift-C	ScoreSettings(3)
+Score Editor	Settings: Clefs and Signatures	Impostazioni: “Chiavi, metri e armature”	Control-Option-Shift-L	ScoreSettings(4)
+Score Editor	Settings: Extended Layout	Impostazioni: “Layout esteso”	Control-Option-Shift-X	ScoreSettings(5)
+Score Editor	Settings: MIDI Meaning	Impostazioni: “Significato MIDI”	Control-Option-Shift-M	ScoreSettings(6)
+Score Editor	Settings: Score Colors	Impostazioni: colori partitura	Control-Option-Shift-O	ScoreSettings(7)
+Score Editor		Crea set partitura dalla selezione		
+Score Editor		Riquadro parti: semibreve		
+Score Editor		Riquadro parti: minima		
+Score Editor		Riquadro parti: semiminima		
+Score Editor		Riquadro parti: croma		
+Score Editor		Riquadro parti: semicroma		
+Score Editor		Riquadro parti: biscroma		
+Score Editor		Simbolo riquadro parti successivo		
+Score Editor		Simbolo riquadro parti precedente		
+Score Editor		Gruppo riquadri parti successivo		
+Score Editor		Gruppo riquadri parti precedente		
+Score Editor		Aggiungi simbolo: corona verso l’alto		
+Score Editor		Aggiungi simbolo: corona verso il basso		
+Score Editor		Aggiungi simbolo: staccato		
+Score Editor		Aggiungi simbolo: staccatissimo		
+Score Editor		Aggiungi simbolo: accento		
+Score Editor		Aggiungi simbolo: accento forte		
+Score Editor		Aggiungi simbolo: accento lungo		
+Score Editor		Aggiungi simbolo: tenuto		
+Score Editor		Aggiungi simbolo: arcata in su		
+Score Editor		Aggiungi simbolo: arcata in su		
+Score Editor		Aggiungi simbolo: armonico naturale		
+Score Editor		Aggiungi simbolo: pizzicato		
+Score Editor		Aggiungi simbolo: mano sinistra		
+Score Editor		Aggiungi simbolo: mano destra		
+Score Editor		Aggiungi allegato: morbido		
+Score Editor		Aggiungi simbolo: pesante		
+Score Editor		Aggiungi simbolo: jazz 1		
+Score Editor		Aggiungi simbolo: jazz 2		
+Score Editor		Aggiungi simbolo: jazz 3		
+Score Editor		Aggiungi simbolo: jazz 4		
+Score Editor		Aggiungi simbolo: jazz 5		
+Score Editor		Aggiungi simbolo: jazz 6		
+Score Editor		Inserisci: legatura di portamento in alto		
+Score Editor		Inserisci: legatura di portamento in basso		
+Score Editor	Insert: Crescendo	Inserisci: crescendo	Control-Shift-Comma (,)	
+Score Editor	Insert: Decrescendo	Inserisci: decrescendo	Control-Shift-Period (.)	
+Score Editor		Inserisci: diminuendo		
+Score Editor	Clear main finger	Cancella dito principale	Control-Option-Shift-Delete (⌫)	
+Score Editor	Set main finger 1	Imposta dito principale 1	Control-Option-Shift-1	
+Score Editor	Set main finger 2	Imposta dito principale 2	Control-Option-Shift-2	
+Score Editor	Set main finger 3	Imposta dito principale 3	Control-Option-Shift-3	
+Score Editor	Set main finger 4	Imposta dito principale 4	Control-Option-Shift-4	
+Score Editor	Set main finger 5	Imposta dito principale 5	Control-Option-Shift-5	
+Score Editor		Cancella dito pizzicato		
+Score Editor		Imposta dito pizzicato pollice		
+Score Editor		Imposta dito pizzicato indice		
+Score Editor		Imposta dito pizzicato medio		
+Score Editor		Imposta dito pizzicato anulare		
+Score Editor		Imposta dito pizzicato mignolo		
+Score Editor		Converti legatura di portamento automatica		
+Score Editor		Reimposta legatura di portamento automatica		
+Score Editor		Direzione automatica legatura di portamento		
+Score Editor		Legatura di portamento automatica sopra		
+Score Editor		Legatura di portamento automatica sotto		
+Score Editor		Legatura di portamento ultima nota		
+Score Editor		Legature di portamento per le note selezionate non contigue		
+Score Editor		Duplica stile pentagramma		
+Score Editor		Apri finestra stile pentagramma		
+Event Editor	Select Previous Event	Seleziona evento precedente	Up Arrow (↑)	
+Event Editor	Select Next Event	Seleziona evento successivo	Down Arrow (↓)	
+Event Editor	Length as Absolute Position	Lunghezza come posizione assoluta	Control-Shift-A	
+Event Editor	Articulation	Articolazione	Control-Shift-D	
+Event Editor	Relative Position	Posizione relativa	Control-Shift-R	
+Event Editor		Modifica numerica della posizione dell’evento		
+Event Editor	Duplicate Event and Numerical Edit	Duplica evento e modifica numerica	Command-D	
+Event Editor	Copy Value to All Following Events	Copia valore su tutti gli eventi successivi	Shift-V	
+Event Editor		Crea evento		
+Step Editor		Crea set di piste		
+Step Editor		Crea set di piste per percussioni GM		
+Step Editor		Crea set di piste per eventi attuali		
+Step Editor		Cancella set di piste		
+Step Editor	Create Lane	Crea pista	Option-Command-N	
+Step Editor	Delete Lane	Elimina pista	Command-Delete (⌫)	
+Step Editor		Crea più piste…		
+Step Editor		Converti pista…		
+Step Editor	Copy Lane	Copia pista	Control-C	
+Step Editor	Paste Lane	Incolla pista	Control-V	
+Step Editor		Seleziona tutte le piste		
+Step Editor		Attiva/disattiva “Fissa valore”		
+Step Editor	Toggle Auto Define	Attiva/disattiva definizione automatica	Control-A	
+Step Editor	Select Next Lane	Seleziona pista successiva	Down Arrow (↓)	
+Step Editor	Select Previous Lane	Seleziona pista precedente	Up Arrow (↑)	
+Step Editor		Elimina set di piste		
+Step Sequencer	Show/Hide Pattern Browser	Mostra/nascondi browser motivi	Option-Shift-B	
+Step Sequencer	Repeat Step	Ripeti step	Command-R	
+Step Sequencer	Copy Row	Copia riga	Control-C	
+Step Sequencer	Paste Row	Incolla riga	Control-V	
+Step Sequencer	Paste Steps	Incolla step	Option-Shift-V	
+Step Sequencer	Paste Row Settings	Incolla impostazioni riga	Control-Option-Shift-V	
+Step Sequencer	Paste to New Row	Incolla su nuova riga	Control-Shift-V	
+Step Sequencer	Duplicate Row with Next Assignment	Duplica riga con assegnazione successiva	Command-D	
+Step Sequencer	Delete Row	Elimina riga	Command-Delete (⌫)	
+Step Sequencer	Delete Unused Rows	Elimina righe non usate	Shift-Command-Delete (⌫)	
+Step Sequencer	Clear Step	Cancella step	Control-Delete (⌫)	
+Step Sequencer	Clear Row	Cancella riga	Control-Command-Delete (⌫)	
+Step Sequencer	Clear Pattern	Cancella motivo	Control-Shift-Command-Delete (⌫)	
+Step Sequencer	Learn (Add)	Apprendi (aggiungi)	Option-Command-L	
+Step Sequencer		Apprendi (assegna)		
+Step Sequencer	Store as Default Pattern Template	Archivia come modello di motivo di default	Control-Option-Command-D	
+Step Sequencer	Revert to Default Pattern Template	Ripristina modello motivo di default	Control-Option-Shift-D	
+Step Sequencer	Transpose +1 Semitone	Trasponi di +1 semitono	Option-Up Arrow (↑)	
+Step Sequencer	Transpose -1 Semitone	Trasponi di -1 semitono	Option-Down Arrow (↓)	
+Step Sequencer	Transpose +1 Octave	Trasponi di +1 ottava	Option-Shift-Up Arrow (↑)	
+Step Sequencer	Transpose -1 Octave	Trasponi di -1 ottava	Option-Shift-Down Arrow (↓)	
+Step Sequencer		Trasponi nella tonalità del progetto		
+Step Sequencer	Clear Current Edit Mode Values for Row	Cancella valori della modalità di modifica attuali per la riga	Option-Command-Delete (⌫)	
+Step Sequencer	Clear Current Edit Mode Values for All Rows	Cancella valori della modalità di modifica attuali per tutte le righe	Option-Shift-Command-Delete (⌫)	
+Step Sequencer		Cancella valori della modalità di modifica attuali per tutte le righe di note		
+Step Sequencer		Cancella valori della modalità di modifica attuali per tutte le righe di automazione		
+Step Sequencer	Randomize Current Edit Mode Values for Selected Rows	Rendi casuali valori della modalità di modifica attuali per le righe selezionate	Shift-Command-R	StepRandomRows
+Step Sequencer	Randomize Current Edit Mode Values for All Rows	Rendi casuali valori della modalità di modifica attuali per tutte le righe	Option-Command-R	StepRandomAll
+Step Sequencer		Rendi casuali valori della modalità di modifica attuali per tutte le righe di note		
+Step Sequencer		Rendi casuali valori della modalità di modifica attuali per tutte le righe di automazione		
+Step Sequencer	Randomize Current Edit Mode Values for Selected Steps	Rendi casuali valori della modalità di modifica attuali per gli step selezionati	Option-Shift-Command-R	StepRandomSteps
+Step Sequencer		Imposta colore step in base al colore della regione		
+Step Sequencer		Imposta colore step in base al colore della riga		
+Step Sequencer	Select Step Above	Seleziona step sopra	Up Arrow (↑)	
+Step Sequencer	Select Step Below	Seleziona step sotto	Down Arrow (↓)	
+Step Sequencer	Select Previous Step	Seleziona step precedente	Left Arrow (←)	
+Step Sequencer	Select Next Step	Seleziona step successivo	Right Arrow (→)	
+Step Sequencer	Extend Selection Up	Estendi la selezione in alto	Shift-Up Arrow (↑)	@
+Step Sequencer	Extend Selection Down	Estendi la selezione in basso	Shift-Down Arrow (↓)	@
+Step Sequencer	Extend Selection Left	Estendi selezione a sinistra	Shift-Left Arrow (←)	@
+Step Sequencer	Extend Selection Right	Estendi selezione a destra	Shift-Right Arrow (→)	@
+Step Sequencer	Live Record	Registrazione dal vivo	Shift-R	
+Step Sequencer	Mono Mode	Modalità mono	Control-Shift-Command-M	
+Step Sequencer	Rename Row	Rinomina riga	Shift-Return (↩)	
+Step Sequencer	Select Next Pattern Page	Seleziona la pagina successiva del pattern	Option-Grave Accent (`)	
+Step Sequencer		Seleziona pagina motivo successiva	Option-Apostrophe (')	
+Step Sequencer	Save Pattern	Salva motivo	Shift-Command-P	
+Step Sequencer	Save Template	Salva modello	Shift-Command-T	
+Step Sequencer	Set Pattern Playback Mode to Forward	Imposta la riproduzione del pattern su Avanti	Control-Option-Right Bracket (])	
+Step Sequencer	Set Pattern Playback Mode to Reverse	Imposta la riproduzione del pattern su Indietro	Control-Option-Left Bracket ([)	
+Step Sequencer		Imposta modalità di riproduzione motivo su Avanti	Option-Shift-Command-Right Arrow (→)	
+Step Sequencer		Imposta modalità di riproduzione motivo su Inverti	Option-Shift-Command-Left Arrow (←)	
+Step Sequencer	Set Pattern Playback Mode to Ping Pong	Imposta modalità di riproduzione motivo su “Ping pong”	Control-Option-P	
+Step Sequencer	Set Pattern Playback Mode to Shuffle	Imposta modalità di riproduzione motivi su Casuale	Control-Option-Backslash (\)	
+Step Sequencer	Set Pattern Playback Mode to Pendulum	Imposta modalità di riproduzione motivo su Pendolo	Control-Option-Y	
+Step Sequencer	Set Pattern Playback Mode to Wander	Imposta modalità di riproduzione motivo su Vagare	Control-Option-U	
+Step Sequencer	Set Pattern Playback Mode to Random	Imposta modalità di riproduzione motivo su Casuale	Control-Option-J	
+Step Sequencer	Pattern Rotate Right	Ruota motivo a destra	Control-Option-Command-Right Arrow (→)	
+Step Sequencer	Pattern Rotate Left	Ruota motivo a sinistra	Control-Option-Command-Left Arrow (←)	
+Step Sequencer	Solo Row	Solo riga	Control-Shift-S	
+Step Sequencer	Mute Row	Mute riga	Control-Shift-M	
+Step Sequencer		Riga in assolo	Control-Shift-S	
+Step Sequencer		Silenzia riga	Control-Shift-M	
+Step Sequencer	Set Row Playback Mode to Forward	Imposta modalità di riproduzione riga su Avanti	Control-Right Bracket (])	
+Step Sequencer	Set Row Playback Mode to Reverse	Imposta la riproduzione della riga su Indietro	Control-Left Bracket ([)	
+Step Sequencer		Imposta modalità di riproduzione riga su Inverti	Control-Hyphen (-)	
+Step Sequencer	Set Row Playback Mode to Ping Pong	Imposta modalità di riproduzione riga su “Ping pong”	Control-P	
+Step Sequencer	Set Row Playback Mode to Shuffle	Imposta modalità di riproduzione riga su Casuale	Control-Backslash (\)	
+Step Sequencer	Set Row Playback Mode to Pendulum	Imposta modalità di riproduzione riga su Pendolo	Control-Y	
+Step Sequencer	Set Row Playback Mode to Wander	Imposta modalità di riproduzione riga su Vagare	Control-U	
+Step Sequencer	Set Row Playback Mode to Random	Imposta modalità di riproduzione riga su Casuale	Control-J	
+Step Sequencer	Rotate Row Right	Ruota riga a destra	Option-Command-Right Arrow (→)	
+Step Sequencer	Rotate Row Left	Ruota riga a sinistra	Option-Command-Left Arrow (←)	
+Step Sequencer	Rotate Values for Current Edit Mode Right	Ruota valori della modalità di modifica attuale a destra	Option-Shift-Right Arrow (→)	
+Step Sequencer	Rotate Values for Current Edit Mode Left	Ruota valori della modalità di modifica attuale a sinistra	Option-Shift-Left Arrow (←)	
+Step Sequencer	Increment Loop Start for Row	Aumenta l'inizio del loop della riga	Control-Option-Equal Sign (=)	
+Step Sequencer		Incrementa inizio loop per riga		
+Step Sequencer	Decrement Loop Start for Row	Riduci inizio loop per riga	Control-Option-Hyphen (-)	
+Step Sequencer	Increment Loop End for Row	Aumenta la fine del loop della riga	Option-Command-Equal Sign (=)	
+Step Sequencer	Decrement Loop End for Row	Diminuisci la fine del loop della riga	Option-Command-Hyphen (-)	
+Step Sequencer		Incrementa fine loop per riga		
+Step Sequencer		Riduci fine loop per riga	Control-Command-Hyphen (-)	
+Step Sequencer	Show Subrows for Row	Mostra sottorighe della riga	Control-Command-Right Arrow (→)	
+Step Sequencer	Hide Subrows for Row	Nascondi sottorighe della riga	Control-Command-Left Arrow (←)	
+Step Sequencer	Show Subrows for All Rows	Mostra sottorighe di tutte le righe	Control-Shift-Command-Right Arrow (→)	
+Step Sequencer	Hide Subrows for All Rows	Nascondi sottorighe di tutte le righe	Control-Shift-Command-Left Arrow (←)	
+Step Sequencer	Toggle Selected Step	Attiva/disattiva step selezionato	Apostrophe (’)	
+Step Sequencer	Set Global Edit Mode to Steps On/Off	Attiva/disattiva “Imposta modalità di modifica globale su step”	Control-Option-S	
+Step Sequencer	Set Global Edit Mode to Velocity/Value	Imposta modalità di modifica globale su “Velocity/Valore”	Control-Option-V	
+Step Sequencer	Set Global Edit Mode to Gate	Imposta modalità di modifica globale su Gate	Control-Option-G	
+Step Sequencer	Set Global Edit Mode to Tie	Imposta modalità di modifica globale su “Legatura di valore”	Control-Option-T	
+Step Sequencer	Set Global Edit Mode to Note	Imposta modalità di modifica globale su Nota	Control-Option-N	
+Step Sequencer	Set Global Edit Mode to Octave	Imposta modalità di modifica globale su Ottava	Control-Option-O	
+Step Sequencer	Set Global Edit Mode to Loop Start/End	Imposta modalità di modifica globale su “Inizio/fine loop”	Control-Option-L	
+Step Sequencer	Set Global Edit Mode to Note Repeat	Imposta modalità di modifica globale su “Ripetizione nota”	Control-Option-R	
+Step Sequencer	Set Global Edit Mode to Chance	Imposta modalità di modifica globale su Probabilità	Control-Option-C	
+Step Sequencer	Set Global Edit Mode to Start Offset	Imposta modalità di modifica globale su “Scarto inizio”	Control-Option-F	
+Step Sequencer	Set Global Edit Mode to Step Rate	Imposta modalità di modifica globale su “Frequenza step”	Control-Option-A	
+Step Sequencer	Set Global Edit Mode to Skip	Imposta modalità di modifica globale su Salta	Control-Option-K	
+Step Sequencer	Increment Pattern Step Rate	Aumenta la frequenza dei passi del pattern	Control-Shift-Equal Sign (=)	
+Step Sequencer		Incrementa valori della modalità di modifica attuali per la riga		
+Step Sequencer		Riduci valori della modalità di modifica attuali per la riga		
+Step Sequencer		Incrementa frequenza step del motivo		
+Step Sequencer	Decrement Pattern Step Rate	Riduci frequenza step del motivo	Control-Shift-Hyphen (-)	
+Step Sequencer	Increment Row Step Rate	Aumenta la frequenza dei passi della riga	Control-Equal Sign (=)	
+Step Sequencer	Decrement Row Step Rate	Diminuisci la frequenza dei passi della riga	Control-Hyphen (-)	
+Step Sequencer		Incrementa frequenza step della riga	Control-Up Arrow (↑)	
+Step Sequencer		Riduci frequenza step della riga	Control-Down Arrow (↓)	
+Project Audio	Select Previous Audio File	Seleziona file audio precedente	Up Arrow (↑)	
+Project Audio	Select Next Audio File	Seleziona file audio successivo	Down Arrow (↓)	
+Project Audio		Mostra dettagli del file audio		
+Project Audio		Nascondi dettagli file audio		
+Project Audio	Rename	Rinomina…	Shift-Return (↩)	
+Project Audio	Add Audio File	Aggiungi file audio…	Control-F	
+Project Audio	Add Region	Aggiungi regione	Control-R	
+Project Audio	Delete Files	Elimina file	Command-Delete (⌫)	
+Project Audio	Optimize Files	Ottimizza file…	Control-O	
+Project Audio	Backup Files	Backup dei file	Control-B	
+Project Audio		File di backup	Control-B	
+Project Audio	Copy/Convert Files	Copia/converti file…	Control-K	
+Project Audio		Sposta file fuori dal progetto		
+Project Audio		Seleziona usati		
+Project Audio	Select Unused	Seleziona non usati	Shift-U	
+Project Audio	Show All Regions	Mostra tutte le regioni	Option-Down Arrow (↓)	
+Project Audio	Hide All Regions	Nascondi tutte le regioni	Option-Up Arrow (↑)	
+Project Audio	Import Region Information	Importa informazioni della regione	Control-I	
+Project Audio	Export Region Information	Esporta informazioni della regione	Control-E	
+Project Audio	Create Group	Crea gruppo…	Control-Command-G	
+Project Audio		Elimina gruppi di file audio selezionati		
+Audio File Editor	Play/Stop All	Riproduci/Interrompi tutto	Control-Option-Command-Space bar	
+Audio File Editor	Play/Stop Region	Riproduci/Interrompi regione	Control-Shift-Space bar	
+Audio File Editor	Play/Stop Region to Anchor	Riproduci/interrompi regione sull’ancoraggio	Control-Shift-Left Arrow (←)	
+Audio File Editor	Play/Stop Region from Anchor	Riproduci/interrompi regione dall’ancoraggio	Control-Shift-Right Arrow (→)	
+Audio File Editor	Create Backup	Crea backup	Control-B	
+Audio File Editor	Revert to Backup	Ripristina backup	Control-Option-Command-B	
+Audio File Editor		Salva una copia del file audio come…		
+Audio File Editor	Save Selection As	Salva selezione come…	Option-Command-S	
+Audio File Editor	Region -> Selection	Regione -> Selezione	Page Up (⇞)	
+Audio File Editor	Selection -> Region	Selezione -> Regione	Page Down (⇟)	
+Audio File Editor		Loop campione -> Selezione		
+Audio File Editor		Selezione -> Loop campione		
+Audio File Editor	Go to Region Start	Vai all’inizio della regione	Control-Option-Left Arrow (←)	
+Audio File Editor	Go to Region End	Vai alla fine della regione	Control-Option-Right Arrow (→)	
+Audio File Editor	Go to Region Anchor	Vai all’ancoraggio della regione	Control-Option-Down Arrow (↓)	
+Audio File Editor	Go to Previous Transient	Vai al transiente precedente	Option-Left Arrow (←)	
+Audio File Editor	Go to Next Transient	Vai al transiente successivo	Option-Right Arrow (→)	
+Audio File Editor	Set Selection Start to Previous Transient	Imposta inizio selezione al transiente precedente	Shift-Left Arrow (←)	
+Audio File Editor	Set Selection Start to Next Transient	Imposta inizio selezione ai transienti successivi	Shift-Right Arrow (→)	
+Audio File Editor	Set Selection End to Previous Transient	Imposta fine selezione al transiente precedente	Left Arrow (←)	
+Audio File Editor	Set Selection End to Next Transient	Imposta fine selezione al transiente successivo	Right Arrow (→)	
+Audio File Editor	Selection Start and End to Previous Transient	Inizio e fine selezione al transiente precedente	Shift-Command-Left Arrow (←)	
+Audio File Editor	Selection Start and End to Next Transient	Inizio e fine selezione al transiente successivo	Shift-Command-Right Arrow (→)	
+Audio File Editor	Selection Start and End to Previous Transient and Play	Inizio e fine selezione al transiente precedente e riproduci	Option-Command-Left Arrow (←)	
+Audio File Editor	Selection Start and End to Next Transient and Play	Inizio e fine selezione al transiente successivo e riproduci	Option-Command-Right Arrow (→)	
+Audio File Editor		Imposta ancoraggio regione al transiente precedente		
+Audio File Editor		Imposta ancoraggio regione al transiente successivo		
+Audio File Editor		Imposta ancoraggio regione sulla testina di riproduzione		
+Audio File Editor		Imposta ancoraggio regione all’inizio della regione		
+Audio File Editor	Toggle Transient Editing Mode	Attiva/disattiva modalità di modifica dei transienti	Control-T	
+Audio File Editor	Increase Number of Transients	Aumenta numero di transienti	Control-Equal Sign (=)	
+Audio File Editor	Decrease Number of Transients	Riduci numero di transienti	Control-Hyphen (-)	
+Audio File Editor		Rileva transienti del file audio		
+Audio File Editor	Select All Previous Samples	Seleziona tutti i campioni precedenti	Control-Option-Shift-Left Arrow (←)	
+Audio File Editor	Select All Following Samples	Seleziona tutti i campioni successivi	Control-Option-Shift-Right Arrow (→)	
+Audio File Editor	Create New Region	Crea nuova regione	Control-R	
+Audio File Editor	Normalize	Normalizza	Control-N	
+Audio File Editor	Change Gain	Modifica guadagno…	Control-G	
+Audio File Editor	Fade In	Fade in	Control-I	
+Audio File Editor	Fade Out	Fade out	Control-O	
+Audio File Editor		Dissolvenza in entrata	Control-I	
+Audio File Editor		Dissolvenza in uscita	Control-O	
+Audio File Editor	Silence	Silenzia	Control-Delete (⌫)	
+Audio File Editor	Invert	Inverti	Control-Shift-I	
+Audio File Editor	Reverse	Inverti	Control-Shift-R	
+Audio File Editor	Trim	Rifila	Control-Shift-T	
+Audio File Editor		Taglia	Control-Shift-T	
+Audio File Editor	Remove DC Offset	Rimuovi DC offset	Control-D	
+Audio File Editor	Time and Pitch Machine	Time and Pitch Machine	Control-P	
+Audio File Editor		Modifica durata e tono…	Control-P	
+Audio File Editor	Search Peak	Cerca picco	Shift-P	
+Audio File Editor	Search Silence	Cerca silenzio	Shift-S	
+Audio File Editor		Campioni		
+Audio File Editor		Min:Sec:Ms		
+Audio File Editor		Tempo SMPTE		
+Audio File Editor		Misure/battiti		
+Audio File Editor		Percentuale ampiezza		
+Audio File Editor		Valore ampiezza del campione		
+Audio File Editor	Lock Position in Track when Moving Anchor	Blocca posizione nella traccia quando sposti l’ancoraggio	Control-A	
+Smart Tempo Editor	Tap Tempo - Smart Tempo Editor	Ritmo manuale - Editor “Ritmo smart”	T	
+Smart Tempo Editor	Tap Tempo (Downbeat)	Tap tempo (battere)	D	
+Smart Tempo Editor		Ritmo manuale (tempo forte)	D	
+Smart Tempo Editor	Toggle Metronome Click - Smart Tempo Editor	Attiva/disattiva clic del metronomo - Editor “Tempo smart”	M	
+Smart Tempo Editor	Scroll Left	Scorri a sinistra	Left Arrow (←)	
+Smart Tempo Editor	Scroll Right	Scorri a destra	Right Arrow (→)	
+Smart Tempo Editor	Select from Start to Playhead	Seleziona dall’inizio alla testina di riproduzione	Shift-Left Arrow (←)	
+Smart Tempo Editor	Select from Playhead to End	Seleziona dalla testina di riproduzione alla fine	Shift-Right Arrow (→)	
+Smart Tempo Editor	Zoom All	Zoom su tutto	Up Arrow (↑)	
+Smart Tempo Editor		Ridimensiona tutto	Up Arrow (↑)	
+Smart Tempo Editor	Center around Playhead	Centra attorno alla testina di riproduzione	Down Arrow (↓)	
+Smart Tempo Editor	Half Tempo	Dimezza ritmo	5	
+Smart Tempo Editor	Double Tempo	Raddoppia ritmo	2	
+Smart Tempo Editor	Set Average Tempo for Selection	Imposta ritmo medio per la selezione	A	
+Smart Tempo Editor		Imposta ritmo medio per ogni misura		
+Smart Tempo Editor	Extend First Tempo in Selection to Beginning	Estendi primo ritmo nella selezione fino all’inizio	Option-Left Arrow (←)	
+Smart Tempo Editor	Extend Last Tempo in Selection to End	Estendi ultimo ritmo nella selezione fino alla fine	Option-Right Arrow (→)	
+Smart Tempo Editor	Set Downbeat to Playhead Position	Imposta tempo forte sulla posizione della testina di riproduzione	Control-D	
+Smart Tempo Editor		Taglia regione alla selezione		
+Smart Tempo Editor		Avanti 1 misura		
+Smart Tempo Editor		Indietro 1 misura		
+Smart Tempo Editor		Avanti 1 battito		
+Smart Tempo Editor		Indietro 1 battito		
+Smart Tempo Editor		Avanti 8 misure		
+Smart Tempo Editor		Indietro di 8 misure		
+Smart Tempo Editor		Allinea ai transienti		
+Smart Tempo Editor		Mantieni posizioni temporali di tutte le regioni		
+Smart Tempo Editor		Applica ritmo della regione a quello del progetto		
+Smart Tempo Editor		Applica ritmo del progetto alla regione e al tempo forte		
+Smart Tempo Editor		Analizza ritmo		
+Smart Tempo Editor		Cancella suggerimenti		
+Smart Tempo Editor		Rimuovi informazioni sul ritmo		
+Smart Tempo Editor		Ripristina ritmo originale della registrazione		
+Smart Tempo Editor		Annulla modifiche		
+Browser	Get Info	Visualizza informazioni	Command-I	Browser13(0)
+Browser	Play/Stop Preview	Riproduci/Interrompi anteprima	Option-Space bar	Browser13(1)
+Browser	Clear Applied Tags	Cancella tag applicati	Command-Delete (⌫)	Browser13(2)
+Browser	Toggle All Filters	Attiva/disattiva tutti i filtri		Browser13(3)
+Browser	Save Patch for Selected Track…	Salva patch per la traccia selezionata…		Browser13(4)
+Browser	Enable Patch Merging	Abilita unione patch		Browser13(5)
+Browser	Add Location	Aggiungi posizione		Browser13(6)
+Browser	Add Smart Search	Aggiungi ricerca smart		Browser13(7)
+Browser	New Track with Selected Item	Nuova traccia con elemento selezionato	Return (↩)	Browser13(8)
+Browser	Replace Patch	Sostituisci patch	Command-Return (↩)	Browser13(9)
+Browser	Find Similar	Trova simile		Browser13(10)
+Browser	Add to Favorites	Aggiungi ai preferiti		Browser13(11)
+Browser	Rename	Rinomina		Browser13(12)
+Browser	Delete	Elimina		Browser13(13)
+Browser	Show in Finder	Mostra nel Finder		Browser13(14)
+Browser	Toggle Column View	Attiva/disattiva vista colonne		Browser13(15)
+Sampler	Load or Replace Audio File	Carica o sostituisci file audio…	Control-F	
+Sampler	New Zone	Nuova zona	Control-Z	
+Sampler	New Group	Nuovo gruppo	Control-G	
+Sampler	Toggle Keyboard/Group/Zone View	Attiva/disattiva vista tastiera/gruppo/zona	Option-V	
+Sampler		Passa alla vista Tastiera		
+Sampler		Passa alla vista Gruppo		
+Sampler		Passa alla vista Zona		
+Sampler		Mostra tutte le colonne elenco		
+Sampler		Ripristina colonne elenco di default		
+Sampler	Shift Selected Zones/Groups Left	Sposta zone/gruppi selezionati a sinistra	Option-Left Arrow (←)	
+Sampler	Shift Selected Zones/Groups Right	Sposta zone/gruppi selezionati a destra	Option-Right Arrow (→)	
+Sampler	Shift Selected Zones/Groups Left (Zones incl. Root Key)	Sposta zone/gruppi selezionati a sinistra (le zone includono la fondamentale)	Option-Shift-Left Arrow (←)	
+Sampler	Shift Selected Zones/Groups Right (Zones incl. Root Key)	Sposta zone/gruppi selezionati a destra (le zone includono la fondamentale)	Option-Shift-Right Arrow (→)	
+Sampler	Load Multiple Audio Files	Carica più file audio…	Control-O	
+Sampler	Open in Audio File Editor	Apri in editor file audio	Control-W	
+Sampler		Seleziona zona dell’ultimo tasto suonato		
+Sampler	New Mapping	Nuova mappatura	Option-Command-N	
+Sampler	Duplicate Group	Duplica gruppo	Command-D	
+Sampler	Crop Sample	Ritaglia campione	Option-Command-X	
+Sampler	Crop Loop	Ritaglia loop	Option-Shift-Command-X	
+Sampler	Toggle Snap Mode	Attiva/disattiva modalità allineamento	Command-G	
+Sampler	Vertical Autozoom	Zoom verticale automatico	Control-Option-Shift-Z	
+Sampler	Horizontal Autozoom	Zoom orizzontale automatico	Control-Option-Z	
+Sampler	Automap using Current Root Note	Mappa automaticamente usando la nota fondamentale attuale	Control-Shift-E	
+Sampler		Mappa automaticamente usando la nota fondamentale dai nomi dei file audio		
+Sampler		Rimappa tutte le note		
+Sampler		Rimappa uniformemente		
+Sampler		Rimappa a scalare		
+Sampler		Rimappa Note…		
+Sampler		Rimappa su note fondamentali		
+Sampler		Riempi spazi		
+Sampler		Riempi spazi (solo note)		
+Sampler		Riempi spazi (solo velocity)		
+Sampler		Scambia zone		
+Sampler		Sposta sempre la fondamentale con la zona		
+Sampler	Preview Selected Zone	Anteprima zona selezionata	Option-Space bar	
+Drum Machine Designer	Select Next Pad	Seleziona pad successivo		
+Drum Machine Designer	Select Previous Pad	Seleziona pad precedente		
+Drum Machine Designer	Preview Pad	Anteprima pad		
+Drum Machine Designer	Mute Pad	Mute pad		
+Drum Machine Designer	Solo Pad	Solo pad		
+Drum Machine Designer		Silenzia pad		
+Drum Machine Designer		Pad in assolo		
+Drum Machine Designer	Resample Pad	Ricampiona pad		
+Drum Machine Designer	Assign To Exclusive Group: Off	Assegna al gruppo esclusivo: non attivo		
+Drum Machine Designer	Assign To Exclusive Group: 1	Assegna al gruppo esclusivo: 1		
+Drum Machine Designer	Assign To Exclusive Group: 2	Assegna al gruppo esclusivo: 2		
+Drum Machine Designer	Assign To Exclusive Group: 3	Assegna al gruppo esclusivo: 3		
+Drum Machine Designer	Assign To Exclusive Group: 4	Assegna al gruppo esclusivo: 4		
+Drum Machine Designer	Assign To Exclusive Group: 5	Assegna al gruppo esclusivo: 5		
+Drum Machine Designer	Assign To Exclusive Group: 6	Assegna al gruppo esclusivo: 6		
+Drum Machine Designer	Assign To Exclusive Group: 7	Assegna al gruppo esclusivo: 7		
+Drum Machine Designer	Assign To Exclusive Group: 8	Assegna al gruppo esclusivo: 8		
+Drum Machine Designer	Clear Pad	Cancella pad		
+Step Input Keyboard	Note “C”	Nota Do	A	
+Step Input Keyboard	Note “C#”	Nota Do#	W	
+Step Input Keyboard	Note “D”	Nota Re	S	
+Step Input Keyboard	Note “D#”	Nota Re#	E	
+Step Input Keyboard	Note “E”	Nota Mi	D	
+Step Input Keyboard	Note “F”	Nota Fa	F	
+Step Input Keyboard	Note “F#”	Nota Fa#	T	
+Step Input Keyboard	Note “G”	Nota Sol	G	
+Step Input Keyboard	Note “G#”	Nota Sol#	Y	
+Step Input Keyboard	Note “A”	Nota La	H	
+Step Input Keyboard	Note “A#”	Nota La#	U	
+Step Input Keyboard	Note “B”	Nota Si	J	
+Step Input Keyboard	Rest	Pausa	Space bar	
+Step Input Keyboard	Next note will be sharp	La nota successiva sarà diesis	Shift-3	
+Step Input Keyboard	Next note will be flat	La nota successiva sarà bemolle	Shift-B	
+Step Input Keyboard	Chord Mode	Modalità accordo	Grave Accent (`)	
+Step Input Keyboard		Chord Mode	Backslash (\)	
+Step Input Keyboard	Delete - Step Input	Elimina - ingresso step	Control-Delete (⌫)	
+Step Input Keyboard	Step Backward	Step indietro	Left Arrow (←)	
+Step Input Keyboard	Step Forward	Step avanti	Right Arrow (→)	
+Step Input Keyboard		Ottava 0		
+Step Input Keyboard	Octave + 1	Ottava 1	X	
+Step Input Keyboard	Octave + 2	Ottava 2	Shift-X	
+Step Input Keyboard		Ottava 3		
+Step Input Keyboard		Ottava 4		
+Step Input Keyboard		Ottava 5		
+Step Input Keyboard		Ottava 6		
+Step Input Keyboard		Ottava - 2		
+Step Input Keyboard		Ottava - 1		
+Step Input Keyboard	Octave - 1	Ottava + 1	Z	
+Step Input Keyboard	Octave - 2	Ottava + 2	Shift-Z	
+Step Input Keyboard	1/1 Note	Nota da 1/1	1	
+Step Input Keyboard	1/2 Note	Nota da 1/2	2	
+Step Input Keyboard	1/4 Note	Nota da 1/4	3	
+Step Input Keyboard	1/8 Note	Nota da 1/8	4	
+Step Input Keyboard	1/16 Note	Nota da 1/16	5	
+Step Input Keyboard	1/32 Note	Nota da 1/32	6	
+Step Input Keyboard	1/64 Note	Nota da 1/64	7	
+Step Input Keyboard	1/128 Note	Nota da 1/128	8	
+Step Input Keyboard	Triplets On/Off	Terzine on/off	9	
+Step Input Keyboard	Dotted note values On/Off	Valori puntati on/off	0	
+Step Input Keyboard		Attiva/disattiva triplette	9	
+Step Input Keyboard		Attiva/disattiva valori note puntate	0	
+Step Input Keyboard	Velocity 16 (ppp)	Velocity 16 (ppp)	C	
+Step Input Keyboard	Velocity 32 (pp)	Velocity 32 (pp)	V	
+Step Input Keyboard	Velocity 48 (p)	Velocity 48 (p)	B	
+Step Input Keyboard	Velocity 64 (mp)	Velocity 64 (mp)	N	
+Step Input Keyboard	Velocity 80 (mf)	Velocity 80 (mf)	M	
+Step Input Keyboard	Velocity 96 (f)	Velocity 96 (f)	Comma (,)	
+Step Input Keyboard	Velocity 112 (ff)	Velocity 112 (ff)	Period (.)	
+Step Input Keyboard	Velocity 127 (fff)	Velocity 127 (fff)	Slash (/)	
+Step Input Keyboard	Quantize note starts On/Off	Quantizza l'inizio delle note on/off	Q	
+Step Input Keyboard		Attiva/disattiva quantizzazione inizi note	Q	
+Smart Controls		Attiva/disattiva vista master della traccia		
+Smart Controls		Scorri tra le viste di destinazione di instradamento		
+Smart Controls		Scorri tra le viste secondarie	Control-Shift-O	
+Smart Controls		Aggiungi mappatura		
+Smart Controls		Apprendi mappatura parametro		
+Smart Controls		Apprendi assegnazione esterna		
+Smart Controls	Cycle Through Subviews	Passa da una sottovista all'altra	Control-Shift-O	
+Tool Menu	Pencil Tool	Strumento Matita	P	@
+Tool Menu	Eraser Tool	Strumento Gomma	E	@
+Tool Menu	Scissors Tool	Strumento Forbici	I	@
+Tool Menu	Join Tool	Strumento Unisci	J	@
+Tool Menu	Finger Tool	Strumento Dito	F	@
+Tool Menu	Text Tool	Strumento Testo	Shift-T	@
+Tool Menu	Zoom Tool	Strumento Zoom	Y	@
+Tool Menu	Solo Tool	Strumento Assolo	S	@
+Tool Menu	Mute Tool	Strumento Muto	M	@
+Tool Menu	Quantize Tool	Strumento Quantizza	Q	@
+Tool Menu	Velocity Tool	Strumento Velocity	V	@
+Tool Menu	Automation Select Tool	Strumento “Selezione automazione”	U	@
+Tool Menu	Automation Curve Tool	Strumento “Curva automazione”	W	@
+Tool Menu	Fade Tool	Strumento Dissolvenza	A	@
+Tool Menu	Marquee Tool	Strumento “Selezione a cornice”	R	@
+Tool Menu	Flex Tool	Strumento Flex	X	@
+Tool Menu	Flex Pitch Vibrato Tool	Strumento “Vibrato Flex Pitch”		
+Tool Menu	Flex Pitch Velocity Tool	Strumento “Velocity Flex Pitch”		
+Tool Menu	Brush Tool	Strumento Pennello	B	@
+Tool Menu	Layout Tool	Strumento Layout	L	
+Tool Menu	Voice Separation Tool	Strumento “Separazione voce”	Hyphen (-)	
+Tool Menu	Resize Tool	Strumento Ridimensiona	Z	
+Tool Menu	Camera Tool	Strumento Fotocamera	C	
+Tool Menu	Crosshair Tool	Strumento Mirino	H	
+Tool Menu	MIDI Thru Tool	Strumento “MIDI Thru”	Shift-M	
+Tool Menu	Move Tool	Strumento Sposta		
+Tool Menu	Gain Tool	Strumento Guadagno	G	@
+Tool Menu	Slip Tool	Strumento Scivolamento		@
+Tool Menu	Rotate Tool	Strumento Ruota		@
+Control Surface Install Window	Scan for Selected Models	Cerca modelli selezionati		
+Control Surface Install Window	Add Selected Models	Aggiungi modelli selezionati		

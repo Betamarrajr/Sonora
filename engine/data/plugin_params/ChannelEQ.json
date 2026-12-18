@@ -1,0 +1,635 @@
+{
+ "plugin": "Channel EQ",
+ "finestra": {
+  "editor_pt": [
+   1028,
+   535
+  ],
+  "controlli_pt": [
+   430,
+   822
+  ],
+  "vista_menu": [
+   "Controlli",
+   "Editor",
+   "50%",
+   "75%",
+   "100%",
+   "125%",
+   "150%",
+   "175%",
+   "200%"
+  ]
+ },
+ "fonte": "vista Controlli letta con l'accessibilita' (valore interno, AXValueDescription, min/max) + scansione passo passo di ogni tipo di cursore; screenshot/plugin_ChannelEQ_*.png",
+ "affidabilita": "A",
+ "nomi": "in vista Controlli i nomi dei parametri sono in inglese anche con Logic in italiano",
+ "editor_default": "8 bande: Low Cut 20 Hz 12 dB/Oct Q 0.71 (spenta), Low Shelf 75 Hz, Peak 100/250/1040/2500 Hz, High Shelf 7500 Hz, High Cut 20000 Hz 24 dB/Oct (spenta); pulsanti Analyzer POST (acceso), Q-Couple (acceso), HQ (spento); scala sinistra analizzatore 0..60, destra EQ +/-15",
+ "comportamenti": [
+  "scrivere il valore via accessibilita' sposta di 1 passo",
+  "dopo una modifica il pulsante Confronta si accende (blu) anche se i valori tornano al default",
+  "la finestra del plug-in non si ridimensiona via script; la vista Controlli scorre"
+ ],
+ "leggi": {
+  "freq": {
+   "curva": "a tratti lineari (vedi tratti)",
+   "unita": "Hz",
+   "indice": "0..1050",
+   "tratti": [
+    {
+     "da": 0,
+     "a": 150,
+     "passo": 0.2,
+     "da_testo": "20.0 Hz",
+     "a_testo": "50.0 Hz"
+    },
+    {
+     "da": 150,
+     "a": 250,
+     "passo": 0.5,
+     "da_testo": "50.0 Hz",
+     "a_testo": "100 Hz"
+    },
+    {
+     "da": 250,
+     "a": 350,
+     "passo": 1.0,
+     "da_testo": "100 Hz",
+     "a_testo": "200 Hz"
+    },
+    {
+     "da": 350,
+     "a": 500,
+     "passo": 2.0,
+     "da_testo": "200 Hz",
+     "a_testo": "500 Hz"
+    },
+    {
+     "da": 500,
+     "a": 600,
+     "passo": 5.0,
+     "da_testo": "500 Hz",
+     "a_testo": "1000 Hz"
+    },
+    {
+     "da": 600,
+     "a": 700,
+     "passo": 10.0,
+     "da_testo": "1000 Hz",
+     "a_testo": "2000 Hz"
+    },
+    {
+     "da": 700,
+     "a": 850,
+     "passo": 20.0,
+     "da_testo": "2000 Hz",
+     "a_testo": "5000 Hz"
+    },
+    {
+     "da": 850,
+     "a": 950,
+     "passo": 50.0,
+     "da_testo": "5000 Hz",
+     "a_testo": "10000 Hz"
+    },
+    {
+     "da": 950,
+     "a": 1050,
+     "passo": 100.0,
+     "da_testo": "10000 Hz",
+     "a_testo": "20000 Hz"
+    }
+   ],
+   "scansione": "ChannelEQ_scan_Frequency.json"
+  },
+  "gain": {
+   "curva": "lineare",
+   "unita": "dB",
+   "indice": "0..480",
+   "formula": "dB = (i-240)*0.1",
+   "testo": "segno + per i positivi, 1 decimale, es. '+24.0 dB', '0.0 dB', '-24.0 dB'",
+   "scansione": "ChannelEQ_scan_Gain.json"
+  },
+  "q127": {
+   "curva": "geometrica",
+   "unita": "",
+   "indice": "0..127",
+   "formula": "Q = 0.1 * 1000^(i/127)  (0.10..100)",
+   "testo": "2 cifre significative: '0.71', '1.00', '11.0', '100'",
+   "scansione": "ChannelEQ_scan_Q_peak.json / _Q_cut.json"
+  },
+  "q52": {
+   "curva": "geometrica",
+   "unita": "",
+   "indice": "0..52",
+   "formula": "Q = 0.1 * 20^(i/52)  (0.10..2.00)",
+   "testo": "2 cifre significative",
+   "scansione": "ChannelEQ_scan_Q_shelf.json"
+  }
+ },
+ "parametri": [
+  {
+   "nome_it": "Low Cut On/Off",
+   "nome_en": "Low Cut On/Off",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "Low Cut Frequency",
+   "nome_en": "Low Cut Frequency",
+   "tipo": "cursore",
+   "default": 0,
+   "default_testo": "20 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Low Cut Slope",
+   "nome_en": "Low Cut Slope",
+   "tipo": "menu",
+   "default": "12 dB/Oct",
+   "opzioni": [
+    "6",
+    "12",
+    "18",
+    "24",
+    "36",
+    "48"
+   ],
+   "unita": "dB/Oct"
+  },
+  {
+   "nome_it": "Low Cut Q-Factor",
+   "nome_en": "Low Cut Q-Factor",
+   "tipo": "cursore",
+   "default": 36,
+   "default_testo": "0.71",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "Low Shelf On/Off",
+   "nome_en": "Low Shelf On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Low Shelf Frequency",
+   "nome_en": "Low Shelf Frequency",
+   "tipo": "cursore",
+   "default": 200,
+   "default_testo": "75 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Low Shelf Gain",
+   "nome_en": "Low Shelf Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "Low Shelf Q-Factor",
+   "nome_en": "Low Shelf Q-Factor",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "1.00",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "q52"
+  },
+  {
+   "nome_it": "Peak 1 On/Off",
+   "nome_en": "Peak 1 On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Peak 1 Frequency",
+   "nome_en": "Peak 1 Frequency",
+   "tipo": "cursore",
+   "default": 250,
+   "default_testo": "100 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Peak 1 Gain",
+   "nome_en": "Peak 1 Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "Peak 1 Q-Factor",
+   "nome_en": "Peak 1 Q-Factor",
+   "tipo": "cursore",
+   "default": 33,
+   "default_testo": "0.60",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "Peak 2 On/Off",
+   "nome_en": "Peak 2 On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Peak 2 Frequency",
+   "nome_en": "Peak 2 Frequency",
+   "tipo": "cursore",
+   "default": 375,
+   "default_testo": "250 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Peak 2 Gain",
+   "nome_en": "Peak 2 Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "Peak 2 Q-Factor",
+   "nome_en": "Peak 2 Q-Factor",
+   "tipo": "cursore",
+   "default": 20,
+   "default_testo": "0.30",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "Peak 3 On/Off",
+   "nome_en": "Peak 3 On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Peak 3 Frequency",
+   "nome_en": "Peak 3 Frequency",
+   "tipo": "cursore",
+   "default": 604,
+   "default_testo": "1040 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Peak 3 Gain",
+   "nome_en": "Peak 3 Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "Peak 3 Q-Factor",
+   "nome_en": "Peak 3 Q-Factor",
+   "tipo": "cursore",
+   "default": 26,
+   "default_testo": "0.41",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "Peak 4 On/Off",
+   "nome_en": "Peak 4 On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Peak 4 Frequency",
+   "nome_en": "Peak 4 Frequency",
+   "tipo": "cursore",
+   "default": 725,
+   "default_testo": "2500 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "Peak 4 Gain",
+   "nome_en": "Peak 4 Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "Peak 4 Q-Factor",
+   "nome_en": "Peak 4 Q-Factor",
+   "tipo": "cursore",
+   "default": 13,
+   "default_testo": "0.20",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "High Shelf On/Off",
+   "nome_en": "High Shelf On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "High Shelf Frequency",
+   "nome_en": "High Shelf Frequency",
+   "tipo": "cursore",
+   "default": 900,
+   "default_testo": "7500 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "High Shelf Gain",
+   "nome_en": "High Shelf Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain"
+  },
+  {
+   "nome_it": "High Shelf Q-Factor",
+   "nome_en": "High Shelf Q-Factor",
+   "tipo": "cursore",
+   "default": 40,
+   "default_testo": "1.00",
+   "min": 0,
+   "max": 52,
+   "step": 1,
+   "legge": "q52"
+  },
+  {
+   "nome_it": "High Cut On/Off",
+   "nome_en": "High Cut On/Off",
+   "tipo": "casella",
+   "default": 0
+  },
+  {
+   "nome_it": "High Cut Frequency",
+   "nome_en": "High Cut Frequency",
+   "tipo": "cursore",
+   "default": 1050,
+   "default_testo": "20000 Hz",
+   "min": 0,
+   "max": 1050,
+   "step": 1,
+   "legge": "freq"
+  },
+  {
+   "nome_it": "High Cut Slope",
+   "nome_en": "High Cut Slope",
+   "tipo": "menu",
+   "default": "24 dB/Oct",
+   "opzioni": [
+    "6",
+    "12",
+    "18",
+    "24",
+    "36",
+    "48"
+   ],
+   "unita": "dB/Oct"
+  },
+  {
+   "nome_it": "High Cut Q-Factor",
+   "nome_en": "High Cut Q-Factor",
+   "tipo": "cursore",
+   "default": 36,
+   "default_testo": "0.71",
+   "min": 0,
+   "max": 127,
+   "step": 1,
+   "legge": "q127"
+  },
+  {
+   "nome_it": "Master  Gain",
+   "nome_en": "Master  Gain",
+   "tipo": "cursore",
+   "default": 240,
+   "default_testo": "0.0 dB",
+   "min": 0,
+   "max": 480,
+   "step": 1,
+   "legge": "gain",
+   "nota": "il nome di Logic ha due spazi"
+  },
+  {
+   "nome_it": "Analyzer On/Off",
+   "nome_en": "Analyzer On/Off",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Analyzer Resolution",
+   "nome_en": "Analyzer Resolution",
+   "tipo": "menu",
+   "default": "Medium (4096 points)",
+   "opzioni": [
+    "Low (2048 points)",
+    "Medium (4096 points)",
+    "High (8192 points)"
+   ]
+  },
+  {
+   "nome_it": "Analyzer Top",
+   "nome_en": "Analyzer Top",
+   "tipo": "cursore",
+   "default": 4,
+   "default_testo": "0 dB",
+   "min": 0,
+   "max": 12,
+   "valori": [
+    "+20 dB",
+    "+15 dB",
+    "+10 dB",
+    "+5 dB",
+    "0 dB",
+    "-5 dB",
+    "-10 dB",
+    "-15 dB",
+    "-20 dB",
+    "-25 dB",
+    "-30 dB",
+    "-35 dB",
+    "-40 dB"
+   ]
+  },
+  {
+   "nome_it": "Analyzer Position",
+   "nome_en": "Analyzer Position",
+   "tipo": "radio",
+   "default": "Post EQ",
+   "opzioni": [
+    "Pre EQ",
+    "Post EQ"
+   ]
+  },
+  {
+   "nome_it": "Analyzer Mode",
+   "nome_en": "Analyzer Mode",
+   "tipo": "radio",
+   "default": "Peak",
+   "opzioni": [
+    "Peak",
+    "RMS"
+   ]
+  },
+  {
+   "nome_it": "Analyzer Decay",
+   "nome_en": "Analyzer Decay",
+   "tipo": "cursore",
+   "default": 10,
+   "default_testo": "10 dB/s",
+   "min": 0,
+   "max": 20,
+   "valori": [
+    "0 dB/s",
+    "1 dB/s",
+    "2 dB/s",
+    "3 dB/s",
+    "4 dB/s",
+    "5 dB/s",
+    "6 dB/s",
+    "7 dB/s",
+    "8 dB/s",
+    "9 dB/s",
+    "10 dB/s",
+    "12 dB/s",
+    "14 dB/s",
+    "16 dB/s",
+    "18 dB/s",
+    "20 dB/s",
+    "22 dB/s",
+    "24 dB/s",
+    "26 dB/s",
+    "28 dB/s",
+    "30 dB/s"
+   ]
+  },
+  {
+   "nome_it": "Gain-Q Coupling",
+   "nome_en": "Gain-Q Coupling",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "Gain-Q Couple Mode",
+   "nome_en": "Gain-Q Couple Mode",
+   "tipo": "menu",
+   "default": "Asymmetric Medium",
+   "opzioni": [
+    "Proportional",
+    "Light",
+    "Medium",
+    "Strong",
+    "Asymmetric Light",
+    "Asymmetric Medium",
+    "Asymmetric Strong"
+   ]
+  },
+  {
+   "nome_it": "Oversampling",
+   "nome_en": "Oversampling",
+   "tipo": "casella",
+   "default": 0,
+   "nota": "nell'Editor e' il pulsante HQ"
+  },
+  {
+   "nome_it": "Visualize Master Gain",
+   "nome_en": "Visualize Master Gain",
+   "tipo": "casella",
+   "default": 1
+  },
+  {
+   "nome_it": "EQ dB Scale Mode",
+   "nome_en": "EQ dB Scale Mode",
+   "tipo": "menu",
+   "default": "Linear 30 dB",
+   "opzioni": [
+    "Linear 12 dB",
+    "Linear 30 dB",
+    "Linear 60 dB",
+    "Warped"
+   ]
+  },
+  {
+   "nome_it": "EQ Scale Shift",
+   "nome_en": "EQ Scale Shift",
+   "tipo": "cursore",
+   "default": 5,
+   "default_testo": "0",
+   "min": 0,
+   "max": 10,
+   "valori": [
+    "-5",
+    "-4",
+    "-3",
+    "-2",
+    "-1",
+    "0",
+    "+1",
+    "+2",
+    "+3",
+    "+4",
+    "+5"
+   ]
+  },
+  {
+   "nome_it": "Analyzer Range",
+   "nome_en": "Analyzer Range",
+   "tipo": "radio",
+   "default": "60 dB",
+   "opzioni": [
+    "60 dB",
+    "120 dB"
+   ]
+  }
+ ]
+}
