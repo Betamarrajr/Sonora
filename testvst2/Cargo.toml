@@ -1,0 +1,9 @@
+[package]
+name = "sonora-testvst2"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Plug-in VST2 minimale usato solo per collaudare l'host di Sonora."
+
+[lib]
+crate-type = ["cdylib"]

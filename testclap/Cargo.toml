@@ -1,0 +1,12 @@
+[package]
+name = "sonora-testclap"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Plug-in CLAP minimale usato solo per collaudare l'host di Sonora."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+clap-sys = "0.5.0"

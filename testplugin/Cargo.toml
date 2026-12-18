@@ -1,0 +1,15 @@
+[package]
+name = "sonora-testplugin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Plug-in VST3 minimale usato solo per collaudare l'host di Sonora."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+vst3 = "0.3.0"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"] }

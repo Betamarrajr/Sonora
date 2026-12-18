@@ -1,0 +1,9 @@
+[package]
+name = "fakeasio"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Driver ASIO finto, solo per verificare l'host ASIO di Sonora sotto Wine (non distribuito).
+[lib]
+crate-type = ["cdylib", "rlib"]
