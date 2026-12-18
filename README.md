@@ -274,3 +274,235 @@ it is **not affiliated with or endorsed by Apple Inc.** «Logic Pro» is a trade
 - **Thanks:** special thanks to the **author of WSM ("Mac apps on Windows")**, which made it possible to run the
   official Logic Pro app directly on a Windows PC and study it live.
 - **License:** MIT.
+
+---
+
+## Table of Contents
+
+- [Download and try](#download-and-try)
+- [What's inside](#whats-inside)
+- [Build from source](#build-from-source)
+- [Code structure](#code-structure)
+- [How it was developed](#how-it-was-developed)
+- [The audit on real Logic Pro](#the-audit-on-real-logic-pro)
+- [Current status and what's left](#current-status-and-whats-left)
+- [Picking up the work](#picking-up-the-work)
+- [Acknowledgments](#acknowledgments)
+- [License](#license)
+
+---
+
+## Download and try
+
+On the **Releases** page of the repository there is the zip with `Sonora.exe`, a `Demo.sonora` project, and `Demo.wav`.
+No installation is needed: extract the zip and double-click `Sonora.exe` (Windows 10/11, 64-bit).
+You can also open a project from the command line: `Sonora.exe Demo.sonora`.
+
+The interface language is Italian, with English available. Item names follow those of the Italian version
+of Logic.
+
+## What's inside
+
+It's about 210,000 lines of Rust across 226 files and more than 1,000 automated tests. The main parts:
+
+- **Main window** with Logic 13's dark graphics: control bar with LCD, tracks area, unified
+  inspector, single Browser (instruments, effects, loops, presets), bottom editor, Quick Help.
+- **Sample-accurate audio engine**: sequencer, mixer with buses, sends, groups, and VCA, automation, cycle,
+  metronome, audio and MIDI recording with takes and comping, Flex Time and Flex Pitch, Varispeed, bounce, and export.
+- **Editors**: piano roll, score (linear, page, lead sheet), audio editor, Step sequencer, Live Loops, Session
+  Player, event lists, markers and tempo, global tracks.
+- **Effects and instruments written from scratch**, with the parameters and ranges of Logic's plug-ins: Channel EQ,
+  Compressor in multiple circuits, ChromaVerb, Tape Delay, many other effects, MIDI plug-ins, and a rough
+  Stem Splitter.
+- **External plug-ins** VST2, VST3, and CLAP (`vst3host`, `plughost`), plus an ASIO host (`asiohost`).
+- **Menus and keyboard commands** with Logic 13's structure, order, and shortcuts, converted to Windows
+  (⌘→Ctrl, ⌥→Alt, ⌃→Ctrl+Alt).
+
+The full list, version by version, is in [`docs/NOVITA_VERSIONI.md`](docs/NOVITA_VERSIONI.md) (Italian) and
+[`docs/CHANGELOG_EN.md`](docs/CHANGELOG_EN.md) (English).
+
+## Build from source
+
+Sonora builds with the Rust **GNU** toolchain (`x86_64-pc-windows-gnu`) and MinGW-w64. The linker is set in
+`.cargo/config.toml`.
+
+1. Install Rust from <https://rustup.rs> and the GNU target: `rustup target add x86_64-pc-windows-gnu`.
+2. Install MinGW-w64 (for example, MSYS2's) and put `x86_64-w64-mingw32-gcc` in `PATH`.
+3. In the project folder:
+
+Usa il codice con cautela.
+cargo build --release -p sonora
+
+4. The executable is in `target/release/sonora.exe` (or in `target/x86_64-pc-windows-gnu/release/` if you specify
+the target).
+
+The script [`tools/build3.ps1`](tools/build3.ps1) is the one used during development, with portable Rust and MinGW in
+a folder next to the source. It also prepares `Sonora.exe` and the build and source zips. Paths need to be adjusted.
+
+**Tests**:
+
+- `cargo test -p engine` runs the audio engine tests.
+- `cargo test -p sonora` runs the UI tests. Some of these, the **parity tests** for menus, commands,
+and measurements, read the audit data (see below), which is not in the repository: without that data they fail or must
+be excluded. The paths are in `app/src/menumodel.rs` (`AUDIT`, `AUDIT13`) and `app/src/editorparity.rs`.
+
+## Code structure
+
+engine/      headless audio engine, testable on its own
+src/model.rs       project, tracks, regions, notes (saved as JSON, .sonora extension)
+src/engine.rs      sample-accurate sequencer, mixer, cycle, metronome
+src/effects/       effects (EQ, dynamics, reverbs, delay, modulation…)
+src/stems.rs       Stem Splitter
+data/plugin_params parameters, ranges, and values measured on Logic plug-ins
+app/         egui/eframe 0.37 UI and audio output (WASAPI via cpal, ASIO)
+src/app.rs         main window
+src/theme.rs       colors and measurements
+src/menumodel.rs   menu model and parity tests against Logic dumps
+src/kc_catalog.tsv keyboard commands catalog
+…                  one file per area: mixer.rs, piano.rs, liveloops.rs, stepseq.rs, browser13.rs…
+vst3host/, plughost/   hosts for VST3, VST2, and CLAP plug-ins
+asiohost/, fakeasio/   ASIO host and fake driver for tests
+testplugin/, testvst2/, testclap/   test plug-ins
+docs/        project history, roadmap, and parity notes
+tools/       build scripts and Mac audit tools
+
+The UI owns the project and, on every change, sends a copy to the audio thread over a channel. The
+audio thread never blocks and publishes position and levels with atomic variables.
+
+## How it was developed
+
+Sonora was developed **with the help of an AI assistant (Claude, by Anthropic)**, in work sessions guided
+by the author. The assistant wrote the code in a Linux cross-compilation environment, and the author compiled and
+tested on Windows. The project rules are in [`CLAUDE.md`](CLAUDE.md). The main ones:
+
+1. **Manual first.** Every feature starts from Logic Pro's official public manuals (*User Guide*,
+   *Instruments*, *Effects*) and must be reproduced as they describe it, chapter by chapter.
+2. **Then the real app.** Screenshots and the Logic audit are used for appearance (positions, measurements, colors, Italian
+   names) and to check behaviors.
+3. **No Apple material and no reverse engineering.** No Apple files, assets, sounds, or presets, and no
+   binary analysis. Only the accessibility interface and screenshots are used. Preset names are
+   made up and «Apple Loops» became «Loop».
+4. **Tests for everything.** Every control must have an effect (automated tests), and menus and commands are automatically
+   compared with data read from Logic.
+5. **On-screen verification.** Every session closes with an honest report, stating for each item whether it is «verified on
+   screen», «tests only», or «not done».
+
+### The iterations
+
+| Period | Reference | What was done |
+|---|---|---|
+| Phases 1–4 (versions 0.2–0.10) | Logic 12.3 manuals | base: UI, recording, audio and arrangement, mix |
+| 1:1 review (0.9) | manuals | item-by-item check before mix |
+| Phases 5–16 (0.11–0.16) | *User Guide*, chapter by chapter | projects and tracks, recording and files, Flex and Varispeed, MIDI editors, Session Player, mix and automation, Live Loops, Step sequencer, global tracks, score, export |
+| Phases 17–21 | *User Guide* | surround, video and sync, settings and commands, control surfaces, Environment |
+| Phases 22–26 (up to 0.22+) | *Effects* manual | EQ, dynamics, delays, reverbs, modulation, amp and distortions, MIDI plug-ins, Stem Splitter, and analysis |
+| Phase 27, sessions 9–23 | **audit on real Logic 12.3** | menus, windows, 1:1 measurements and colors, exact plug-in parameters, fixing reported bugs |
+| Sessions 24–26 | **audit on Logic 13.0** | new dark graphics, single Browser, unified inspector, Sound Surface, new keyboard commands, 12.3→13.0 differences |
+
+Details are here:
+
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): all phases, with manual pages, status of each item, and limits
+  on Windows.
+- [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md): the log of sessions 9–26. For each one it reports what
+  changed, measurements, and what was or wasn't verified.
+- [`docs/GAP-FASE22.md`](docs/GAP-FASE22.md) and [`docs/PLUGIN_UI.md`](docs/PLUGIN_UI.md): notes on effects and
+  plug-in interfaces.
+
+## The audit on real Logic Pro
+
+Much of the fidelity comes from an **audit of the official app**, run on a virtual Mac running inside
+Windows. The method:
+
+- A JXA (JavaScript for Automation) script stays listening in a Mac Terminal
+  ([`tools/audit-mac/watcher.js`](tools/audit-mac/watcher.js)). The assistant writes a command in `cmd.js`, in a
+  folder shared via WebDAV. The script runs it through macOS's **accessibility API** (System Events) and
+  writes the result in `out.txt`.
+- [`tools/audit-mac/lib.js`](tools/audit-mac/lib.js) collects the functions used for the audit:
+  - reading menu bars (including with menus open, to get real checkmarks and states);
+  - reading local and contextual menus;
+  - reading window trees with positions and sizes;
+  - scanning all plug-in parameter values;
+  - 1:1 cropped screenshots.
+- Work was always done with the Logic window in a fixed frame (0,31) of 2560×1396 points, to make
+  measurements and screenshots comparable.
+- Python scripts ([`tools/audit-mac/`](tools/audit-mac)) compare menus and keyboard commands between two
+  versions and plug-in parameters.
+
+The audit produced:
+
+- JSON dumps of menu bars, local menus, and contextual menus;
+- accessibility trees of main windows and dialog windows;
+- measurements;
+- the list of keyboard commands;
+- plug-in scans (Channel EQ, Compressor, ChromaVerb, Tape Delay);
+- about 400 reference screenshots, first of Logic 12.3 (November 2026) and then of Logic 13.0 (December 2026).
+
+This data is **not published**: it is material derived from proprietary software. The tools, however, are
+here, so anyone with a Logic license can regenerate it. In `engine/data/plugin_params` and `app/src/kc_catalog.tsv`
+there are only the numeric values and names needed for Sonora to work.
+
+**Three warnings for anyone using the audit tools:**
+
+- A very large AX read, for example a 2000-row table all at once, blocks the script: better
+  to split it into short parts.
+- Plug-in windows must be closed with their own button and never with ⌘W, which closes the main window.
+- `watcher.js` runs any code it finds in `cmd.js`: only use it in a private folder.
+
+## Current status and what's left
+
+The current reference is **Logic Pro 13.0**. The last documented session is 26 (December 2026).
+
+**Done and verified**:
+
+- main window 13, menu bar, tracks area, inspector, Browser;
+- Live Loops, Step sequencer, Sound Surface;
+- mixer menu;
+- exact parameters of Channel EQ, Compressor, ChromaVerb, and Tape Delay.
+
+**Open** (details in `docs/PARITA_VISIVA.md`, sessions 25 and 26):
+
+- **Piano roll**:
+  - graphics not yet updated to 13;
+  - in Logic the active cycle area also appears in the piano roll ruler.
+- **Mixer**:
+  - fader, pan, and meter measurements to redo on 13;
+  - Folder Tracks, Other Tracks, and Long Faders check off but don't do anything yet.
+- **Compressor**: comparison with 13 of all circuit models.
+- **Mixer and Step sequencer menu bars** to re-read with menus open in 13.
+- **Step sequencer**: Resolution popup and row measurements, to verify on screen.
+- **Live Loops**: Zoom tool on the grid, Remix FX, controller profiles.
+- **Instruments** (Alchemy, Sampler, vintage synths…): only partial. Logic's sound content cannot be
+  used, so original models and samples are needed.
+- **Features impossible to replicate**: natural language search and Splice sounds in the Browser, Touch Bar,
+  proprietary Dolby codecs, Logic 8–9 projects.
+
+## Picking up the work
+
+1. Read [`CLAUDE.md`](CLAUDE.md) (rules), [`docs/ROADMAP.md`](docs/ROADMAP.md), and the latest sessions of
+   [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md).
+2. Build and run `cargo test -p engine`.
+3. Visual parity requires a reference. You can use the official manual and your own Logic app, with the
+   tools in `tools/audit-mac/`. Remove or adapt the parity tests that point to the audit data.
+4. Work one area at a time, with tests and on-screen verification, and note everything in `PARITA_VISIVA.md`.
+
+Pull requests and forks are welcome.
+
+## Acknowledgments
+
+A special thanks to the **author of WSM** («Mac apps on Windows»), who made it possible to directly use
+the official Logic Pro app on a Windows PC. Without being able to observe the real app live (menus, windows,
+behaviors, and parameters), this level of fidelity would not have been possible.
+
+Thanks also to:
+
+- the open-source projects Sonora relies on: [egui/eframe](https://github.com/emilk/egui),
+  [cpal](https://github.com/RustAudio/cpal), [symphonia](https://github.com/pdeljanov/Symphonia), and all crates
+  listed in `Cargo.lock`;
+- the [Inter](https://rsms.me/inter/) font (SIL OFL license, `app/assets/Inter-OFL.txt`).
+
+## License
+
+Sonora's code is distributed under the **MIT** license (see [`LICENSE`](LICENSE)). The Inter font keeps its
+SIL Open Font License.
+
+---
