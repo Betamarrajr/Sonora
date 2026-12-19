@@ -1169,6 +1169,10 @@ pub struct LLView {
     pub below: Option<Rect>,
     /// Cursore dello Zoom griglia aperto: istante della pressione sul pulsante.
     pub zoom_press: Option<f64>,
+    /// Strumento Zoom sulla griglia: origine del riquadro in corso e zoom di prima
+    /// (larghezza delle celle, scorrimento orizzontale) per il clic che torna indietro.
+    pub zoom_drag: Option<egui::Pos2>,
+    pub zoom_prev: Option<(f32, f32)>,
     /// Finestra Esegui il bounce delle celle in posizione (impostazioni richiamate alla volta dopo).
     pub bounce: crate::llbounce::BounceOpts,
     pub bounce_open: Option<Vec<(usize, u64)>>,
@@ -1176,7 +1180,7 @@ pub struct LLView {
 
 impl Default for LLView {
     fn default() -> Self {
-        LLView { square: true, start_offset: false, len_as_pos: false, res: 1, hzoom: true, row_h: ROW_H, side_w: DEFAULT_CELL_W, sx: 0.0, side_vis: SIDE_VIS, link: 0, focus: false, renaming: None, rename_buf: String::new(), clip: Vec::new(), pass_len: None, next_q: None, rings: HashMap::new(), paused: HashMap::new(), grid_queued: Vec::new(), zoom: 2.0, zoom_slider: false, drag: None, tl_geo: None, link_seen: (None, None), take_rename: None, edge_drag: None, marquee: None, below: None, zoom_press: None, bounce: Default::default(), bounce_open: None }
+        LLView { square: true, start_offset: false, len_as_pos: false, res: 1, hzoom: true, row_h: ROW_H, side_w: DEFAULT_CELL_W, sx: 0.0, side_vis: SIDE_VIS, link: 0, focus: false, renaming: None, rename_buf: String::new(), clip: Vec::new(), pass_len: None, next_q: None, rings: HashMap::new(), paused: HashMap::new(), grid_queued: Vec::new(), zoom: 2.0, zoom_slider: false, drag: None, tl_geo: None, link_seen: (None, None), take_rename: None, edge_drag: None, marquee: None, below: None, zoom_press: None, zoom_drag: None, zoom_prev: None, bounce: Default::default(), bounce_open: None }
     }
 }
 
@@ -1270,8 +1274,13 @@ pub fn row_cells(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, tid: u64, color: 
         if s >= scene_count {
             // Colonne oltre le scene esistenti: celle vuote; la scena nasce al primo uso.
             cu.painter().rect_filled(r, 5.0, CELL_EMPTY);
-            let resp = cu.interact(r, cu.scope_id().with(("ll_extra", tid, s)), Sense::click());
-            if resp.clicked() {
+            let resp = cu.interact(r, cu.scope_id().with(("ll_extra", tid, s)), Sense::click_and_drag());
+            let zm = app.tool == crate::app::Tool::Zoom || cu.input(|i| i.modifiers.ctrl && i.modifiers.alt);
+            if zm && resp.drag_started() {
+                app.ll.zoom_drag = resp.interact_pointer_pos();
+            } else if zm && resp.clicked() {
+                crate::llops::zoom_back(app);
+            } else if resp.clicked() {
                 app.ll.focus = true;
                 app.ll_selected_cell = Some((s, tid));
                 app.ll_multi = vec![(s, tid)];
@@ -1454,6 +1463,21 @@ fn cell_ui(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, s: usize, tid: u64, col
         ui.painter().add(egui::Shape::line(vec![b + vec2(-4.0, 2.0), b + vec2(-1.0, -3.0), b + vec2(2.0, 1.0), b + vec2(5.0, -4.0)], Stroke::new(1.2, Color32::WHITE)));
     }
     let mods = ui.input(|i| i.modifiers);
+    // Strumento Zoom (o Ctrl+Alt tenuti, manuale 13 p. 720 «Zoom a section of the Live Loops
+    // grid»): trascinare apre il riquadro da ingrandire; un clic su una cella vuota torna allo zoom
+    // di prima.
+    let zoom_tool = app.tool == crate::app::Tool::Zoom || (mods.ctrl && mods.alt);
+    if zoom_tool {
+        if resp.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::ZoomIn);
+        }
+        if resp.drag_started() {
+            app.ll.zoom_drag = resp.interact_pointer_pos();
+        } else if resp.clicked() && !has {
+            crate::llops::zoom_back(app);
+        }
+        return;
+    }
     // Strumento Muto: un clic muta o riattiva la cella (manuale «Mute a cell»).
     if resp.clicked() && has && app.tool == crate::app::Tool::Mute {
         crate::llops::mute_tool(app, s, tid);

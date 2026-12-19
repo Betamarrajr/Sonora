@@ -329,7 +329,7 @@ pub fn menu_items(ui: &mut egui::Ui, snap: &mut Snap, values: &[SnapValue], trac
             }
         });
         if ui.add(crate::theme::btnw(ui, tx("Scarto allineamento automazione…", "Automation Snap Offset…")).shortcut_text("Alt+A")).clicked() {
-            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("auto_snap_offset_open"), true));
+            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique("auto_snap_offset_open"), true));
             ui.close();
         }
         ui.separator();
@@ -381,7 +381,7 @@ pub fn snap_automation(s: &Snap, tick: f64, auto_step: u64) -> u64 {
 
 /// Finestra Scarto allineamento automazione (in tick).
 pub fn auto_offset_window(app: &mut crate::app::SonoraApp, ctx: &egui::Context) {
-    let id = egui::Id::new("auto_snap_offset_open");
+    let id = egui::Id::unique("auto_snap_offset_open");
     let open_flag: bool = ctx.data(|d| d.get_temp(id)).unwrap_or(false);
     if !open_flag {
         return;

@@ -249,7 +249,6 @@ pub struct ArrState {
     pub secondary_ruler: bool,
     /// Vista ▸ Accordi spento (accordi nelle regioni MIDI).
     pub hide_chords: bool,
-    pub reassign_pending: Option<u64>,
     pub normalize: Option<NormDialog>,
     /// Ultime impostazioni di Normalizza guadagno regione.
     pub normalize_last: Option<NormDialog>,
@@ -1000,7 +999,7 @@ pub fn windows(app: &mut SonoraApp, ctx: &egui::Context) {
     if let Some(mut d) = app.arr.repeat.clone() {
         let mut close = false;
         let mut go = false;
-        egui::Modal::new(egui::Id::new("arr_repeat")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("arr_repeat")).show(ctx, |ui| {
             ui.set_width(320.0);
             ui.label(RichText::new(if d.paste { tx("Incolla più volte", "Paste Multiple") } else { tx("Ripeti regioni", "Repeat Regions") }).strong());
             egui::Grid::new("rep_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
@@ -1075,7 +1074,7 @@ pub fn windows(app: &mut SonoraApp, ctx: &egui::Context) {
     if let Some(mut f) = app.arr.length {
         let mut close = false;
         let mut go = false;
-        egui::Modal::new(egui::Id::new("arr_length")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("arr_length")).show(ctx, |ui| {
             ui.label(RichText::new(tx("Cambia lunghezza", "Change Length")).strong());
             ui.horizontal(|ui| {
                 ui.label(tx("Fattore di lunghezza:", "Length Factor:"));
@@ -1184,7 +1183,7 @@ fn normalize_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let Some(mut d) = app.arr.normalize.clone() else { return };
     let mut close = false;
     let mut go = false;
-    egui::Modal::new(egui::Id::new("arr_normalize")).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::unique("arr_normalize")).show(ctx, |ui| {
         ui.set_width(340.0);
         ui.label(RichText::new(tx("Normalizza guadagno", "Normalize Gain")).strong());
         egui::Grid::new("norm_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
@@ -1323,7 +1322,7 @@ fn silence_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let parts = data.as_ref().map(|dt| non_silent_parts(dt, c.offset as usize, (c.offset + c.frames) as usize, &d)).unwrap_or_default();
     let mut close = false;
     let mut go = false;
-    egui::Modal::new(egui::Id::new("arr_silence")).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::unique("arr_silence")).show(ctx, |ui| {
         ui.set_width(380.0);
         ui.label(RichText::new(tx("Rimuovi silenzio dalla regione audio", "Remove Silence from Audio Region")).strong());
         egui::Grid::new("sil_grid").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
@@ -1420,7 +1419,7 @@ mod tests {
 /// Menu contestuale di un'area di dissolvenza (Ctrl+clic in Logic).
 pub fn fade_menu(app: &mut SonoraApp, ui: &mut Ui, rid: u64, is_in: bool) {
     let Some(c) = app.region_ref(rid).and_then(|r| r.audio.clone()) else { return };
-    let mut set = |app: &mut SonoraApp, f: &dyn Fn(&mut engine::AudioClip)| {
+    let set = |app: &mut SonoraApp, f: &dyn Fn(&mut engine::AudioClip)| {
         if let Some(r) = app.region_mut(rid) {
             for c in r.clips_mut() {
                 f(c);

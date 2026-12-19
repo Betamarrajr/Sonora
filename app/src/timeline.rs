@@ -8,9 +8,8 @@ use crate::snap::Step;
 use crate::widgets::hscrollbar;
 use eframe::egui::{self, Align2, Color32, CornerRadius, CursorIcon, FontId, Id, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
 use engine::lang::tx;
-use engine::{ChordMark, Marker, PPQ, Project, Region, SignatureChange, TempoChange, TransposePoint};
+use engine::{Marker, PPQ, Project, Region, SignatureChange, TempoChange, TransposePoint};
 
-pub const HEADER_W: f32 = 185.0;
 // AX base_principale_1440x900_IT.json: barra dei menu locali 87…124 (37 pt), righello 124…162
 // (38 pt: area ciclo 20 + scala 18), intestazioni 237…562 (325 pt), traccia alta 65.
 const TOOLBAR_H: f32 = 40.0;
@@ -42,6 +41,8 @@ pub enum DragState {
     Cycle {
         anchor: u64,
     },
+    /// Sessione 27: ciclo spostato o ridimensionato dai bordi (cycleruler.rs).
+    CycleGrab(crate::cycleruler::Grab),
     Punch {
         anchor: u64,
     },
@@ -227,7 +228,7 @@ pub fn waveform_zoom_button(app: &mut SonoraApp, ui: &Ui, resp: &egui::Response)
             app.arr.waveform_zoom = amt > 1.001;
         }
         let f = if down { f } else { (app.arr.wave_zoom_amount().ln() - lo) / (hi - lo) };
-        let p = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::new("wz_slider")));
+        let p = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::unique("wz_slider")));
         p.rect_filled(track, CornerRadius::same(6), Color32::from_rgb(0x2a, 0x2a, 0x2a));
         p.rect_stroke(track, CornerRadius::same(6), Stroke::new(1.0, Color32::from_gray(0x55)), StrokeKind::Inside);
         let groove = Rect::from_center_size(track.center(), vec2(4.0, track.height() - 16.0));
@@ -370,9 +371,8 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
         let tools_fit = tools_x >= left_end + 12.0;
         let left_end = if tools_fit { tools_x + 87.0 } else { left_end };
         let fits_right = |x_from_r: f32| r - x_from_r >= left_end + 12.0;
-        // «Lascia la cartella» (37 a +9, fondo #2e2e2e quando non c'è una cartella).
+        // «Lascia la cartella» (37 a +9; il pulsante disegna da sé la pillola della 13).
         let back = at(l + 9.0, 37.0);
-        ui.painter().rect_filled(back, CornerRadius::same(7), Color32::from_rgb(0x2e, 0x2e, 0x2e));
         ui.scope_builder(UiBuilder::new().max_rect(back), |ui| crate::folderui::display_level_button(app, ui));
         // Modifica · Funzioni · Vista: segmenti 85/84/64 a +53/+139/+224.
         let menus = [(at(l + 53.0, 85.0), tx("Modifica", "Edit")), (at(l + 139.0, 84.0), tx("Funzioni", "Functions")), (at(l + 224.0, 64.0), tx("Vista", "View"))];
@@ -385,6 +385,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             egui::Popup::menu(&resp).show(|ui| match k {
                 _ if ll => {
                     crate::theme::mac_menu_visuals(ui.visuals_mut());
+                    let _icons = crate::theme::MenuIconsOn::new(k == 0);
                     let mut m = crate::menumodel::Mb::ui(ui);
                     match k {
                         0 => crate::llmenus::edit_mb(app, &mut m),
@@ -404,10 +405,10 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             seg_group(ui, &rr, &[ll, !ll || !app.ll_full_width]);
             crate::widgets::paint_glyph(ui.painter(), rr[0].center(), crate::widgets::Glyph::LiveLoopsGrid, if ll { Color32::WHITE } else { Color32::from_gray(0xd8) });
             crate::widgets::paint_glyph(ui.painter(), rr[1].center(), crate::widgets::Glyph::TracksArea, Color32::WHITE);
-            if ui.interact(rr[0], Id::new("tb_ll"), Sense::click()).on_hover_text(tx("Mostra/nascondi griglia Live Loops (Alt+L)", "Show/Hide Live Loops Grid (Option-L)")).clicked() {
+            if ui.interact(rr[0], Id::unique("tb_ll"), Sense::click()).on_hover_text(tx("Mostra/nascondi griglia Live Loops (Alt+L)", "Show/Hide Live Loops Grid (Option-L)")).clicked() {
                 app.show_live_loops = !app.show_live_loops;
             }
-            if ui.interact(rr[1], Id::new("tb_tracks"), Sense::click()).on_hover_text(tx("Mostra/nascondi area Tracce (Alt+N)", "Show/Hide Tracks Area (Option-N)")).clicked() && app.show_live_loops {
+            if ui.interact(rr[1], Id::unique("tb_tracks"), Sense::click()).on_hover_text(tx("Mostra/nascondi area Tracce (Alt+N)", "Show/Hide Tracks Area (Option-N)")).clicked() && app.show_live_loops {
                 app.ll_full_width = !app.ll_full_width;
             }
         }
@@ -417,10 +418,10 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             seg_group(ui, &rr, &[app.show_automation, app.show_flex]);
             crate::widgets::paint_glyph(ui.painter(), rr[0].center(), crate::widgets::Glyph::AutoLane, Color32::WHITE);
             crate::widgets::paint_glyph(ui.painter(), rr[1].center(), crate::widgets::Glyph::FlexLocal, Color32::WHITE);
-            if ui.interact(rr[0], Id::new("tb_auto"), Sense::click()).on_hover_text(tx("Mostra/nascondi automazione (A)", "Show/Hide Automation (A)")).clicked() {
+            if ui.interact(rr[0], Id::unique("tb_auto"), Sense::click()).on_hover_text(tx("Mostra/nascondi automazione (A)", "Show/Hide Automation (A)")).clicked() {
                 app.show_automation = !app.show_automation;
             }
-            if ui.interact(rr[1], Id::new("tb_flex"), Sense::click()).on_hover_text(tx("Mostra/nascondi Flex (Ctrl+F)", "Show/Hide Flex (Command-F)")).clicked() {
+            if ui.interact(rr[1], Id::unique("tb_flex"), Sense::click()).on_hover_text(tx("Mostra/nascondi Flex (Ctrl+F)", "Show/Hide Flex (Command-F)")).clicked() {
                 app.show_flex = !app.show_flex;
             }
         }
@@ -429,7 +430,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
         if fits_left(437.0, 37.0) {
             seg_group(ui, &[fr], &[app.follow_playhead]);
             crate::widgets::paint_glyph(ui.painter(), fr.center(), crate::widgets::Glyph::FollowPlayhead, Color32::WHITE);
-            if ui.interact(fr, Id::new("tb_follow"), Sense::click()).on_hover_text(tx("Segui testina di riproduzione (`)", "Catch Playhead (`)")).clicked() {
+            if ui.interact(fr, Id::unique("tb_follow"), Sense::click()).on_hover_text(tx("Segui testina di riproduzione (`)", "Catch Playhead (`)")).clicked() {
                 app.follow_playhead = !app.follow_playhead;
             }
         }
@@ -461,7 +462,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                     // Pulsante On/Off dell'allineamento: blu acceso, separato dal menu (Logic 13).
                     seg_group(ui, &[pw], &[app.snap.on]);
                     crate::widgets::paint_glyph(ui.painter(), pw.center(), crate::widgets::Glyph::Power, Color32::WHITE);
-                    if ui.interact(pw, Id::new("tb_snap_power"), Sense::click()).on_hover_text(tx("Allinea alla griglia (Ctrl+G)", "Snap to Grid (Ctrl+G)")).clicked() {
+                    if ui.interact(pw, Id::unique("tb_snap_power"), Sense::click()).on_hover_text(tx("Allinea alla griglia (Ctrl+G)", "Snap to Grid (Ctrl+G)")).clicked() {
                         app.snap.on = !app.snap.on;
                     }
                     seg_group(ui, &[snap_r], &[false]);
@@ -477,7 +478,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                     seg_group(ui, &[mr], &[false]);
                     crate::widgets::paint_glyph(ui.painter(), mr.center() - vec2(8.0, 1.0), crate::widgets::Glyph::SnapMenu, Color32::WHITE);
                     crate::widgets::paint_glyph(ui.painter(), mr.center() + vec2(10.0, 0.0), crate::widgets::Glyph::ChevronDown, Color32::from_gray(0xb0));
-                    let mresp = ui.interact(mr, Id::new("tb_snapdrag"), Sense::click()).on_hover_text(tx("Allinea e Trascina", "Snap and Drag"));
+                    let mresp = ui.interact(mr, Id::unique("tb_snapdrag"), Sense::click()).on_hover_text(tx("Allinea e Trascina", "Snap and Drag"));
                     egui::Popup::menu(&mresp).show(|ui| {
                         ui.add_enabled(false, egui::Label::new(tx("Allinea:", "Snap:")));
                         crate::snap::menu_items(ui, &mut app.snap, &crate::snap::SnapValue::TRACKS, true);
@@ -493,7 +494,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 let wr = at(r - 275.0, 35.0);
                 seg_group(ui, &[wr], &[app.arr.waveform_zoom]);
                 crate::widgets::paint_glyph(ui.painter(), wr.center(), crate::widgets::Glyph::WaveZoom, Color32::WHITE);
-                let wresp = ui.interact(wr, Id::new("tb_wz"), Sense::click_and_drag()).on_hover_text(tx("Zoom forma d’onda", "Waveform Zoom"));
+                let wresp = ui.interact(wr, Id::unique("tb_wz"), Sense::click_and_drag()).on_hover_text(tx("Zoom forma d’onda", "Waveform Zoom"));
                 waveform_zoom_button(app, ui, &wresp);
             }
             // Zoom verticale/orizzontale automatico (31 + 32 a −232).
@@ -502,10 +503,10 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 seg_group(ui, &zr, &[app.arr.auto_zoom_v, app.arr.auto_zoom]);
                 crate::widgets::paint_glyph(ui.painter(), zr[0].center(), crate::widgets::Glyph::AutoZoomV, Color32::WHITE);
                 crate::widgets::paint_glyph(ui.painter(), zr[1].center(), crate::widgets::Glyph::AutoZoomH, Color32::WHITE);
-                if ui.interact(zr[0], Id::new("tb_azv"), Sense::click()).on_hover_text(tx("Zoom verticale automatico", "Vertical Auto Zoom")).clicked() {
+                if ui.interact(zr[0], Id::unique("tb_azv"), Sense::click()).on_hover_text(tx("Zoom verticale automatico", "Vertical Auto Zoom")).clicked() {
                     app.arr.auto_zoom_v = !app.arr.auto_zoom_v;
                 }
-                if ui.interact(zr[1], Id::new("tb_azh"), Sense::click()).on_hover_text(tx("Zoom orizzontale automatico", "Horizontal Auto Zoom")).clicked() {
+                if ui.interact(zr[1], Id::unique("tb_azh"), Sense::click()).on_hover_text(tx("Zoom orizzontale automatico", "Horizontal Auto Zoom")).clicked() {
                     app.arr.auto_zoom = !app.arr.auto_zoom;
                 }
             }
@@ -785,7 +786,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             }
         });
         lanes_clip = Rect::from_min_max(pos2(lanes_left, out.inner_rect.top()), out.inner_rect.max);
-        app.zoom_vbody = (out.inner_rect.top(), out.inner_rect.height(), out.state.offset().y);
+        app.zoom_vbody = (out.inner_rect.top(), out.inner_rect.height(), out.state.clamped_offset().y);
     });
     // Ombre del PNG 1:1: 3 righe sotto il righello (su intestazioni e corsie) e 3 colonne a destra
     // delle intestazioni; il colore sotto diventa ×0,67, ×0,80, ×0,93 (#737373 → #4d/#5c/#6b,
@@ -1396,7 +1397,10 @@ fn ruler_ui(app: &mut SonoraApp, ui: &mut Ui, ruler: Rect, view: View, tpb: u64)
                 DragState::SongEnd
             } else if alt && cycle_zone.contains(press) {
                 DragState::Punch { anchor: snap_r(&app.project, g, view.tick(press.x)) }
-            } else if cycle_zone.contains(press) || shift {
+            } else if cycle_zone.contains(press) {
+                // Manuale 13: dal centro si sposta, dai bordi si ridimensiona, fuori si crea.
+                DragState::CycleGrab(crate::cycleruler::grab_at(&app.project, view, press.x, g))
+            } else if shift {
                 DragState::Cycle { anchor: snap_r(&app.project, g, view.tick(press.x)) }
             } else {
                 DragState::Seek
@@ -1412,6 +1416,7 @@ fn ruler_ui(app: &mut SonoraApp, ui: &mut Ui, ruler: Rect, view: View, tpb: u64)
                     app.project.loop_enabled = true;
                 }
             }
+            DragState::CycleGrab(cg) if resp.dragged() => crate::cycleruler::drag_to(&mut app.project, cg, tick, g),
             DragState::Punch { anchor } if resp.dragged() => {
                 let t = snap_r(&app.project, g, tick);
                 let (s, e) = if t >= anchor { (anchor, t) } else { (t, anchor) };
@@ -1435,12 +1440,13 @@ fn ruler_ui(app: &mut SonoraApp, ui: &mut Ui, ruler: Rect, view: View, tpb: u64)
             _ => {}
         }
         if resp.clicked() {
-            if cycle_zone.contains(pp) {
-                if alt {
-                    app.project.punch_enabled = !app.project.punch_enabled;
-                } else {
-                    app.project.loop_enabled = !app.project.loop_enabled;
-                }
+            let cmd = ui.input(|i| i.modifiers.command);
+            if cycle_zone.contains(pp) && alt {
+                app.project.punch_enabled = !app.project.punch_enabled;
+            } else if cycle_zone.contains(pp) || shift {
+                // Clic = acceso/spento, Maiusc-clic (anche nella scala) = bordo più vicino,
+                // Comando-clic = ciclo di salto.
+                crate::cycleruler::click(&mut app.project, tick, shift, cmd && cycle_zone.contains(pp), g);
             } else {
                 app.seek(snap_floor(tick, PPQ / 4));
             }
@@ -1448,6 +1454,13 @@ fn ruler_ui(app: &mut SonoraApp, ui: &mut Ui, ruler: Rect, view: View, tpb: u64)
     }
     if resp.drag_stopped() {
         app.timeline_drag = DragState::None;
+    }
+    if let Some(h) = resp.hover_pos().filter(|h| cycle_zone.contains(*h)) {
+        let cg = match app.timeline_drag {
+            DragState::CycleGrab(cg) => cg,
+            _ => crate::cycleruler::grab_at(&app.project, view, h.x, g),
+        };
+        ui.ctx().set_cursor_icon(crate::cycleruler::cursor(cg));
     }
     // Clic destro sull'area del ciclo: Copia ciclo in scena Live Loops (manuale 13 p. 695;
     // l'audit non ha il dump del menu completo dell'area ciclo, qui c'è solo questa voce).
@@ -2158,56 +2171,6 @@ pub fn chord_editor(app: &mut SonoraApp, ctx: &egui::Context) {
     }
 }
 
-/// Riconosce gli accordi, battuta per battuta, nelle regioni selezionate (escluse le batterie).
-pub fn detect_chords(app: &mut SonoraApp) {
-    let ids = app.selected_region_ids();
-    if ids.is_empty() {
-        app.status = tx("Seleziona prima una o più regioni con le note degli accordi", "First select one or more regions containing the chord notes").into();
-        return;
-    }
-    let mut notes: Vec<(u64, u64, u8)> = Vec::new(); // inizio, fine, altezza (assoluti)
-    for t in &app.project.tracks {
-        if matches!(t.instrument, engine::Instrument::Drums(_)) {
-            continue;
-        }
-        for r in t.regions.iter().filter(|r| ids.contains(&r.id)) {
-            for n in &r.notes {
-                if n.start < r.length {
-                    let pn = r.playback_note(n);
-                    let a = r.start + pn.start;
-                    notes.push((a, (a + pn.length).min(r.end()), pn.pitch));
-                }
-            }
-        }
-    }
-    let (Some(from), Some(to)) = (notes.iter().map(|n| n.0).min(), notes.iter().map(|n| n.1).max()) else {
-        return;
-    };
-    let from = app.project.snap_bar_floor(from);
-    app.project.chords.retain(|c| c.tick < from || c.tick >= to);
-    let mut last = String::new();
-    let mut found = 0;
-    for bar in app.project.bars_between(from, to) {
-        let (a, b) = (bar.start, bar.end());
-        let w: Vec<(u8, u64)> = notes.iter().filter(|n| n.0 < b && n.1 > a).map(|n| (n.2, n.1.min(b) - n.0.max(a))).collect();
-        if let Some(name) = engine::detect_chord(&w) {
-            if name != last {
-                let id = app.project.alloc_id();
-                app.project.chords.push(ChordMark::new(id, a, &name, b - a));
-                last = name;
-                found += 1;
-            } else if let Some(c) = app.project.chords.last_mut() {
-                // Stesso accordo nella battuta successiva: si allunga.
-                c.length = b - c.tick;
-            }
-        } else {
-            last.clear();
-        }
-    }
-    app.project.chords.sort_by_key(|c| c.tick);
-    app.status = engine::tf!("Riconosciuti {found} accordi", "Detected {found} chords");
-}
-
 fn transpose_row(app: &mut SonoraApp, ui: &mut Ui, lane: Rect, view: View) {
     let pts: Vec<(u64, f64)> = app.project.transpose_points.iter().map(|t| (t.tick, t.semitones as f64)).collect();
     let edit = point_row(app, ui, lane, view, "transp", Color32::from_rgb(200, 150, 240), 0.0, &pts, (-24.0, 24.0), 1.0, &|v| format!("{:+}", v.round() as i32));
@@ -2646,7 +2609,7 @@ fn zoom_at(app: &mut SonoraApp, view: View, x: f32, factor: f32) {
     app.scroll_x = (tick as f32 * ppt - (x - view.left)).max(0.0);
 }
 
-fn lane_ui(app: &mut SonoraApp, ui: &mut Ui, i: usize, lane: Rect, view: View, tpb: u64) {
+fn lane_ui(app: &mut SonoraApp, ui: &mut Ui, i: usize, lane: Rect, view: View, _tpb: u64) {
     let track_id = app.project.tracks[i].id;
     let selected = app.selected_track == Some(track_id);
     let bg = lane_background(app, selected, i);
@@ -2740,7 +2703,7 @@ fn lane_ui(app: &mut SonoraApp, ui: &mut Ui, i: usize, lane: Rect, view: View, t
     // Strumento Zoom: trascinando su una zona la si ingrandisce fino a riempire la vista.
     if tool == Tool::Zoom {
         // L'origine si ricorda durante il trascinamento: al rilascio egui non la dà più.
-        let key = Id::new("zoom_tool_origin");
+        let key = Id::unique("zoom_tool_origin");
         if let Some(o) = ui.input(|i| i.pointer.press_origin()).filter(|_| bg_resp.drag_started() || bg_resp.dragged()) {
             ui.data_mut(|d| d.insert_temp(key, o));
         }
@@ -3984,7 +3947,7 @@ pub(crate) fn seg_group(ui: &Ui, rects: &[Rect], on: &[bool]) {
 
 /// Pulsante di un menu locale segmentato: testo bianco 13 pt a 10 pt dal bordo, chevron a destra.
 pub(crate) fn seg_menu_button(ui: &mut Ui, rect: Rect, label: &str, k: usize) -> egui::Response {
-    let resp = ui.interact(rect, Id::new(("seg_menu", label, k)), Sense::click());
+    let resp = ui.interact(rect, Id::unique(("seg_menu", label, k)), Sense::click());
     let p = ui.painter();
     if resp.is_pointer_button_down_on() || egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp)) {
         p.rect_filled(rect, CornerRadius::same(7), Color32::from_gray(0x4a));
@@ -3997,7 +3960,7 @@ pub(crate) fn seg_menu_button(ui: &mut Ui, rect: Rect, label: &str, k: usize) ->
 /// Menu a comparsa di Logic 13 («Smart», «Nessuna sovrapposizione»): testo a +12 e frecce su/giù
 /// a −14 dal bordo destro.
 pub(crate) fn popup_button(ui: &mut Ui, rect: Rect, label: &str, k: usize) -> egui::Response {
-    let resp = ui.interact(rect, Id::new(("seg_popup", k)), Sense::click());
+    let resp = ui.interact(rect, Id::unique(("seg_popup", k)), Sense::click());
     let p = ui.painter();
     if resp.is_pointer_button_down_on() {
         p.rect_filled(rect, CornerRadius::same(7), Color32::from_gray(0x4a));
@@ -4009,7 +3972,7 @@ pub(crate) fn popup_button(ui: &mut Ui, rect: Rect, label: &str, k: usize) -> eg
 
 /// Cursore di zoom della barra: guida sottile e pallino chiaro (PNG: guida #2f2f2f, pallino #939293).
 pub(crate) fn zoom_slider(ui: &mut Ui, rect: Rect, f: &mut f32, id: &str) -> egui::Response {
-    let mut resp = ui.interact(rect, Id::new(id), Sense::click_and_drag());
+    let mut resp = ui.interact(rect, Id::unique(id), Sense::click_and_drag());
     if let Some(p) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
         let nf = ((p.x - rect.left() - 7.0) / (rect.width() - 14.0)).clamp(0.0, 1.0);
         if (nf - *f).abs() > 1e-4 {
@@ -4175,7 +4138,7 @@ thread_local! {
 
 /// Id di un elemento delle tracce globali (distinto per vista).
 pub fn gid(x: impl std::hash::Hash + std::fmt::Debug) -> Id {
-    Id::new(x).with(GSALT.with(|c| c.get()))
+    Id::unique(x).with(GSALT.with(|c| c.get()))
 }
 
 #[cfg(test)]

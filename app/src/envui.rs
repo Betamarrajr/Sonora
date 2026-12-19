@@ -39,7 +39,7 @@ enum Drag {
     /// Cavo esistente trascinato verso una nuova destinazione (o sul triangolo per toglierlo).
     Recable { cables: Vec<usize> },
     Rubber { start: Pos2 },
-    Fader { obj: ObjId, start: Pos2, v0: i32, v20: i32, others: Vec<(ObjId, i32)> },
+    Fader { obj: ObjId, start: Pos2, v0: i32, others: Vec<(ObjId, i32)> },
 }
 
 pub struct EnvWin {
@@ -629,7 +629,7 @@ fn win(app: &mut SonoraApp, ctx: &egui::Context, id: u64) {
     let frameless = w.frameless;
     let title = engine::tf!("Environment MIDI: {}", "MIDI Environment: {}", layer_label(&app.project.environment, w.layer));
     let mut open = true;
-    let mut win = egui::Window::new(title).id(Id::new(("environment", id))).default_size([920.0, 580.0]).resizable(true);
+    let mut win = egui::Window::new(title).id(Id::unique(("environment", id))).default_size([920.0, 580.0]).resizable(true);
     if frameless {
         // Finestra mobile senza bordi: solo il livello, sopra le altre finestre.
         win = win.title_bar(false).frame(egui::Frame::NONE.fill(ctx.global_style().visuals.window_fill)).order(egui::Order::Foreground);
@@ -2160,7 +2160,7 @@ fn interact(app: &mut SonoraApp, ui: &mut Ui, id: u64, origin: Pos2, vis: &[ObjI
     // Alt-clic sul triangolo: menu di collegamento per livelli.
     if let Some((from, out, at)) = app.env.wins[i].cmenu {
         let mut close = false;
-        let area = egui::Area::new(Id::new(("env_cmenu", id))).order(egui::Order::Foreground).fixed_pos(at).show(&ctx, |ui| {
+        let area = egui::Area::new(Id::unique(("env_cmenu", id))).order(egui::Order::Foreground).fixed_pos(at).show(&ctx, |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 let e = &app.project.environment;
                 let layers: Vec<(u32, String)> = e.layers.iter().filter(|l| l.id != LAYER_ALL).map(|l| (l.id, l.name.clone())).collect();
@@ -2203,7 +2203,7 @@ fn interact(app: &mut SonoraApp, ui: &mut Ui, id: u64, origin: Pos2, vis: &[ObjI
     if let Some((fid, at)) = app.env.wins[i].tmenu {
         let mut close = false;
         let mut pick = None;
-        let area = egui::Area::new(Id::new(("env_tmenu", id))).order(egui::Order::Foreground).fixed_pos(at).show(&ctx, |ui| {
+        let area = egui::Area::new(Id::unique(("env_tmenu", id))).order(egui::Order::Foreground).fixed_pos(at).show(&ctx, |ui| {
             egui::Frame::popup(ui.style()).show(ui, |ui| {
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
                     if let Some(Kind::Fader(f)) = app.project.environment.obj(fid).map(|o| &o.kind) {
@@ -2343,8 +2343,7 @@ fn interact(app: &mut SonoraApp, ui: &mut Ui, id: u64, origin: Pos2, vis: &[ObjI
                         Some(Kind::Fader(of)) => Some((*s, app.env.values.get(s).copied().unwrap_or(of.value))),
                         _ => None,
                     }).collect();
-                    let v2 = app.env.values2.get(&oid).copied().unwrap_or(f.value2);
-                    app.env.wins[i].drag = Some(Drag::Fader { obj: oid, start: pp, v0: v, v20: v2, others });
+                    app.env.wins[i].drag = Some(Drag::Fader { obj: oid, start: pp, v0: v, others });
                     // Fader a trascinamento diretto: il valore segue il puntatore.
                     if !(style.is_knob() || style.is_numeric()) {
                         let (nv, nh) = fader_value_at(f, r, pp);
@@ -2506,7 +2505,7 @@ fn interact(app: &mut SonoraApp, ui: &mut Ui, id: u64, origin: Pos2, vis: &[ObjI
                 o.h = (h0 + d.y as i32).max(8);
             }
         }
-        Some(Drag::Fader { obj, start, v0, v20: _, ref others }) => {
+        Some(Drag::Fader { obj, start, v0, ref others }) => {
             let Some(o) = app.project.environment.obj(obj).cloned() else { return };
             let Kind::Fader(f) = &o.kind else { return };
             let r = obj_rect(&o, origin);
@@ -2768,7 +2767,7 @@ fn editors(app: &mut SonoraApp, ctx: &egui::Context) {
             EdKind::GmMixer => tx("Mixer GM", "GM Mixer"),
         };
         let mut open = true;
-        egui::Window::new(format!("{title}: {name}")).id(Id::new(("env_ed", oid, k as u8))).open(&mut open).default_size([560.0, 420.0]).show(ctx, |ui| match k {
+        egui::Window::new(format!("{title}: {name}")).id(Id::unique(("env_ed", oid, k as u8))).open(&mut open).default_size([560.0, 420.0]).show(ctx, |ui| match k {
             EdKind::Multi => multi_win(app, ui, oid),
             EdKind::Mapped => mapped_win(app, ui, oid),
             EdKind::Touch => touch_win(app, ui, oid),
@@ -2858,7 +2857,7 @@ fn multi_win(app: &mut SonoraApp, ui: &mut Ui, oid: ObjId) {
     let names: Vec<String> = (0..128u8).map(|p| m.program_name(cur_bank, p, sub)).collect();
     let prog = m.subs[sub as usize - 1].p.program;
     let pon = m.subs[sub as usize - 1].p.program_on;
-    let mut edit: Option<(u8, String)> = ui.data(|d| d.get_temp(Id::new(("mpedit", oid))));
+    let mut edit: Option<(u8, String)> = ui.data(|d| d.get_temp(Id::unique(("mpedit", oid))));
     egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
         egui::Grid::new(("mprog", oid)).num_columns(4).show(ui, |ui| {
             for p in 0..128u8 {
@@ -2889,7 +2888,7 @@ fn multi_win(app: &mut SonoraApp, ui: &mut Ui, oid: ObjId) {
             }
         });
     });
-    ui.data_mut(|d| d.insert_temp(Id::new(("mpedit", oid)), edit));
+    ui.data_mut(|d| d.insert_temp(Id::unique(("mpedit", oid)), edit));
     crate::theme::check_box(ui, &mut m.gm_drums_ch10, tx("Usa i nomi dei programmi di batteria GM per il canale 10", "Use GM Drum Program Names for Channel 10"));
     if let Some(b) = ask_bank {
         app.env.ask_init_bank = Some((oid, b));
@@ -3400,7 +3399,7 @@ fn text_win(app: &mut SonoraApp, ui: &mut Ui, oid: ObjId) {
         ui.add(egui::DragValue::new(&mut f.range.0).range(0..=127));
         ui.add(egui::DragValue::new(&mut f.range.1).range(0..=127));
     });
-    let mut edit: Option<(usize, String)> = ui.data(|d| d.get_temp(Id::new(("tfedit", oid))));
+    let mut edit: Option<(usize, String)> = ui.data(|d| d.get_temp(Id::unique(("tfedit", oid))));
     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
         egui::Grid::new(("tfgrid", oid)).num_columns(4).show(ui, |ui| {
             for k in 0..n {
@@ -3428,7 +3427,7 @@ fn text_win(app: &mut SonoraApp, ui: &mut Ui, oid: ObjId) {
             }
         });
     });
-    ui.data_mut(|d| d.insert_temp(Id::new(("tfedit", oid)), edit));
+    ui.data_mut(|d| d.insert_temp(Id::unique(("tfedit", oid)), edit));
     if let Some(v) = send_v {
         app.env.values.insert(oid, v);
         send(app, EnvCmd::Fader { obj: oid, v, v2: None, release: true });
@@ -3710,7 +3709,7 @@ fn last_sysex(q: &crate::syncio::SysInbox) -> Option<Vec<u8>> {
 // ───────────────────────────── dialoghi ─────────────────────────────
 
 fn modal(ctx: &egui::Context, id: &str, f: impl FnOnce(&mut Ui)) {
-    egui::Window::new(tx("Ambiente", "Environment")).id(Id::new(("env_modal", id))).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).order(egui::Order::Foreground).show(ctx, f);
+    egui::Window::new(tx("Ambiente", "Environment")).id(Id::unique(("env_modal", id))).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).order(egui::Order::Foreground).show(ctx, f);
 }
 
 fn dialogs(app: &mut SonoraApp, ctx: &egui::Context) {
@@ -3907,7 +3906,7 @@ fn custom_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let Some(mut st) = app.env.custom.take() else { return };
     let mut open = true;
     let mut apply = false;
-    egui::Window::new(tx("Importa Ambiente: personalizzato", "Import Environment: Custom")).id(Id::new("env_custom")).open(&mut open).default_size([620.0, 460.0]).show(ctx, |ui| {
+    egui::Window::new(tx("Importa Ambiente: personalizzato", "Import Environment: Custom")).id(Id::unique("env_custom")).open(&mut open).default_size([620.0, 460.0]).show(ctx, |ui| {
         egui::MenuBar::new().ui(ui, |ui| {
             crate::theme::menu_btn(ui, tx("Importa", "Import"), |ui| {
                 crate::theme::menu_btn(ui, tx("Importa Ambiente con l'assegnazione corrente", "Import Environment using current Assignment"), |ui| {

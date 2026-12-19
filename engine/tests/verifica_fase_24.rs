@@ -2237,7 +2237,7 @@ fn beat_breaker_il_repeat_ripete_la_sezione() {
     let a = run_l(audiofx::K_BEAT_BREAKER, &rep, &s);
     let b = run_l(audiofx::K_BEAT_BREAKER, &one, &s);
     let diff = |v: &[f32]| -> f32 {
-        let (p, q) = (12200, 12700);
+        let (p, _q) = (12200, 12700);
         (0..500).map(|i| (v[p + i] - v[p + 750 + i]).abs()).fold(0.0f32, f32::max)
     };
     assert!(diff(&a) < 0.02, "con Repeat 4 i quarti non coincidono ({:.3})", diff(&a));

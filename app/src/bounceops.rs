@@ -226,7 +226,7 @@ impl SonoraApp {
         let ext = d.format.ext();
         let mut jobs: Vec<(PathBuf, RenderOpts)> = Vec::new();
         let song_end = self.project.end_tick().max(self.project.song_end);
-        let mut push = |jobs: &mut Vec<(PathBuf, RenderOpts)>, name: String, o: RenderOpts| {
+        let push = |jobs: &mut Vec<(PathBuf, RenderOpts)>, name: String, o: RenderOpts| {
             let path = match (&single, jobs.is_empty()) {
                 (Some(p), true) => p.clone(),
                 _ => {

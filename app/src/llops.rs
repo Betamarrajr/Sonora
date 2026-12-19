@@ -928,10 +928,50 @@ pub fn drop_cells(app: &mut SonoraApp, d: &CellDrag, p: egui::Pos2, alt: bool, c
     cell_to_tracks(app, d.grab.0, d.grab.1, dest, at).is_some()
 }
 
+/// Strumento Zoom sulla griglia Live Loops (manuale 13 p. 720): il riquadro trascinato riempie la
+/// vista. In orizzontale cambia la larghezza delle celle (e lo scorrimento, perché il bordo
+/// sinistro del riquadro vada al bordo della griglia), in verticale l'altezza delle righe, che
+/// sono le tracce (stesso zoom dell'area tracce). Lo zoom di prima si ricorda per `zoom_back`.
+pub fn zoom_rect(app: &mut SonoraApp, r: egui::Rect) {
+    let Some(grid) = app.ll_cell_rects.iter().map(|(c, _, _)| *c).reduce(|a, b| a.union(b)) else { return };
+    if r.width() >= 3.0 {
+        let cw = ll::cell_w(app).max(1.0);
+        if app.ll.zoom_prev.is_none() {
+            app.ll.zoom_prev = Some((app.ll.side_w, app.ll.sx));
+        }
+        let new_cw = (cw * grid.width() / r.width()).clamp(ll::DEFAULT_CELL_W * 0.5, ll::DEFAULT_CELL_W * 8.0);
+        let content_x = r.left() - grid.left() + app.ll.sx;
+        app.ll.side_w = new_cw;
+        app.ll.sx = (content_x * new_cw / cw).max(0.0);
+    }
+    if r.height() >= 3.0 {
+        crate::timeline::zoom_tool_rect_v(app, r.top(), r.bottom());
+    }
+}
+
+/// Strumento Zoom: clic su una parte vuota della griglia = torna allo zoom di prima.
+pub fn zoom_back(app: &mut SonoraApp) {
+    if let Some((w, sx)) = app.ll.zoom_prev.take() {
+        app.ll.side_w = w;
+        app.ll.sx = sx;
+    }
+    crate::timeline::zoom_tool_back(app);
+}
+
 /// Trascinamento in corso nella griglia (celle o selezione a cornice): disegno e rilascio.
 pub fn drag_frame(app: &mut SonoraApp, ui: &egui::Ui) {
     let (p, released, alt, ctrl, shift) = ui.input(|i| (i.pointer.latest_pos(), i.pointer.any_released(), i.modifiers.alt, i.modifiers.ctrl || i.modifiers.command, i.modifiers.shift));
     let painter = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("ll_drag")));
+    if let Some(o) = app.ll.zoom_drag {
+        let Some(p) = p else { return };
+        let r = egui::Rect::from_two_pos(o, p);
+        painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, egui::Color32::WHITE), egui::StrokeKind::Inside);
+        if released {
+            app.ll.zoom_drag = None;
+            zoom_rect(app, r);
+        }
+        return;
+    }
     if let Some((o, add)) = app.ll.marquee {
         let Some(p) = p else { return };
         let r = egui::Rect::from_two_pos(o, p);
@@ -1459,6 +1499,26 @@ mod tests {
         assert_eq!(app.ll.take_rename.as_ref().map(|x| x.2.clone()), Some("T0".to_string()));
         pick(&mut app, &["Appiattisci"]);
         assert_eq!(take_list(&app, 0, m), vec!["T0"]);
+    }
+
+    /// Sessione 28: strumento Zoom sulla griglia (manuale 13 p. 720). Il riquadro di due scene su
+    /// quattro raddoppia la larghezza delle celle e porta il suo bordo sinistro al bordo della
+    /// griglia; il clic su una cella vuota torna allo zoom di prima.
+    #[test]
+    fn strumento_zoom_sulla_griglia() {
+        use eframe::egui::{pos2, vec2, Rect};
+        let (mut app, _a, m, _m2) = app2();
+        app.show_live_loops = true;
+        let cw = crate::liveloops::cell_w(&app);
+        for s in 0..4 {
+            app.ll_cell_rects.push((Rect::from_min_size(pos2(cw * s as f32, 0.0), vec2(cw, 62.0)), s, m));
+        }
+        let (w0, sx0) = (app.ll.side_w, app.ll.sx);
+        zoom_rect(&mut app, Rect::from_min_max(pos2(cw, 10.0), pos2(cw * 3.0, 11.0)));
+        assert!((app.ll.side_w - w0 * 2.0).abs() < 0.01, "{}", app.ll.side_w);
+        assert!((app.ll.sx - cw * 2.0).abs() < 0.01, "{}", app.ll.sx);
+        zoom_back(&mut app);
+        assert_eq!((app.ll.side_w, app.ll.sx), (w0, sx0));
     }
 
     #[test]

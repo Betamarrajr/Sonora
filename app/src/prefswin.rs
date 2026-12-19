@@ -66,7 +66,6 @@ pub struct PrefsWin {
     notice_sel: Vec<usize>,
     /// Dialogo «Chiedi» all'avvio e all'apertura di un progetto.
     pub startup_ask: bool,
-    pub open_ask: Option<std::path::PathBuf>,
     /// Stile di partenza e opzioni di Vista già applicate.
     pub base_style: Option<egui::Style>,
     pub view_applied: Option<(bool, bool, bool, bool)>,
@@ -316,7 +315,7 @@ pub fn window(app: &mut SonoraApp, ctx: &egui::Context) {
     let k = idx(tab);
     let w = win_width(tab, app.prefswin.sub[k]);
     egui::Window::new(tx("Impostazioni", "Settings"))
-        .id(egui::Id::new("prefs_window"))
+        .id(egui::Id::unique("prefs_window"))
         .open(&mut open)
         .collapsible(false)
         .frame(egui::Frame::window(&style).inner_margin(egui::Margin::symmetric(14, 8)))
@@ -528,7 +527,7 @@ fn general(app: &mut SonoraApp, ui: &mut Ui, sub: u8) {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let r = ui.add(crate::theme::btnw(ui, "?").corner_radius(10.0).min_size(egui::vec2(20.0, 20.0)));
-                    let id = egui::Id::new("pf_lib_help");
+                    let id = egui::Id::unique("pf_lib_help");
                     if r.clicked() {
                         ui.data_mut(|d| d.insert_temp(id, !d.get_temp::<bool>(id).unwrap_or(false)));
                     }

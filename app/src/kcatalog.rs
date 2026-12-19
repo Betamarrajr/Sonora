@@ -55,6 +55,7 @@ pub fn rows() -> &'static [Row] {
     })
 }
 
+#[cfg(test)]
 /// Gruppi nell'ordine del manuale.
 pub fn groups() -> Vec<&'static str> {
     let mut v: Vec<&'static str> = Vec::new();

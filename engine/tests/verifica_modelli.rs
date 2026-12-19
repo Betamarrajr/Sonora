@@ -1,7 +1,7 @@
 //! Motori di separazione e scaricamento dei modelli (Stem Splitter, Fase 26).
 
 use ::engine::modeldl::{self, ModelInfo};
-use ::engine::stems::{self, SeparationEngine, Stem, StemOptions};
+use ::engine::stems::{self, Stem, StemOptions};
 use ::engine::*;
 use std::io::Write;
 use std::sync::atomic::Ordering;

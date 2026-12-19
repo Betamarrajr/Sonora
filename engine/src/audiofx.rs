@@ -346,9 +346,6 @@ impl BqChain {
         }
         y
     }
-    fn reset(&mut self) {
-        self.z.iter_mut().for_each(|z| *z = [0.0; 2]);
-    }
 }
 
 /// FFT radix-2 complessa, in place.
@@ -450,7 +447,6 @@ fn d6u() -> u8 { 6 }
 fn dd_taps() -> [DdTap; DD_TAPS] { DelayDesignerParams::default().taps }
 fn d12u() -> u8 { 12 }
 fn d30f() -> f32 { 30.0 }
-fn d0f() -> f32 { 0.0 }
 fn d_tape_sync() -> f32 { 0.25 }
 fn d60f() -> f32 { 60.0 }
 fn dm20() -> f32 { -20.0 }
@@ -478,15 +474,10 @@ fn dm18() -> f32 { -18.0 }
 fn dm12() -> f32 { -12.0 }
 fn dm60() -> f32 { -60.0 }
 fn dm50() -> f32 { -50.0 }
-fn dm40() -> f32 { -40.0 }
 fn dm24() -> f32 { -24.0 }
 fn dm30() -> f32 { -30.0 }
-fn dm70() -> f32 { -70.0 }
 fn dm0_2() -> f32 { -0.2 }
 fn d60hz() -> f32 { 60.0 }
-fn d400hz() -> f32 { 400.0 }
-fn d2500hz() -> f32 { 2500.0 }
-fn d6000hz() -> f32 { 6000.0 }
 fn d6500hz() -> f32 { 6500.0 }
 fn d12000hz() -> f32 { 12000.0 }
 fn d20hz() -> f32 { 20.0 }
@@ -9763,7 +9754,9 @@ impl CompRun {
         let outg = db_to_lin(*output_gain_db);
         let lim_t = db_to_lin(*limiter_threshold_db).max(1e-6);
         let c_lim = 1.0 - (-1.0 / (0.050 * sr)).exp();
-        let (rms, sum) = (*peak_rms == 1, *sc_detect == 1);
+        // Logic 13 (Compressor_circuiti.json): Peak/RMS esiste solo in Platinum Digital; gli altri
+        // circuiti rilevano sempre in RMS (il valore memorizzato resta quello scelto).
+        let (rms, sum) = (*peak_rms == 1 || mode != 0, *sc_detect == 1);
         let mut gr_max = 0.0f32;
         let (mut pil, mut pir, mut pol, mut por) = (0.0f32, 0.0f32, 0.0f32, 0.0f32);
         for i in 0..l.len() {
@@ -9796,7 +9789,15 @@ impl CompRun {
             };
             // Rilascio: fisso o, con Auto Release, dipendente dal programma (più lungo quando
             // la riduzione dura, breve sui transitori isolati). L'Opto lo è sempre.
-            let rel_eff = if auto_rel || mode == 2 { rel * (0.4 + 0.6 * (self.slow / 6.0).min(2.0)) } else { rel };
+            // Classic VCA: Release e Auto Release disattivati (Auto Release fisso «On»): rilascio
+            // dipendente dal programma su una base fissa di 100 ms (scelta di Sonora).
+            let rel_eff = if mode == 6 {
+                100.0 * (0.4 + 0.6 * (self.slow / 6.0).min(2.0))
+            } else if auto_rel || mode == 2 {
+                rel * (0.4 + 0.6 * (self.slow / 6.0).min(2.0))
+            } else {
+                rel
+            };
             let cr = 1.0 - (-1.0 / (rel_eff.max(1.0) * 0.001 * sr)).exp();
             let gr = match mode {
                 0 | 4 => {

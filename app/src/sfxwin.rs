@@ -15,23 +15,23 @@ pub fn editor_body(ui: &mut egui::Ui, dst: &mut AudioFx, tid: u64, si: usize, ti
     let kind = dst.kind();
     // Compressor: pannello disegnato (plugui::comp).
     if kind == audiofx::K_COMPRESSOR {
-        crate::plugui::comp::body(ui, dst, ti, si, egui::Id::new(("comp_ui", tid, si)));
+        crate::plugui::comp::body(ui, dst, ti, si, egui::Id::unique(("comp_ui", tid, si)));
         return;
     }
     // Channel EQ: Editor disegnato (plugui::chaneq).
     if kind == audiofx::K_CHANNEL_EQ {
-        crate::plugui::chaneq::body(ui, dst, ti, si, egui::Id::new(("ceq_ui", tid, si)));
+        crate::plugui::chaneq::body(ui, dst, ti, si, egui::Id::unique(("ceq_ui", tid, si)));
         return;
     }
     // Tape Delay: Editor disegnato (plugui::tapedelay).
     if kind == audiofx::K_TAPE_DELAY {
         let bpm = f32::from_bits(crate::plugui::tapedelay::BPM.load(std::sync::atomic::Ordering::Relaxed));
-        crate::plugui::tapedelay::body(ui, dst, egui::Id::new(("td_ui", tid, si)), bpm);
+        crate::plugui::tapedelay::body(ui, dst, egui::Id::unique(("td_ui", tid, si)), bpm);
         return;
     }
     // ChromaVerb: Editor disegnato (plugui::chromaverb).
     if kind == audiofx::K_CHROMAVERB {
-        crate::plugui::chromaverb::body(ui, dst, egui::Id::new(("cv_ui", tid, si)));
+        crate::plugui::chromaverb::body(ui, dst, egui::Id::unique(("cv_ui", tid, si)));
         let _ = ti;
         return;
     }
@@ -1330,7 +1330,7 @@ fn dd_body(ui: &mut egui::Ui, fx: &mut AudioFx) {
     else {
         return;
     };
-    let sel_id = egui::Id::new("dd_sel_tap");
+    let sel_id = egui::Id::unique("dd_sel_tap");
     let mut sel: usize = ui.data(|d| d.get_temp(sel_id)).unwrap_or(0).min(DD_TAPS - 1);
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         ui.horizontal(|ui| {
@@ -3362,7 +3362,7 @@ fn downmix_body(
     });
     ui.separator();
     // Un livello per ogni canale del formato di destinazione.
-    let mut slider = |ui: &mut egui::Ui, label: &str, v: &mut f32| {
+    let slider = |ui: &mut egui::Ui, label: &str, v: &mut f32| {
         ui.horizontal(|ui| {
             ui.label(label);
             ui.add(egui::Slider::new(v, -60.0..=6.0).suffix(" dB").max_decimals(1));

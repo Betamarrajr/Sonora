@@ -860,7 +860,7 @@ fn info_tag(app: &mut SonoraApp, ctx: &egui::Context) {
         (false, true) => value,
         _ => return,
     };
-    egui::Area::new(egui::Id::new("cs_info_tag")).order(egui::Order::Tooltip).anchor(egui::Align2::CENTER_TOP, [0.0, 60.0]).interactable(false).show(ctx, |ui| {
+    egui::Area::new(egui::Id::unique("cs_info_tag")).order(egui::Order::Tooltip).anchor(egui::Align2::CENTER_TOP, [0.0, 60.0]).interactable(false).show(ctx, |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.label(text);
         });
@@ -2884,7 +2884,7 @@ fn install_picture(ui: &mut Ui, p: Option<Protocol>) {
 fn install_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let mut open = true;
     let rows = install_rows();
-    let fid = egui::Id::new("cs_install_filter");
+    let fid = egui::Id::unique("cs_install_filter");
     let mut filter: String = ctx.data(|d| d.get_temp(fid)).unwrap_or_default();
     egui::Window::new(tx("Installa", "Install")).open(&mut open).collapsible(false).default_size([610.0, 300.0]).show(ctx, |ui| {
         let q = filter.to_lowercase();
@@ -2902,7 +2902,7 @@ fn install_window(app: &mut SonoraApp, ctx: &egui::Context) {
                 egui::ScrollArea::vertical().max_height(190.0).auto_shrink([false, false]).show(ui, |ui| {
                     for (k, r) in vis.iter().enumerate() {
                         let key = (r.3, k);
-                        let on = app.ctl.install_sel.contains(&r.3) && ui.data(|d| d.get_temp::<usize>(egui::Id::new("cs_inst_row"))).is_none_or(|x| x == k || app.ctl.install_sel.len() > 1);
+                        let on = app.ctl.install_sel.contains(&r.3) && ui.data(|d| d.get_temp::<usize>(egui::Id::unique("cs_inst_row"))).is_none_or(|x| x == k || app.ctl.install_sel.len() > 1);
                         let resp = ui.horizontal(|ui| {
                             let a = ui.add_sized([w[0], 18.0], crate::theme::selb(ui, on, r.0).truncate());
                             let b = ui.add_sized([w[1], 18.0], crate::theme::selb(ui, on, r.1).truncate());
@@ -2912,7 +2912,7 @@ fn install_window(app: &mut SonoraApp, ctx: &egui::Context) {
                         }).inner;
                         let _ = key;
                         if resp.clicked() {
-                            ui.data_mut(|d| d.insert_temp(egui::Id::new("cs_inst_row"), k));
+                            ui.data_mut(|d| d.insert_temp(egui::Id::unique("cs_inst_row"), k));
                             if ui.input(|i| i.modifiers.command) {
                                 if on {
                                     app.ctl.install_sel.retain(|x| *x != r.3);

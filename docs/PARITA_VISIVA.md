@@ -679,3 +679,166 @@ Residui (onesti):
 - Tru-Tape Delay fuori dal compito.
 - Suite completa eseguita una volta alla fine: engine 503 + binari (14, 11, 20, 121, 47, 10, 9, 28, 3, 1), sonora 252: tutti
   verdi.
+
+## Sessione 27 — Logic 13: Piano roll, ciclo nei righelli, mixer, menu a menu aperto, Compressor
+
+Fonti: audit 13 (`/home/claude/audit13`: `ax/finestre/pianoroll_regione_vuota_2560x1396_IT.json` e PNG
+`pianoroll_regione_vuota_focus_editor_2560x1396`, `partitura_focus_editor_2560x1396`, `stepsequencer_motivo_2560x1396`;
+`ax/misure/mixer_confronto_12.3_13.0.json` e `png/`; `ax/menu/locale_IT_*_aperto.json` e `diff13/*_aperto.md`;
+`plugin_params/Compressor_circuiti.json`, `Compressor_circuito_*.json`, `screenshot/editor/Compressor/`), manuale 13
+(«Use the cycle area in Logic Pro for Mac», Mixer ▸ Vista pp. 643–644), `ref/key_commands_IT.txt`.
+Prove a schermo: `GUI_D=116`, Xvfb 2560×1440, finestra di Sonora 2560×1396 in (0,30) come quella di Logic, `LANG=it_IT.UTF-8`,
+`SONORA_FAKE_OUTPUT=1`; progetto `logic13::tests::scrivi_progetto_pianoroll13` (Audio 1, «Deluxe Classic» con regione motivo
+di 4 battute, «Deluxe Classic» con regione MIDI vuota di 1 battuta, ciclo 1…5) e `scrivi_progetto_base13`; zoom del PNG con
+le variabili di prova `SONORA_PX_PER_BEAT=46.875` e (nuova) `SONORA_PR_PX_PER_BEAT=49.25` (197 pt per misura) e lo Zoom
+orizzontale automatico del Piano roll spento a mano (nell'AX della 13 è spento). Percentuali = pixel con una differenza
+> 40 su un canale, alla stessa geometria (coordinate della finestra).
+
+| Cosa | Verificato a schermo | Test |
+|---|---|---|
+| **Piano roll 13**: schede 38 (gruppo 384×26 #363636, scelta #0667b4, divisori #4a4a4a), barra 40 #262626 (menu +10/+96/+181 85/84/64×24, pulsanti 37×26 a +252/+295/+338/+374/+417/+460, spenti #363636, disattivati #2e2e2e, Uscita MIDI #067f2d, Link #a08106), strumenti centrati nella barra, riquadro della posizione del puntatore («F2   8 1 4 1», #1e1e1e, −626), Allinea pulsante blu −448 + menu −415 (205), Zoom automatico −204, cursori nel riquadro #1e1e1e; legenda 45 (riga #181818, tracce globali 33×25 a −43); righello 45: zona del ciclo 24 (righe diagonali, ciclo #998000, numeri neri sul ciclo), scala #141414 con tacche #555555 22/14/8, striscia della regione; inspector locale 294 (12.3: 238) #262626 con menu/Q #363636 r7 alti 26, cursori 13 (corsia 6 pt blu #067dff/#3b3b3b, maniglia 20×16 #dfdfdf), etichette #9d9d9d, divisori #404040, quote dell'AX; griglia: bianchi #232323/#161616, neri #0e0e0e/#090909, linee nella regione #363636 (misura #404040), fuori #232323 (#2d2d2d), Do #393939/#242424 (Do3 #4f4f4f/#323232), Mi/Fa #303030/#1f1f1f, nessuna ombra, linea nera fra tastiera e griglia; griglia e scorrimento fino alla fine del progetto; bordo del fuoco #476a8b + #171717; altezza di default dell'editor 555/1309 (Session Player 654/1309) | Sì: editor **2,8 %** (schede 3,8, barra 4,3, legenda 11,1, righello 9,2, inspector 3,6, griglia 0,5, tastiera 33,7 %: vedi residui) | `piano_roll_come_logic_13` (AX), `colonne_del_piano_roll_della_batteria` (**cambiato**, vedi sotto) |
+| **Ciclo nei righelli** (nuovo `cycleruler.rs`, manuale 13): clic = acceso/spento, trascinare fuori = nuovo ciclo (si accende), trascinare dal centro = sposta (puntatore a mano), bordi (10 pt) = inizio/fine, Maiusc-clic = bordo più vicino anche a ciclo spento, Comando-clic = ciclo di salto. Nell'area tracce (prima c'era solo la creazione) e nei righelli di Piano roll, Partitura (vista lineare, misure della partitura) ed editor della traccia audio; nell'editor della cella Live Loops il righello resta quello del loop della cella | Sì: Piano roll acceso/spento, spostato di una misura, riacceso; area tracce bordo destro trascinato (si vede subito nel Piano roll); Partitura acceso, spento e spostato; editor audio acceso dal righello (si accende anche il pulsante Ciclo) | `parti_del_ciclo_sotto_il_puntatore`, `sposta_ridimensiona_e_crea_il_ciclo`, `clic_maiusc_e_comando` |
+| **Mixer 13** (`ax/misure/mixer_confronto_12.3_13.0.json`): strip 73 (12.3: 67) con margini 3/4 (Inspector 22/24, area utile 66 e 72), slot e pulsanti alti 22 (18), campi dB e picco 31×20 (Inspector 34×20) a 1 pt dai bordi, 4 pt sopra lo slider, gruppo 64×20, pan 36×36 (37), slider a x 9 (Inspector 31), M/S 33+33 senza spazio 7 pt sotto il fondo dello slider (2), R/I e Bnc subito sopra M/S, nome 72×26 3 pt sotto M/S (Inspector 117×24 a 6 pt); effetti audio: plug-in 66×20 sotto la barra di inserimento di 1 pt (passo 21), poi slot vuoti 66×22 a passo 21 fino al numero di plug-in della strip che ne ha di più e lo slot sottile 66×11; senza plug-in uno slot 66×22 | Sì: strip del mixer nell'area editor **5,6 %** (con lo scorrimento di 40 pt del mixer di Logic) | `strip_del_mixer_come_logic_13` (nuovo, legge il JSON dell'audit) |
+| **Menu locali a menu aperto**: Modifica del mixer riscritto con `Mb` (stato e voci del dump: Annulla/Ripristina con il nome, Annulla/Ripristina channel strip selezionate, Includi passaggi…, ⌘X/⌘C/⌘V, ⌘A, Seleziona channel strip … con ⇧+lettera e senza separatore dopo Inverti selezione; «Seleziona channel strip strumento» disattivata senza strip di strumento); `Mb::item_hidden_sc`/`check_hidden_sc`: voce che non mostra il tasto ma lo esegue. Tasti tenuti (key_commands_IT.txt 13): mixer Deseleziona tutto ⇧D, Inverti selezione ⇧I, Abilita gruppi ⇧G (solo con il fuoco sul mixer); Step sequencer Elimina riga ⌘⌫, Cancella step ⌃⌫, Cancella riga ⌃⌘⌫, Cancella motivo ⌃⇧⌘⌫; Cronologia annullamenti senza ⌃⌥⌘Z nei menu locali (resta nella barra dei menu e fra i comandi). Tolto ⌥C da Mostra Colori righe (nella 13 ⌥C è solo «Mostra/nascondi colori», globale) | Modifica del mixer: sì (voci, ordine e separatori come `menu_aperti/mixer_area_editor_Modifica.png`; Sonora senza le icone della 13). Step sequencer Funzioni/Vista: sì (senza tasti); Modifica: la Cronologia senza tasto è solo nel codice/test | `menu_vista_e_opzioni_del_mixer_come_logic` (ora sui 6 dump `_aperto`, più i tasti ⇧D/⇧I/⇧G), `menu_locali_step_sequencer_come_logic` (dump `_aperto`, più ⌘⌫ e ⌃⌘⌫) |
+| **Compressor, circuiti della 13**: cambiare circuito non cambia nessun valore (già così: test con tutti i parametri fuori default); vista Controlli: Peak/RMS disattivato fuori da Platinum (campo grigio fisso «RMS», largo come i menu), Knee in Studio VCA/Studio FET/Classic VCA, Attack/Release/Auto Release in Classic VCA; manopole dell'editor con il diametro del circuito (grandi 84/96/92/84/74/92/82, piccole 60/74/60/60/58/60/66), centro e scala invariati; **motore**: rilevatore sempre RMS fuori da Platinum, rilascio del Classic VCA dipendente dal programma su base fissa 100 ms (scelta di Sonora: Release e Auto Release sono disattivati) | Sì: vista Controlli Studio VCA (Knee e Peak/RMS grigi come `controlli_StudioVCA.png`); editor Studio VCA: manopole grandi 96, ma **33–36 %** di pixel diversi per l'aspetto del pannello (manopole metalliche a righe, pulsanti rossi, intestazione 17 pt più alta in Logic) | `circuiti_della_13_senza_cambiare_valori` (legge i 7 JSON dei circuiti: valori, disattivati, diametri) |
+| **Mixer ▸ Vista ▸ Fader lunghi** (residuo della 26): senza, i fader del mixer restano di 180 pt come in Logic (prima riempivano sempre l'altezza); con, occupano lo spazio | Sì (mixer dell'area editor: fader di 180 come il PNG) | `fader_lunghi` |
+
+Test cambiati:
+- `colonne_del_piano_roll_della_batteria`: con l'inspector della 13 (294) e i nomi della batteria l'inspector è largo 190
+  (294 + 38 − 142), non più 187: la griglia resta dove sarebbe senza batteria.
+- `menu_vista_e_opzioni_del_mixer_come_logic` e `menu_locali_step_sequencer_come_logic`: leggono i dump `_aperto`; le
+  eccezioni dei tasti di Cancella step/riga/motivo non servono più (il tasto è nascosto come in Logic). `parity::clean`
+  normalizza anche la seconda voce («Ripristina <passo>»/«Impossibile ripristinare»), che dipende dalla cronologia.
+
+Residui (onesti):
+- Piano roll: la tastiera differisce del 33,7 % perché la posizione verticale di apertura non coincide (Logic mostra C3 a
+  metà, Sonora con la regola della 12.3 lo mostra 4 righe più in basso: probabilmente è lo scorrimento salvato nel progetto
+  dell'audit, una sola misura non basta a cambiare la regola); colore della regione/icona della traccia diversi (dati del
+  progetto); manca il triangolo del marcatore d'inizio a sinistra del righello; Segui testina acceso di default in Sonora
+  (spento nel progetto dell'audit) e Zoom orizzontale automatico acceso di default (spento nell'AX della 13): default non
+  cambiati senza un progetto nuovo della 13. Sonora è 1 pt più in alto nell'editor (arrotondamento dell'altezza).
+  Area automazione/velocity del Piano roll: nessun PNG della 13, non toccata.
+- Ciclo: lo Step sequencer della 13 non ha il righello del progetto (PNG `stepsequencer_motivo`): niente ciclo. L'editor
+  della traccia audio non ha un PNG della 13: il ciclo c'è (manuale), ma con l'aspetto semplice del suo righello. Il menu
+  del clic destro sull'area del ciclo (Copia ciclo in scena) c'è solo nell'area tracce. Il ciclo di salto non ha un colore
+  proprio (l'audit non ne ha un PNG).
+- Mixer: barra del mixer dell'area editor ancora alta 37 (13: 40); Stereo Out con l'assistente di masterizzazione separato
+  dallo slot (in Logic è un unico riquadro); testi degli slot non accorciati come Logic («Impostazio»); Read grigio
+  sull'automazione spenta non fatto. Lo slot sottile e le righe comuni valgono solo nelle strip del mixer (Inspector: uno
+  slot vuoto dopo i plug-in, 22 pt).
+- Menu: niente icone nei menu locali (Annulla, Taglia, Copia…); ⇧G solo con il fuoco sul mixer (in Logic è globale).
+- Compressor: aspetto dei pannelli per circuito (texture delle manopole, colori dei pulsanti) e altezza della finestra
+  (Logic 1028×813, Controlli 430×931; Sonora 1028×764 e 430×790) non rifatti.
+- Mixer ▸ Vista: Tracce cartella, Altre tracce, Stessa channel strip e Componenti MIDI restano senza effetto (le cartelle
+  chiuse di Sonora tengono le tracce dentro la regione cartella e non hanno una channel strip; le altre richiedono strip
+  che Sonora non disegna).
+- Suite completa eseguita una volta: engine 503 + binari (14, 11, 20, 121, 47, 10, 9, 28, 3, 1) verdi; sonora 257 passati e
+  **2 falliti**: `piano_roll_come_logic_13` (errore del test: cercava il gruppo «Piano roll» e trovava prima il pulsante di
+  scelta omonimo) e `barra_dei_menu_come_logic_mixer` (dump 12.3 della barra letto a menu chiusi con «Seleziona channel
+  strip strumento» attiva, contro la lettura 13 a menu aperto che la disattiva: eccezione documentata). Dopo le correzioni i
+  due test e tutti i `barra_dei_menu_come_logic_*` passano (rilanciati singolarmente, non con una seconda suite completa).
+
+## Sessione 28 (finale) — Piano roll, mixer, Compressor, opzioni del mixer, Zoom di Live Loops, icone dei menu, avvisi
+
+Fonti: audit 13 (`/home/claude/audit13`: `ax/finestre/pianoroll_regione_vuota_2560x1396_IT.json` e PNG
+`pianoroll_regione_vuota_focus_editor_2560x1396`; `ax/finestre/base_principale_mixer_2560x1396_IT.json`,
+`mixer_finestra_default_1024x644_IT.json`, PNG `base_mixer_2560x1396`, `ax/misure/png/mixer_area_editor_slot_2560x1396`;
+`screenshot/editor/Compressor/circuito_*.png` e `plugin_params/Compressor_circuiti.json`; `screenshot/menu_aperti/*`,
+`area_tracce_menu_locale_Modifica_base.png`, `pianoroll_menu_locale_Modifica_aperto.png`; dump `locale_IT_mixer_Vista_aperto`),
+audit 12.3 solo per il confronto della tastiera (`pianoroll_regione_vuota_1440x900_IT.json`), manuale 13 (`m13/user.txt`: Mixer
+pp. 641–644, «Zoom a section of the Live Loops grid» p. 720).
+Prove a schermo: `GUI_D=117`, Xvfb 2560×1440, `LANG=it_IT.UTF-8`, `SONORA_FAKE_OUTPUT=1`; finestra 2560×1396 in (0,30) per i
+confronti a pixel con i PNG della 13 (stessa cornice), 1700×950 per Live Loops; progetti `work26/tmp28/pr13.sonora`,
+`base13.sonora` (dalla sessione 27), `comp_{svca,opto,vvca,plat}.sonora` (base13 con un Compressor su Audio 1 nel circuito
+indicato), `ll26.sonora`. Percentuali = pixel con una differenza > 40 su un canale.
+
+| Cosa | Verificato a schermo | Test |
+|---|---|---|
+| **Piano roll, tastiera all'apertura**: regione vuota nell'editor in basso = barra verticale al 54,44 % della corsa (valore AX della 13; prima 0,5054 della 12.3) sull'area visibile delle note (417 pt = barra verticale dell'AX, senza la barra orizzontale). La stessa formula riproduce il C3 della 12.3 e della 13 a ±1 pt: niente correzioni empiriche | Sì: tastiera **1,6 %** (prima 33,7 %), griglia 1,5 %; editor intero 7,9 % con lo Zoom orizzontale automatico acceso (la 27 aveva 2,8 % spegnendolo a mano) | `tastiera_all_apertura_come_logic_13` (legge l'AX) |
+| **Area Automazione/MIDI del Piano roll** (nessun PNG nell'audit 12.3 né 13): colonna sinistra #262626 come l'inspector locale, interruttore 26×24 (blu acceso) con il simbolo di accensione disegnato, Regione/Traccia a pillola #363636 con la scelta blu #0667b4, menu del parametro a pillola alta 26 con ⌃⌄ disegnate, etichette e scala 127/0 #9d9d9d; corsia con i colori della griglia 13 (nella regione #232323, fuori #161616; linee #363636/#404040 nella regione, #232323/#2d2d2d fuori); divisore #404040 e linea nera fra colonna e corsia. **Bug corretto**: la corsia era 10 pt fuori fase rispetto alla griglia delle note (mancava il margine di 10 pt dopo la tastiera) sia nel disegno sia nei clic | Sì (aspetto; nessun riferimento di Logic) | — |
+| **Barra del mixer 13**: alta 40 (prima 37), fondo #262626 con la riga #191919, pillole alte 24 a +8 (l'AX dà i gruppi alti 26 a +7, il PNG li disegna di 24), Lascia la cartella 35×24 #2e2e2e disattivato (anche nell'area tracce: prima stile 12.3 #4f4f4f con bordo), Modifica/Opzioni/Vista 85/79/64 in un gruppo di 232 a +52, «Mandate sui fader:», interruttore 33 a +407 e menu a comparsa 150 a +440 con ⌃⌄, Singolo/Tracce/Tutto 183 (66/61/52) centrati ma mai prima di 6 pt dopo il menu (finestra 1024: +596), **filtri dei tipi nella barra** (Audio 55, Strum. 61, Aux 43, Bus 43, Ingresso 72, Uscita 59, Master/VCA 92, MIDI 48, blu se accesi, fine a −80) o il menu dei filtri 64×26 a −144 quando non c'è posto, strip strette/ampie 65 (31/31) a −74. Simbolo di accensione corretto (era aperto in basso a destra: ora apertura di 60° in alto, come in Logic) anche nei pulsanti delle intestazioni e del Piano roll | Sì: barra 6,4 % (4,1 % con 1 pt di scarto verticale: l'area editor di Sonora parte 1 pt più in basso, vedi residui), area del mixer **4,7 %** (27: 5,6 %) | — |
+| **Testi degli slot del mixer accorciati come Logic** (PNG `mixer_area_editor_slot`): nomi brevi noti («Channel EQ» → «Chan EQ», «Multipressor» → «Multipr», «Limiter» → «Limit») solo se il nome non entra; poi via le vocali delle parole salvo l'ultima, via gli spazi davanti alle cifre, taglio a caratteri interi senza «…»; margine di 5 pt per lato come nel PNG. Solo nel mixer (l'Inspector tiene «…») | Sì: «Impostazio» come Logic; «Ingrss 1» (Logic «Ingrss1») e «Usct stereo» (Logic «Usct stere»): Inter è più stretto del carattere di Logic, quindi entra un carattere in più | `testi_degli_slot_accorciati_come_logic` |
+| **Compressor, aspetto dei 7 circuiti** (tutto disegnato col painter, nessuna texture): pulsanti dei circuiti con le sfumature e i testi campionati (Platinum grigi/testo azzurro, Studio VCA rossi #b50000→#970000 e acceso #ef2020, cornice #340000, Side Chain/Output oro #966800/#e7af00; FET/Classic scuri #2c2c2c con testo arancio/bianco; Vintage chiari #ededed con acceso #828282, testo arancio nell'Opto); **lampade** rotonde rosse (Studio VCA) e ambra (Classic VCA) con l'etichetta a destra, tasti quadrati con LED (Vintage VCA) per Auto Gain, AUTO e Limiter; **manopole per circuito**: argento (Platinum, Classic), cromo a bande diagonali con anello rosso (Studio VCA), gonna nera e cappuccio d'argento (Studio FET), cappuccio blu (Vintage VCA), gonna chiara zigrinata (Vintage FET), «chicken head» nera (Vintage Opto); tacche a punti (Studio VCA/FET, Vintage VCA/FET) o a corona fitta (Opto); etichette «Threshold/Make Up» nello Studio VCA; Vintage VCA con i riquadri bordati, VU senza arco e tacche grigie lunghe, campi di picco chiari sui pannelli chiari; riga nera sopra il pannello, pannello 2 pt più alto e barra del nome 41 (finestra 1028×769 di contenuto + intestazione; Logic 1028×813 con 102 pt d'intestazione); vista Controlli alta fino a 931 − 102 | Sì, pannello contro i PNG della 13 (allineati sulla riga nera): **Studio VCA 15,7 %** (27: 33–36 %), **Vintage Opto 10,7 %**, **Platinum Digital 11,6 %**, **Vintage VCA 11,5 %** (26,0 % prima di ricampionare la sfumatura e togliere il riempimento dei riquadri) | `aspetto_dei_circuiti_della_13` (colori, stili, `title`, H = 711) |
+| **Mixer ▸ Vista ▸ Tracce cartella**: nella vista Tracce la traccia cartella ha la sua strip al suo posto (con l'opzione spenta sparisce). Il motore non ha un bus della cartella, quindi la strip ha solo ciò che il motore applica alla cartella: Muto e Assolo (estesi al contenuto da `playback_view`), nome con il colore, clic = selezione, doppio clic = entra nella cartella (manuale 13 p. 644) | Sì: cartella creata da Funzioni ▸ Cartella ▸ Crea cartella, strip con l'icona, M/S e nome | `strip_delle_cartelle_nel_mixer` |
+| **Componenti channel strip MIDI** (strip delle tracce MIDI esterne): Nome strumento (nome e canale), Programma e Banco (campo «--» senza valore; trascinare cambia, Alt+clic toglie), Assegna 1 = Rev (CC 91) e Assegna 2 = Chor (CC 93) secondo il menu; nell'Inspector sempre tutti | No (nessun progetto di prova con una traccia MIDI esterna) | — (il menu è nel test dei dump) |
+| **Voci senza effetto possibile disattivate**: Altre tracce, Tutte le tracce con la stessa channel strip/strumento, Assegna 3…5 (motivo nel codice di `mixmenus::view_mb`) | No (solo test) | `menu_vista_e_opzioni_del_mixer_come_logic` (eccezioni `en` documentate), `strip_delle_cartelle_nel_mixer` |
+| **Live Loops, strumento Zoom sulla griglia** (manuale 13 p. 720): con lo strumento Zoom (o Ctrl+Alt) trascinare apre un riquadro bianco; al rilascio il riquadro riempie la griglia (larghezza delle celle e scorrimento orizzontale, altezza delle righe = tracce come nell'area tracce); clic su una cella vuota = torna allo zoom di prima; puntatore lente | Sì con lo strumento Zoom scelto dal menu: riquadro di 2×2 celle ingrandito, clic su una cella vuota torna indietro. Ctrl+Alt tenuti con xdotool non arrivano a egui in Xvfb: non verificato | `strumento_zoom_sulla_griglia` |
+| **Icone nei menu locali Modifica** (disegnate da zero nella colonna della spunta): Annulla ↶, Ripristina ↷ (anche «Impossibile…»), Taglia, Copia, Incolla, Elimina, Seleziona tutto; non su «Annulla/Ripristina mixer» e «… channel strip selezionate» (come il PNG). Accese nel Modifica del mixer (area editor e finestra), dell'area tracce, della griglia Live Loops e degli editor che usano `chrome::menus` (Piano roll, Partitura, Step sequencer, editor MIDI dello Step); la barra dei menu principale resta senza | Sì: Modifica del mixer (voci, ordine, separatori e icone come `menu_aperti/mixer_area_editor_Modifica.png`) e dello Step sequencer | — (le icone esistono solo disegnando: i test dei dump non cambiano) |
+| **Step sequencer ▸ Modifica a schermo** (punto 7): voci, ordine, separatori e tasti come `menu_aperti/stepsequencer_Modifica.png`; diversi solo gli stati (nel PNG c'erano passi da annullare e step selezionati) e i tasti di Copia/Incolla riga (⌃C/⌃V di Logic = Ctrl+Alt+C/V di Sonora) | Sì | `menu_locali_step_sequencer_come_logic` |
+| **Suite completa** (`cargo test -p engine -p sonora`) | — | prima esecuzione: 1 fallito (`strip_delle_cartelle_nel_mixer`, errore del test: con una sola corsia `pack_folder` non crea la traccia cartella; ora usa due tracce di strumento). Seconda esecuzione completa: **tutto verde** — engine 503 + binari 14, 11, 20, 121, 47, 10, 9, 28, 3, 1; sonora 264 (7 ignorati) |
+| **Avvisi di compilazione: 0** (prima 408 nel binario, 425 con l'engine): `Id::new` → `Id::unique` (stessa funzione in egui 0.37), `Ui::id` → `scope_id`, `show_inside` → `show`, `State::offset` → `clamped_offset`, `horizontal_align`/`vertical_align` → `align`; tolto il codice mai chiamato (≈ 120 funzioni, costanti, metodi, campi e varianti: vecchi menu del Piano roll e del mixer, vecchia Libreria, vecchio pannello Channel EQ, esportazioni non collegate, campi scritti e mai letti, variante `Grid::Off`, `Glyph::Toolbar`), import inutili, commenti `///` davanti a `thread_local!`, un ramo irraggiungibile (`39` ripetuto in `spstyle.rs`). `cargo check --workspace`, `cargo check --tests -p sonora -p engine` e `cargo build -p sonora`: nessun avviso | — | suite completa (sotto) |
+
+Residui di questa sessione (onesti):
+- Compressor: Studio FET, Classic VCA e Vintage FET non confrontati a pixel (solo Studio VCA, Vintage Opto, Platinum e
+  Vintage VCA). Per tutti i circuiti restano diversi il materiale delle manopole (riflessi,
+  zigrinature, ombre), l'intestazione (egui invece della barra Liquid Glass della 13) e i testi (Inter invece del carattere di
+  Logic). Non ci sono serie 0/50/100 % né viste Graph/Side Chain per circuito nell'audit.
+- «Lascia la cartella» nello stile 13 anche nell'area tracce: visto a schermo, non misurato a pixel.
+- Mixer: Sonora disegna l'area editor 1 pt più in basso del PNG (il Piano roll invece 1 pt più in alto): è la cornice
+  dell'area editor, non la barra. Logic mostra il mixer scorso di 40 pt (guadagno nascosto), Sonora no.
+- Cartelle nel mixer: niente fader, pan né plug-in sulla strip della cartella (nessun bus della cartella nel motore: servirebbe
+  una pila di somma). La strip compare anche nell'Inspector quando è selezionata la traccia cartella.
+- Icone dei menu: in Logic le voci delle sezioni con icone sono rientrate (testo a 39 pt) e quelle senza icone partono a 18;
+  in Sonora tutte le voci hanno la colonna della spunta (10 pt) e l'icona sta lì, più piccola (circa 9 pt).
+- Area Automazione/MIDI: altezza (110) e posizione dei controlli sono di Sonora (nessun PNG).
+- Componenti MIDI: non verificati a schermo; Assegna 3…5 disattivati.
+
+### Tutto ciò che resta aperto nel progetto (elenco definitivo, raccolto dalle sessioni 8–28 e dalla ROADMAP)
+
+Le voci delle sessioni precedenti sono riportate come erano scritte e non sono state riverificate in questa sessione, salvo
+dove è detto.
+
+**Limiti di fondo (non risolvibili su Windows o senza dati)**
+- Touch Bar / Force Touch, renderer degli altoparlanti integrati di macOS, codec Dolby Digital Plus / AC-4, progetti Logic 8–9
+  (ROADMAP, «Limiti»).
+- Servizi esterni: assistente intelligente, Splice, Sidecar/iPad, Audio Quick Look, ricerca in linguaggio naturale e per
+  somiglianza del Browser, download dei pacchetti di suoni (sessioni 24–26).
+- Stem Splitter: separazione con un algoritmo spettrale di Sonora, qualità non paragonabile alla rete di Logic (sessione 25).
+- Nessun asset Apple: icone, illustrazioni dei musicisti, nomi dei pezzi e preset sono di Sonora per scelta.
+
+**Da fare con dati che l'audit non ha («in attesa dell'audit»)**
+- Interfacce dei plug-in: tutti gli effetti tranne Arpeggiator, Compressor, Channel EQ, ChromaVerb e Tape Delay hanno la vista
+  generica (`PLUGIN_UI.md`); Tru-Tape Delay fuori dal compito. Compressor: niente scansioni 0/50/100 %, Graph/Side Chain per
+  circuito, legge esatta del Knee; Channel EQ: Gain-Q coupling misurato solo per un modo, scala Warped, analizzatore senza PNG;
+  ChromaVerb: Width/Mono Maker, legge del Decay, Visualizer; Tape Delay: Delay Time, Spread, Sync Time (sessioni 17–19).
+- Automazione nelle intestazioni delle tracce, area Automazione/MIDI del Piano roll, editor della traccia audio, ciclo di salto,
+  menu del «…» del mixer, finestra dell'Accordatore, cursore dello Zoom griglia di Live Loops: nessun PNG/AX (sessioni 12, 16,
+  26, 27, 28).
+- Session Player: schede Dettagli e Manuale, Bass, Keyboard, LFO/Slide/Inviluppo ricavati dallo stile del Drummer; voci di menu
+  ipotizzate (Tom, Piatti, Movimento…); Brush Sweep/Taps; XY pad dei Synth Bass (sessioni 21–22).
+- Step sequencer: colori del kit oltre cassa e rullante, menu Lunghezza motivo, dialogo Rendi casuale, palette, altezze dello
+  Zoom verticale, legge dello Swing (sessione 20); traccia Accordi/gradi e MPE non implementati.
+- Partitura: spaziatura delle note e delle pause di Logic, doppio rigo del pianoforte, inspector e Riquadro parti non confrontati
+  col PNG, tavolozze fluttuanti, set del Riquadro parti, MusicXML senza teste/abbellimenti/cambi di chiave (sessioni 11, 13, 14).
+- Dialoghi Crea nuova traccia / Scegli un progetto: colori stimati dai JPG (nessun PNG 1:1), «Channel strip vuoto» assente
+  (sessione 21).
+
+**Funzioni o comportamenti non fatti (si possono fare)**
+- Mixer: bus della cartella/pila di somma per la strip della cartella; «Altre tracce», «Tutte le tracce con la stessa channel
+  strip/strumento» (servono strip con un'identità propria), Assegna 3…5 delle strip MIDI; Read grigio sull'automazione spenta;
+  Stereo Out con l'assistente di masterizzazione unito allo slot; scorrimento iniziale di 40 pt come Logic; etichette «Muto /
+  Assolo» e «Nome» della legenda; ⇧G globale (ora solo con il fuoco sul mixer) (sessioni 24, 26, 27, 28).
+- Piano roll: triangolo del marcatore d'inizio nel righello; Segui testina e Zoom orizzontale automatico accesi di default
+  (spenti nel progetto dell'audit: serve un progetto nuovo della 13 per decidere); Ritmo smart MIDI, righello secondario e tracce
+  globali nel piano roll solo come stato; righe della finestra separata con i colori dell'editor in basso (sessioni 11, 27).
+- Live Loops: integrazione con Remix FX e profilo Launchpad; Ctrl+Alt per lo Zoom non verificato a schermo (sessioni 26, 28).
+- Superficie sonora: Sidecar e lo strisciare sulle Chord Strips; «Tono polifonico» solo interruttore (sessioni 25–26).
+- Browser: Preset di plugin caricati solo dalla finestra del plug-in; «Mostra attributi», Crescente/Decrescente e navigazione
+  compatta senza vista; Ripeti accordi senza effetto (sessione 24).
+- Inspector: Sorgente tonalità MIDI solo «Non attivo»; triangolo Focus del Browser (sessione 24).
+- Area tracce / cartelle: «Unpack and merge» della cartella creata da Ruota (sessione 22); spostamento libero con Opzione e
+  inserimento con Maiusc in più regioni nella Partitura (sessione 14).
+- Ritmo smart: finestra «Applica il tempo della regione…», «Aggancia ai transienti», set multitraccia (sessione 13).
+- Comandi da tastiera: collisioni dovute alla regola ⌃ → Ctrl+Alt (Step sequencer ⌃C/⌃V contro ⌃⌥C; Live Loops ⌃⌥⌘M/⌃⌥⌘R)
+  e scorciatoie dei menu locali senza comando di Sonora (⌃T, ⌃M, ⌥⇧I, ⌃⌥⌘R…) (sessioni 11, 15, 20); test delle barre dei menu
+  Mixer e Step sequencer ancora sui dump 12.3 (sessione 25).
+- ROADMAP «Limiti» recuperabili su Windows: effetti interni multi-mono, Remix FX, Space Designer, Delay Designer, Quantec,
+  MultiMeter surround; file multicanale oltre 2 canali; head tracking; Ableton Link, MMC/Locate, verifica con dispositivi MIDI
+  reali; MIDI 2.0, automazione al campione, Quick Swipe e le altre opzioni «solo salvate»; più progetti in memoria; sidechain
+  esterno, istanze e meter multicanale; verifica a runtime di Media Foundation su Windows.
+- ROADMAP «Extra»: strumenti propri (campionatori e batterie, Alchemy, synth, strumenti vintage), contenuti di Sonora (patch,
+  loop, kit, risposte all'impulso, gestore dei pacchetti), app di controllo remoto.
+
+**Differenze di aspetto note e accettate solo perché non risolvibili senza asset o dati**
+- Carattere Inter al posto di SF Pro (larghezze dei testi diverse: abbreviazioni del mixer, «Ingrss 1»); barra del titolo e
+  intestazioni dei plug-in di egui invece di macOS 26; LCD che in Logic sale di 2 pt nella barra del titolo (sessione 24).

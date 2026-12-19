@@ -125,7 +125,7 @@ impl SonoraApp {
         let scale = [0.8f32, 1.0, 1.3][self.tuner.size.min(2) as usize];
         let vertical = self.tuner.vertical;
         let mut mute_click = false;
-        egui::Window::new(tx("Accordatore", "Tuner")).id(egui::Id::new("tuner_window")).default_pos(pos2(560.0, 180.0)).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        egui::Window::new(tx("Accordatore", "Tuner")).id(egui::Id::unique("tuner_window")).default_pos(pos2(560.0, 180.0)).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
             // Barra in alto: Mute, Vista, intonazione di riferimento.
             ui.horizontal(|ui| {

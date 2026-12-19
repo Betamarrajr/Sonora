@@ -297,8 +297,8 @@ impl AmpDesigner {
         let vib_max = (self.sr * 0.003) as f32;
         for i in 0..n {
             let (xl, xr) = self.os.process(l[i] * drive, r[i] * drive, 0, &|x, _| soft(x));
-            let mut xl = xl * master;
-            let mut xr = xr * master;
+            let xl = xl * master;
+            let xr = xr * master;
             let mut xl = self.pre_hp[0].process(xl);
             let mut xr = self.pre_hp[1].process(xr);
             xl = self.bass[0].process(xl);

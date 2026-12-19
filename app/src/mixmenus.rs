@@ -7,117 +7,93 @@ use engine::{Instrument, StackKind};
 use crate::app::SonoraApp;
 use crate::keys::Action as A;
 
-fn act(ui: &mut Ui, app: &mut SonoraApp, en: bool, label: &str, a: A) {
-    let sc = app.keys.text(a);
-    if ui.add_enabled(en, crate::theme::btnw(ui, label).shortcut_text(sc)).clicked() {
-        let ctx = ui.ctx().clone();
-        app.run_action(&ctx, a);
-        ui.close();
-    }
-}
-
-fn item(ui: &mut Ui, en: bool, label: &str) -> bool {
-    // Logic 13 (locale_IT_mixer_Modifica): ⌘A su Seleziona tutto e ⇧+lettera sulle voci «Seleziona
-    // channel strip …» (tasti gestiti da `menubar::mixer_keys`).
-    let sc = if label == tx("Seleziona tutto", "Select All") { "Ctrl+A".to_string() } else { crate::mixer::SELECT_STRIPS.iter().find(|x| (x.1)() == label).map(|x| x.2.to_string()).unwrap_or_default() };
-    let c = ui.add_enabled(en, crate::theme::btnw(ui, label).shortcut_text(sc)).clicked();
-    if c {
-        ui.close();
-    }
-    c
-}
-
-fn later(ui: &mut Ui, label: &str) {
-    ui.add_enabled(false, crate::theme::btnw(ui, label));
-}
-
 /// Canali selezionati nel mixer (le tracce selezionate).
 fn selected(app: &SonoraApp) -> Vec<u64> {
     app.selected_tracks()
 }
 
 pub fn edit_menu(app: &mut SonoraApp, ui: &mut Ui) {
-    // Logic 13: «Impossibile annullare/ripristinare» senza passi; «Elimina cronologia annullamenti».
-    let (cu, cr) = (app.can_undo(), app.can_redo());
-    act(ui, app, cu, if cu { tx("Annulla", "Undo") } else { tx("Impossibile annullare", "Can't Undo") }, A::Undo);
-    act(ui, app, cr, if cr { tx("Ripristina", "Redo") } else { tx("Impossibile ripristinare", "Can't Redo") }, A::Redo);
-    act(ui, app, true, tx("Cronologia annullamenti…", "Undo History…"), A::UndoHistory);
-    if item(ui, cu || cr, tx("Elimina cronologia annullamenti", "Delete Undo History")) {
-        app.undo.clear();
-        app.redo.clear();
-    }
-    ui.separator();
-    if item(ui, !app.mixer_undo.is_empty(), tx("Annulla mixer", "Undo Mixer")) {
+    crate::theme::mac_menu_visuals(ui.visuals_mut());
+    // Logic 13: icone di Annulla, Ripristina, Taglia, Copia, Incolla, Elimina, Seleziona tutto
+    // (PNG menu_aperti/mixer_area_editor_Modifica).
+    let _icons = crate::theme::MenuIconsOn::new(true);
+    let mut m = crate::menumodel::Mb::ui(ui);
+    edit_mb(app, &mut m);
+}
+
+/// Modifica del mixer (area editor e finestra Mixer), Logic 13 a menu aperto
+/// (`locale_IT_mixer_Modifica_aperto.json`, `locale_IT_finestra_mixer_Modifica_aperto.json`).
+/// Cronologia annullamenti ⌃⌥⌘Z, Deseleziona tutto ⇧D e Inverti selezione ⇧I non sono più
+/// mostrati nel menu ma restano fra i comandi da tastiera della 13: i tasti funzionano.
+pub fn edit_mb(app: &mut SonoraApp, m: &mut crate::menumodel::Mb) {
+    // Annulla/Ripristina con il nome del passo (come la barra dei menu).
+    crate::menubar::undo_items_ex(app, m, true, true);
+    m.sep();
+    let mu = !app.mixer_undo.is_empty();
+    let mr = !app.mixer_redo.is_empty();
+    let ul = match app.mixer_undo.last().and_then(|s| s.describe(&app.project)) {
+        Some(n) => engine::tf!("Annulla mixer {}", "Undo Mixer {}", n),
+        None => tx("Annulla mixer", "Undo Mixer").to_string(),
+    };
+    if m.item(mu, &ul, "") {
         app.mixer_undo();
     }
-    if item(ui, !app.mixer_redo.is_empty(), tx("Ripristina mixer", "Redo Mixer")) {
+    if m.item(mr, tx("Ripristina mixer", "Redo Mixer"), "") {
         app.mixer_redo();
     }
-    later(ui, tx("Annulla channel strip selezionate", "Undo Selected Channel Strips"));
-    later(ui, tx("Ripristina channel strip selezionate", "Redo Selected Channel Strips"));
-    if item(ui, !app.mixer_undo.is_empty(), tx("Elimina cronologia annullamenti del mixer", "Delete Mixer Undo History")) {
+    let strips = app.selected_tracks();
+    if m.item(mu && !strips.is_empty(), tx("Annulla channel strip selezionate", "Undo Selected Channel Strips"), "") {
+        app.mixer_undo_strips(&strips);
+    }
+    if m.item(mr && !strips.is_empty(), tx("Ripristina channel strip selezionate", "Redo Selected Channel Strips"), "") {
+        app.mixer_redo_strips(&strips);
+    }
+    if m.item(mu || mr, tx("Elimina cronologia annullamenti del mixer", "Delete Mixer Undo History"), "") {
         app.mixer_undo.clear();
         app.mixer_redo.clear();
     }
-    later(ui, tx("Includi passaggi di annullamento del mixer nella cronologia degli annullamenti del progetto", "Include Mixer Undo Steps in Project Undo History"));
-    ui.separator();
+    let inc = app.prefs.mixer_undo_in_project;
+    if m.check(true, inc, tx("Includi passaggi di annullamento del mixer nella cronologia degli annullamenti del progetto", "Include Mixer Undo Steps in Project Undo History"), "") {
+        app.prefs.mixer_undo_in_project = !inc;
+        crate::prefs::save(&app.prefs);
+    }
+    m.sep();
     let one = app.selected_track.is_some();
-    if item(ui, one, tx("Taglia", "Cut")) {
+    // Logic 13: Taglia/Copia attivi con un plug-in o una strip scelta; Incolla con gli appunti.
+    if m.item(one, tx("Taglia", "Cut"), "Ctrl+X") {
         copy_strip(app);
         reset_strip(app);
     }
-    if item(ui, one, tx("Copia", "Copy")) {
+    if m.item(one, tx("Copia", "Copy"), "Ctrl+C") {
         copy_strip(app);
     }
-    if item(ui, one && app.mixer_clip.is_some(), tx("Incolla", "Paste")) {
+    if m.item(one && app.mixer_clip.is_some(), tx("Incolla", "Paste"), "Ctrl+V") {
         paste_strip(app);
     }
-    if item(ui, one, tx("Elimina", "Delete")) {
+    if m.item(one, tx("Elimina", "Delete"), "") {
         reset_strip(app);
     }
-    ui.separator();
-    if item(ui, true, tx("Seleziona tutto", "Select All")) {
+    m.sep();
+    if m.item(true, tx("Seleziona tutto", "Select All"), "Ctrl+A") {
         select_strips(app, |_| true);
     }
-    if item(ui, true, tx("Deseleziona tutto", "Deselect All")) {
+    if m.item_hidden_sc(true, tx("Deseleziona tutto", "Deselect All"), "Shift+D") {
         app.track_sel.clear();
     }
-    if item(ui, true, tx("Inverti selezione", "Invert Selection")) {
+    if m.item_hidden_sc(true, tx("Inverti selezione", "Invert Selection"), "Shift+I") {
         let sel = selected(app);
         select_strips(app, |t| !sel.contains(&t.id));
     }
-    ui.separator();
-    if item(ui, true, tx("Seleziona channel strip audio", "Select Audio Channel Strips")) {
-        select_strips(app, |t| t.is_audio());
+    for (k, label, sc) in crate::mixer::SELECT_STRIPS.iter().take(6) {
+        if m.item(crate::mixer::select_strips_enabled(app, *k), label(), sc) {
+            crate::mixer::select_strips(app, *k);
+        }
     }
-    if item(ui, true, tx("Seleziona channel strip strumento", "Select Instrument Channel Strips")) {
-        select_strips(app, |t| matches!(t.instrument, Instrument::Synth(_) | Instrument::Drums(_) | Instrument::Plugin(_)) && t.ext_midi.is_none());
-    }
-    if item(ui, true, tx("Seleziona channel strip pila somma", "Select Summing Stack Channel Strips")) {
-        select_strips(app, |t| t.stack == Some(StackKind::Summing));
-    }
-    if item(ui, true, tx("Seleziona channel strip ausiliarie", "Select Aux Channel Strips")) {
-        select_strips(app, |t| t.is_aux_channel() && !t.vca);
-    }
-    if item(ui, true, tx("Seleziona channel strip uscita", "Select Output Channel Strips")) {
-        // L'unica uscita è Stereo Out, che non è una traccia: nessuna selezione di tracce.
-        app.track_sel.clear();
-        app.status = tx("Stereo Out è l'unico canale di uscita", "Stereo Out is the only output channel strip").into();
-    }
-    if item(ui, true, tx("Seleziona channel strip MIDI", "Select MIDI Channel Strips")) {
-        select_strips(app, |t| t.ext_midi.is_some());
-    }
-    ui.separator();
-    let color = app.selected_track.and_then(|t| app.project.track(t)).map(|t| t.color);
-    let pan = app.selected_track.and_then(|t| app.project.track(t)).map(|t| t.pan == 0.0);
-    if item(ui, color.is_some(), tx("Seleziona channel strip dello stesso colore", "Select Channel Strips of the Same Color")) {
-        select_strips(app, |t| Some(t.color) == color);
-    }
-    if item(ui, true, tx("Seleziona channel strip mute", "Select Muted Channel Strips")) {
-        select_strips(app, |t| t.mute);
-    }
-    if item(ui, pan.is_some(), tx("Seleziona channel strip con lo stesso tipo di panning", "Select Channel Strips with the Same Pan Type")) {
-        select_strips(app, |t| Some(t.pan == 0.0) == pan);
+    m.sep();
+    for (k, label, sc) in crate::mixer::SELECT_STRIPS.iter().skip(6) {
+        if m.item(crate::mixer::select_strips_enabled(app, *k), label(), sc) {
+            crate::mixer::select_strips(app, *k);
+        }
     }
 }
 
@@ -329,7 +305,8 @@ pub fn options_mb(app: &mut SonoraApp, m: &mut crate::menumodel::Mb) {
     }
     m.sep();
     let ga = app.project.settings.groups_active;
-    if m.check(true, ga, tx("Abilita gruppi", "Enable Groups"), "") {
+    // Logic 13: ⇧G non è più mostrato nel menu ma resta il comando «Abilita/disabilita gruppi».
+    if m.check_hidden_sc(true, ga, tx("Abilita gruppi", "Enable Groups"), "Shift+G") {
         app.project.settings.groups_active = !ga;
     }
     if m.item(true, tx("Etichette I/O…", "I/O Labels…"), "") {
@@ -361,17 +338,22 @@ pub fn view_mb(app: &mut SonoraApp, m: &mut crate::menumodel::Mb) {
     });
     m.sep();
     let v = &mut app.mixer_vopt;
-    let rows: [(&mut bool, &str, &str); 7] = [
-        (&mut v.signal_flow, "Channel strip flusso segnale", "Signal Flow Channel Strips"),
-        (&mut v.sends_only, "Canali con solo mandate", "Channels with Sends Only"),
-        (&mut v.folders, "Tracce cartella", "Folder Tracks"),
-        (&mut v.other, "Altre tracce", "Other Tracks"),
-        (&mut v.same_strip, "Tutte le tracce con la stessa channel strip/strumento", "All Tracks with Same Channel Strip/Instrument"),
-        (&mut v.follow_stack, "Segui pila di tracce", "Follow Track Stacks"),
-        (&mut v.follow_hide, "Segui opzione Nascondi", "Follow Hide"),
+    // Sessione 28: «Altre tracce» e «Tutte le tracce con la stessa channel strip/strumento» sono
+    // disattivate. Sonora non ha oggetti dell'ambiente diversi dalle channel strip (le «altre
+    // tracce» di Logic) e le tracce che condividono un canale (`Track::channel_of`) usano
+    // letteralmente la stessa strip: mostrarne una copia per traccia richiederebbe strip con
+    // un'identità propria. I valori restano memorizzati (spenti, come nel default di Logic).
+    let rows: [(&mut bool, &str, &str, bool); 7] = [
+        (&mut v.signal_flow, "Channel strip flusso segnale", "Signal Flow Channel Strips", true),
+        (&mut v.sends_only, "Canali con solo mandate", "Channels with Sends Only", true),
+        (&mut v.folders, "Tracce cartella", "Folder Tracks", true),
+        (&mut v.other, "Altre tracce", "Other Tracks", false),
+        (&mut v.same_strip, "Tutte le tracce con la stessa channel strip/strumento", "All Tracks with Same Channel Strip/Instrument", false),
+        (&mut v.follow_stack, "Segui pila di tracce", "Follow Track Stacks", true),
+        (&mut v.follow_hide, "Segui opzione Nascondi", "Follow Hide", true),
     ];
-    for (b, it, en) in rows {
-        if m.check(true, *b, tx(it, en), "") {
+    for (b, it, en, enabled) in rows {
+        if m.check(enabled, *b, tx(it, en), "") {
             *b = !*b;
         }
     }
@@ -396,9 +378,11 @@ pub fn view_mb(app: &mut SonoraApp, m: &mut crate::menumodel::Mb) {
         }
     });
     m.sub(true, tx("Componenti channel strip MIDI", "MIDI Channel Strip Components"), |m| {
+        // Assegna 3…5: nessun controllo nel modello della strip MIDI di Sonora (solo Rev = Assegna
+        // 1 e Chor = Assegna 2): disattivati.
         for (k, (it, en)) in MIDI_COMPONENTS.iter().enumerate() {
             let on = app.mixer_vopt.midi_comp[k];
-            if m.check(true, on, tx(it, en), "") {
+            if m.check(k < 5, on, tx(it, en), "") {
                 app.mixer_vopt.midi_comp[k] = !on;
             }
         }
@@ -468,20 +452,55 @@ mod tests {
     #[test]
     fn menu_vista_e_opzioni_del_mixer_come_logic() {
         let mut app = base_app();
-        for name in ["mixer_Vista", "finestra_mixer_Vista"] {
+        // Sessione 27: letture della 13 a menu aperto (18/12), uguali per area editor e finestra.
+        for name in ["mixer_Vista_aperto", "finestra_mixer_Vista_aperto"] {
             let mut m = Mb::rec();
             super::view_mb(&mut app, &mut m);
             // «Collega superfici di controllo» e «Barre delle superfici di controllo»: sul Mac
             // dell'audit erano accesi (impostazioni delle superfici di controllo di quel Mac); in
             // Sonora sono impostazioni delle superfici, spente finché non se ne configura una.
-            let ex = Exc { mark: vec![" > Collega superfici di controllo", " > Componenti della channel strip > Barre delle superfici di controllo"], ..none() };
+            let mut ex = Exc { mark: vec![" > Collega superfici di controllo", " > Componenti della channel strip > Barre delle superfici di controllo"], ..none() };
+            // Sessione 28: voci senza effetto possibile in Sonora, disattivate (vedi view_mb).
+            ex.en.extend([" > Altre tracce", " > Tutte le tracce con la stessa channel strip/strumento", " > Componenti channel strip MIDI > Assegna 3", " > Componenti channel strip MIDI > Assegna 4", " > Componenti channel strip MIDI > Assegna 5"]);
             check(name, diff_local(name, &m.rec, &ex));
         }
-        for name in ["mixer_Opzioni", "finestra_mixer_Opzioni"] {
+        for name in ["mixer_Opzioni_aperto", "finestra_mixer_Opzioni_aperto"] {
             let mut m = Mb::rec();
             super::options_mb(&mut app, &mut m);
             check(name, diff_local(name, &m.rec, &none()));
         }
+        // Modifica (riscritto con `Mb` nella sessione 27). Il progetto dell'audit aveva passi da
+        // annullare/ripristinare e Basic Vocals selezionata; in Sonora Taglia/Copia agiscono sulla
+        // channel strip selezionata (Logic: sul plug-in selezionato, nessuno nel dump).
+        let mut app2 = base_app();
+        app2.selected_track = None;
+        for name in ["mixer_Modifica_aperto", "finestra_mixer_Modifica_aperto"] {
+            let mut m = Mb::rec();
+            super::edit_mb(&mut app2, &mut m);
+            let mut ex = none();
+            ex.en.extend([" > Annulla …", " > Ripristina …", " > Elimina cronologia annullamenti", " > Elimina"]);
+            // Audio 1 è l'unica strip: «Seleziona channel strip audio» la selezionerebbe già.
+            ex.en.extend([" > Seleziona channel strip audio"]);
+            check(name, diff_local(name, &m.rec, &ex));
+        }
+        // Tasti che la 13 non mostra più nel menu ma ha fra i comandi da tastiera: ⇧D, ⇧I, ⇧G.
+        let ctx = eframe::egui::Context::default();
+        let mut a3 = base_app();
+        a3.new_track_below(engine::InstrumentKind::Synth);
+        let ids: Vec<u64> = a3.project.tracks.iter().map(|t| t.id).collect();
+        a3.track_sel = vec![ids[0]];
+        let mut m = Mb::key("Shift+I".into(), ctx.clone());
+        super::edit_mb(&mut a3, &mut m);
+        assert!(m.hit);
+        assert_eq!(a3.track_sel, vec![ids[1]]);
+        let mut m = Mb::key("Shift+D".into(), ctx.clone());
+        super::edit_mb(&mut a3, &mut m);
+        assert!(m.hit && a3.track_sel.is_empty());
+        let ga = a3.project.settings.groups_active;
+        let mut m = Mb::key("Shift+G".into(), ctx);
+        super::options_mb(&mut a3, &mut m);
+        assert!(m.hit);
+        assert_ne!(a3.project.settings.groups_active, ga);
         // Comportamento: componenti, Fader lunghi e Scorri fino a.
         let pick = |app: &mut crate::app::SonoraApp, path: &[&str]| {
             let mut m = Mb::pick(path);
@@ -500,5 +519,52 @@ mod tests {
         let n = crate::mixer::visible_strips(&app).len();
         pick(&mut app, &["Canali con solo mandate"]);
         assert!(crate::mixer::visible_strips(&app).len() < n);
+    }
+
+    /// Sessione 28: Vista ▸ Tracce cartella mostra la strip della cartella nella vista Tracce; senza
+    /// l'opzione la cartella non ha strip. Muto della cartella = muto del contenuto (motore).
+    #[test]
+    fn strip_delle_cartelle_nel_mixer() {
+        let mut app = base_app();
+        // Due tracce di strumento con una regione MIDI ciascuna: la cartella ne contiene due
+        // (con una sola corsia `pack_folder` non crea una traccia cartella).
+        app.new_track_below(engine::InstrumentKind::Synth);
+        let a = app.selected_track.unwrap();
+        app.new_track_below(engine::InstrumentKind::Synth);
+        let b = app.selected_track.unwrap();
+        let tpb = app.project.ticks_per_bar();
+        app.create_region(a, 0, tpb);
+        app.create_region(b, 0, tpb);
+        let regs: Vec<u64> = app.project.tracks.iter().filter(|t| t.id == a || t.id == b).flat_map(|t| t.regions.iter().map(|r| r.id)).collect();
+        assert_eq!(regs.len(), 2);
+        let (host, _) = app.project.pack_folder(&regs).unwrap();
+        app.mixer_view = 1;
+        let fi = app.project.tracks.iter().position(|t| t.id == host).unwrap();
+        assert!(app.project.tracks[fi].folder);
+        assert!(crate::mixer::visible_strips(&app).contains(&crate::mixer::Strip::Track(fi)));
+        app.mixer_vopt.folders = false;
+        assert!(!crate::mixer::visible_strips(&app).contains(&crate::mixer::Strip::Track(fi)));
+        // Il muto della strip della cartella spegne le corsie virtuali del contenuto.
+        app.project.tracks[fi].mute = true;
+        let pv = app.project.playback_view();
+        let virt: Vec<&engine::Track> = pv.tracks.iter().filter(|t| t.id >= 1 << 62).collect();
+        assert!(!virt.is_empty() && virt.iter().all(|t| t.mute));
+        // Le voci senza effetto sono disattivate.
+        let mut m = Mb::rec();
+        super::view_mb(&mut app, &mut m);
+        fn off(n: &[crate::menumodel::Node], out: &mut Vec<String>) {
+            for e in n {
+                if !e.enabled {
+                    out.push(e.title.clone());
+                }
+                if let Some(s) = &e.sub {
+                    off(s, out);
+                }
+            }
+        }
+        let mut dis = Vec::new();
+        off(&m.rec, &mut dis);
+        assert!(dis.iter().any(|t| t == "Altre tracce"), "{dis:?}");
+        assert!(dis.iter().any(|t| t == "Assegna 3"), "{dis:?}");
     }
 }

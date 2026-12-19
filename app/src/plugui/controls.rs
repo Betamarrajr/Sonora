@@ -67,11 +67,25 @@ fn hidden_mono() -> bool {
 
 /// Altezza massima della vista Controlli di Logic (contenuto sotto i 90 pt di intestazione).
 pub fn max_height(kind: u8) -> f32 {
-    if kind == engine::audiofx::K_TAPE_DELAY { 762.0 - 90.0 } else { 822.0 - 90.0 }
+    // Logic 13: vista Controlli del Compressor 430 × 931 con 102 pt d'intestazione
+    // (plugin_params/Compressor_circuiti.json; 12.3: 430 × 822 con 90).
+    if kind == engine::audiofx::K_TAPE_DELAY {
+        762.0 - 90.0
+    } else if kind == engine::audiofx::K_COMPRESSOR {
+        931.0 - 102.0
+    } else {
+        822.0 - 90.0
+    }
 }
 
 /// Vero se il parametro è disattivato nello stato attuale (come in Logic).
 pub fn disabled(kind: u8, fx: &AudioFx, p: &LParam) -> bool {
+    // Logic 13 (plugin_params/Compressor_circuiti.json): i parametri che il circuito non usa
+    // restano nella vista Controlli ma disattivati; Peak/RMS solo in Platinum Digital, Knee non in
+    // Studio VCA/Studio FET/Classic VCA, Attack/Release/Auto Release non in Classic VCA.
+    if kind == engine::audiofx::K_COMPRESSOR && !super::comp::circuit_uses(fx.get_param(0).unwrap_or(0.0).round() as u8, p.name) {
+        return true;
+    }
     if kind == engine::audiofx::K_COMPRESSOR && p.name == "Gain" {
         // Gain del filtro: solo con il filtro acceso e i modi con guadagno (Par EQ, Hi Shelf).
         let st = fx.get_param(15).unwrap_or(0.0);
@@ -173,7 +187,7 @@ fn body_rows(ui: &mut Ui, kind: u8, fx: &mut AudioFx, name: &str, gr: f32, top: 
         pt.text(pos2(o.x + 215.0, o.y + TITLE_Y), Align2::CENTER_CENTER, name, FontId::proportional(19.0), Color32::from_gray(0xf2));
     }
     let mut y = FIRST_Y;
-    let salt = Id::new(("logic_controls", kind));
+    let salt = Id::unique(("logic_controls", kind));
     for (k, p) in table.iter().enumerate() {
         if is_tape(table) && p.name == "Spread" && hidden_mono() {
             continue;
@@ -204,6 +218,16 @@ fn body_rows(ui: &mut Ui, kind: u8, fx: &mut AudioFx, name: &str, gr: f32, top: 
         pt.text(pos2(o.x + LABEL_R, cy), Align2::RIGHT_CENTER, format!("{}:", p.name), FontId::proportional(13.0), LABEL);
         let cur = logicpar::step(fx, p);
         let mut new = cur;
+        // Compressor: fuori da Platinum Digital Peak/RMS è un campo disattivato fisso «RMS» (il
+        // valore memorizzato non cambia).
+        if off && kind == engine::audiofx::K_COMPRESSOR && p.name == "Peak/RMS" {
+            // PNG controlli_StudioVCA: campo largo quanto i menu.
+            let fr = Rect::from_min_size(pos2(o.x + FIELD_X, cy - FIELD_H / 2.0), vec2(MENU_W, FIELD_H));
+            field_bg(&pt, fr);
+            pt.text(fr.center(), Align2::CENTER_CENTER, "RMS", bold(13.0), DIM);
+            y += ROW;
+            continue;
+        }
         match p.kind {
             // Cursore a due stati (Mono Maker «Off»/«On»): campo largo come nel PNG, clic = cambia.
             LKind::Slider if p.steps() == 2 => {
@@ -225,7 +249,7 @@ fn body_rows(ui: &mut Ui, kind: u8, fx: &mut AudioFx, name: &str, gr: f32, top: 
                 let editing = ui.data(|d| d.get_temp::<String>(edit_id));
                 if let Some(mut s) = editing {
                     let fresh = ui.data(|d| d.get_temp::<bool>(edit_id.with("new"))).unwrap_or(false);
-                    let te = ui.put(fr.shrink2(vec2(14.0, 1.0)), egui::TextEdit::singleline(&mut s).id(edit_id.with("te")).font(bold(13.0)).horizontal_align(egui::Align::Center).frame(egui::Frame::NONE).text_color(VALUE));
+                    let te = ui.put(fr.shrink2(vec2(14.0, 1.0)), egui::TextEdit::singleline(&mut s).id(edit_id.with("te")).font(bold(13.0)).align(egui::Align2::CENTER_TOP).frame(egui::Frame::NONE).text_color(VALUE));
                     te.request_focus();
                     if fresh {
                         super::comp::select_all(ui, edit_id.with("te"), &s);

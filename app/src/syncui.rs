@@ -255,45 +255,6 @@ pub fn open_midi_sync_prefs(app: &mut SonoraApp, ctx: &egui::Context) {
     app.prefswin.open_at(crate::prefswin::Tab::Midi, 2);
 }
 
-/// Impostazioni MIDI ▸ Sincronizzazione (dell'app).
-pub fn midi_prefs_tab(app: &mut SonoraApp, ui: &mut Ui) {
-    let mut q = app.sync.prefs.clone();
-    egui::Grid::new("midi_sync_prefs").num_columns(2).show(ui, |ui| {
-        ui.label(tx("Tutte le uscite MIDI: ritardo", "All MIDI Output: Delay"));
-        ui.add(egui::Slider::new(&mut q.out_delay_ms, -200.0..=200.0).suffix(" ms").fixed_decimals(1));
-        ui.end_row();
-        ui.label(tx("Ritardo di aggancio MTC", "MTC Pickup Delay"));
-        ui.add(egui::Slider::new(&mut q.mtc_pickup_frames, 0..=120).suffix(tx(" fotogrammi", " frames")));
-        ui.end_row();
-        ui.label(tx("Ritarda trasmissione MTC di", "Delay MTC Transmission By"));
-        ui.add(egui::Slider::new(&mut q.mtc_delay_ms, -200.0..=200.0).suffix(" ms").fixed_decimals(1));
-        ui.end_row();
-        for (label, v) in [(tx("ID uscita (trasporto)", "Output ID (Transport)"), &mut q.mmc_out_id), (tx("ID ingresso (trasporto)", "Input ID (Transport)"), &mut q.mmc_in_id)] {
-            ui.label(label);
-            ui.horizontal(|ui| {
-                let mut all = v.is_none();
-                if crate::theme::check_box(ui, &mut all, tx("Tutti", "All")).changed() {
-                    *v = if all { None } else { Some(0) };
-                }
-                if let Some(id) = v.as_mut() {
-                    ui.add(egui::DragValue::new(id).range(0..=126));
-                }
-            });
-            ui.end_row();
-        }
-    });
-    crate::theme::check_box(ui, &mut q.locate_double_stop, tx("Trasmetti comandi Locate premendo Stop due volte", "Transmit Locate Commands When: Pressing Stop twice"));
-    if crate::theme::btn(ui, tx("Impostazioni progetto MIDI Sync…", "MIDI Sync Project Settings…")).clicked() {
-        app.pm.settings = true;
-        app.pm.settings_tab = 5;
-        ui.data_mut(|d| d.insert_temp(egui::Id::unique("sync_settings_sub"), 2u8));
-    }
-    if q != app.sync.prefs {
-        crate::settings::set_midi_sync_prefs(&q);
-        app.sync.prefs = q;
-    }
-}
-
 /// Menu (clic destro) del pulsante Sync della barra di controllo.
 pub fn sync_button_menu(app: &mut SonoraApp, ui: &mut Ui) {
     let s = app.project.sync.clone();

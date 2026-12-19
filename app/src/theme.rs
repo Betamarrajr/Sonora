@@ -51,8 +51,6 @@ pub const SLIDER_KNOB_EDGE: Color32 = Color32::from_gray(60);
 pub const METER_YELLOW: Color32 = Color32::from_rgb(0xc8, 0xaa, 0x61);
 pub const METER_RED: Color32 = Color32::from_rgb(0xc7, 0x2f, 0x25);
 
-/// Sfondo di uno slot plug-in del mixer (come in Logic).
-pub const SLOT: Color32 = Color32::from_rgb(0x39, 0x37, 0x3c);
 /// Slot dello strumento (verde, come in Logic).
 pub const SLOT_INSTRUMENT: Color32 = Color32::from_rgb(0x3d, 0x9a, 0x52);
 /// Slot di un effetto audio (blu, come in Logic).
@@ -72,13 +70,6 @@ pub const DB_FIELD: Color32 = Color32::from_rgb(0x17, 0x17, 0x17);
 pub const AUTO_READ_TEXT: Color32 = Color32::from_rgb(0x6f, 0xe0, 0x7c);
 /// Fader: guida, cappuccio (metà alta più chiara) e bordo.
 pub const FADER_TRACK: Color32 = Color32::from_rgb(0x38, 0x38, 0x38);
-pub const FADER_CAP: Color32 = Color32::from_rgb(0xa4, 0xa4, 0xa6);
-pub const FADER_CAP_TOP: Color32 = Color32::from_rgb(0xcc, 0xcc, 0xce);
-pub const FADER_CAP_EDGE: Color32 = Color32::from_rgb(0x44, 0x44, 0x46);
-/// Manopola del panning: anello, disco e tacca.
-pub const KNOB_RING: Color32 = Color32::from_rgb(0x46, 0x46, 0x48);
-pub const KNOB_FACE: Color32 = Color32::from_rgb(0x8e, 0x8e, 0x90);
-pub const KNOB_MARK: Color32 = Color32::from_rgb(0xf0, 0xf0, 0xf0);
 /// Slot di un effetto con la finestra aperta (blu più chiaro, S4 B-063).
 pub const SLOT_FX_OPEN: Color32 = Color32::from_rgb(0x4a, 0x8f, 0xe0);
 /// Sfondo del mixer e degli editor (più scuro dei pannelli).
@@ -119,8 +110,6 @@ pub fn mac_menu_visuals(v: &mut egui::Visuals) {
 pub const MENU_BG: Color32 = Color32::from_rgb(0x14, 0x14, 0x14);
 pub const MENU_BORDER: Color32 = Color32::from_rgb(0x59, 0x59, 0x59);
 pub const MENU_SEP: Color32 = Color32::from_rgb(0x35, 0x35, 0x35);
-pub const MENU_TEXT: Color32 = Color32::from_rgb(0xdb, 0xdb, 0xdb);
-pub const MENU_TEXT_DIS: Color32 = Color32::from_rgb(0x4e, 0x4e, 0x4e);
 /// Controlli a pillola (menu locali, menu a comparsa della barra dell'area tracce).
 pub const WIDGET_BG: Color32 = Color32::from_rgb(0x36, 0x36, 0x36);
 /// Pulsante acceso blu di Logic 13 (Allinea, Segui testina, vista Tracce).
@@ -142,10 +131,6 @@ pub const EDITOR_BG: Color32 = Color32::from_rgb(0x22, 0x22, 0x22);
 pub const PR_ROW: Color32 = Color32::from_rgb(0x2c, 0x2c, 0x2c);
 /// Riga del piano roll (tasti neri).
 pub const PR_ROW_ALT: Color32 = Color32::from_rgb(0x22, 0x22, 0x22);
-/// Tasto bianco della tastiera del piano roll.
-pub const KEY_WHITE: Color32 = Color32::from_rgb(0xdc, 0xdc, 0xde);
-/// Tasto nero della tastiera del piano roll.
-pub const KEY_BLACK: Color32 = Color32::from_rgb(0x1c, 0x1c, 0x1e);
 
 pub fn track_color(c: [u8; 3]) -> Color32 {
     Color32::from_rgb(c[0], c[1], c[2])
@@ -256,6 +241,140 @@ pub fn check_atom<'a>(on: bool) -> egui::Atom<'a> {
 }
 
 /// Contenuto di una voce di menu: colonna della spunta più il testo.
+/// Icone dei menu locali Modifica della 13 (PNG `screenshot/menu_aperti/*_Modifica.png`,
+/// `area_tracce_menu_locale_Modifica_base.png`, `pianoroll_menu_locale_Modifica_aperto.png`):
+/// Annulla ↶, Ripristina ↷, Taglia (forbici), Copia (due fogli), Incolla (appunti), Elimina
+/// (cestino), Seleziona tutto (riquadro). Disegnate col painter nella colonna della spunta.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MenuIcon {
+    Undo,
+    Redo,
+    Cut,
+    Copy,
+    Paste,
+    Delete,
+    SelectAll,
+}
+
+thread_local! {
+    static MENU_ICONS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Accende le icone per le voci disegnate finché la guardia è viva (menu locali Modifica).
+pub struct MenuIconsOn(bool);
+impl MenuIconsOn {
+    pub fn new(on: bool) -> Self {
+        MenuIconsOn(MENU_ICONS.with(|c| c.replace(on)))
+    }
+}
+impl Drop for MenuIconsOn {
+    fn drop(&mut self) {
+        MENU_ICONS.with(|c| c.set(self.0));
+    }
+}
+
+/// Icona della voce `label` (solo con le icone accese). «Annulla/Ripristina mixer» e
+/// «… channel strip selezionate» non hanno l'icona nella 13.
+pub fn menu_icon_for(label: &str) -> Option<MenuIcon> {
+    if !MENU_ICONS.with(|c| c.get()) {
+        return None;
+    }
+    let (it_u, en_u) = ("Annulla", "Undo");
+    let (it_r, en_r) = ("Ripristina", "Redo");
+    let plain = |l: &str| !l.contains("mixer") && !l.contains("Mixer") && !l.contains("selezionate") && !l.contains("Selected");
+    let starts = |l: &str, a: &str| l == a || l.starts_with(&format!("{a} "));
+    Some(match label {
+        "Taglia" | "Cut" => MenuIcon::Cut,
+        "Copia" | "Copy" => MenuIcon::Copy,
+        "Incolla" | "Paste" => MenuIcon::Paste,
+        "Elimina" | "Delete" => MenuIcon::Delete,
+        "Seleziona tutto" | "Select All" => MenuIcon::SelectAll,
+        "Impossibile annullare" | "Can’t Undo" => MenuIcon::Undo,
+        "Impossibile ripristinare" | "Can’t Redo" => MenuIcon::Redo,
+        l if (starts(l, it_u) || starts(l, en_u)) && plain(l) => MenuIcon::Undo,
+        l if (starts(l, it_r) || starts(l, en_r)) && plain(l) => MenuIcon::Redo,
+        _ => return None,
+    })
+}
+
+/// Disegna l'icona `ic` centrata in `c` (circa 10×10 pt, la larghezza della colonna della spunta).
+pub fn paint_menu_icon(p: &egui::Painter, c: egui::Pos2, ic: MenuIcon, col: Color32) {
+    use egui::{vec2, Shape};
+    let s = Stroke::new(1.1, col);
+    // Coordinate in una griglia ±5, ridotte a ±4 per stare nella colonna.
+    let k = 0.8;
+    let q = |x: f32, y: f32| c + vec2(x * k, y * k);
+    match ic {
+        MenuIcon::Undo | MenuIcon::Redo => {
+            // Inversione a U (PNG della 13): punta in alto a sinistra (Annulla) o a destra
+            // (Ripristina), tratto orizzontale, curva verso il basso e ritorno.
+            let m = if ic == MenuIcon::Undo { 1.0 } else { -1.0 };
+            let mut pts = vec![q(-4.5 * m, -2.5), q(1.0 * m, -2.5)];
+            for i in 1..=10 {
+                let a = (-90.0f32 + 180.0 * i as f32 / 10.0).to_radians();
+                pts.push(q((1.0 + 3.0 * a.cos()) * m, 0.5 + 3.0 * a.sin()));
+            }
+            pts.push(q(-2.0 * m, 3.5));
+            p.add(Shape::line(pts, s));
+            p.line_segment([q(-4.5 * m, -2.5), q(-2.2 * m, -4.8)], s);
+            p.line_segment([q(-4.5 * m, -2.5), q(-2.2 * m, -0.2)], s);
+        }
+        MenuIcon::Cut => {
+            // Forbici: anelli a sinistra, lame incrociate verso destra.
+            p.circle_stroke(q(-3.6, -2.6), 1.8 * k, s);
+            p.circle_stroke(q(-3.6, 2.6), 1.8 * k, s);
+            p.line_segment([q(-2.2, -1.6), q(5.0, 2.8)], s);
+            p.line_segment([q(-2.2, 1.6), q(5.0, -2.8)], s);
+        }
+        MenuIcon::Copy => {
+            let back = egui::Rect::from_min_max(q(-4.5, -5.0), q(2.0, 2.5));
+            let front = egui::Rect::from_min_max(q(-2.0, -2.5), q(4.5, 5.0));
+            p.rect_stroke(back, 1.2, s, egui::StrokeKind::Middle);
+            p.rect_filled(front, 1.2, Color32::from_rgb(0x1e, 0x1e, 0x1e));
+            p.rect_stroke(front, 1.2, s, egui::StrokeKind::Middle);
+        }
+        MenuIcon::Paste => {
+            let board = egui::Rect::from_min_max(q(-4.5, -4.0), q(4.5, 5.0));
+            p.rect_stroke(board, 1.2, s, egui::StrokeKind::Middle);
+            p.rect_filled(egui::Rect::from_min_max(q(-2.0, -5.5), q(2.0, -3.0)), 0.8, col);
+            p.line_segment([q(-2.0, 0.0), q(2.5, 0.0)], Stroke::new(1.0, col));
+            p.line_segment([q(-2.0, 2.5), q(2.5, 2.5)], Stroke::new(1.0, col));
+        }
+        MenuIcon::Delete => {
+            // Cestino: coperchio, maniglia, corpo e due righe.
+            p.line_segment([q(-4.8, -3.5), q(4.8, -3.5)], s);
+            p.line_segment([q(-1.6, -5.2), q(1.6, -5.2)], s);
+            p.add(Shape::line(vec![q(-3.6, -3.0), q(-2.9, 5.0), q(2.9, 5.0), q(3.6, -3.0)], s));
+            p.line_segment([q(-1.0, -1.0), q(-1.0, 3.2)], Stroke::new(1.0, col));
+            p.line_segment([q(1.0, -1.0), q(1.0, 3.2)], Stroke::new(1.0, col));
+        }
+        MenuIcon::SelectAll => {
+            let r = egui::Rect::from_min_max(q(-5.0, -4.0), q(5.0, 4.0));
+            p.rect_stroke(r, 1.2, s, egui::StrokeKind::Middle);
+            p.rect_filled(egui::Rect::from_min_max(q(-2.5, -1.5), q(2.5, 1.5)), 0.5, col);
+        }
+    }
+}
+
+/// Colonna della spunta con l'icona della voce (se le icone sono accese) o il ✓.
+pub fn menu_atoms_label<'a>(on: bool, label: &'a str) -> egui::Atoms<'a> {
+    match menu_icon_for(label).filter(|_| !on) {
+        Some(ic) => {
+            let mut a = egui::IntoAtoms::into_atoms(label);
+            a.push_left(egui::Atom::paint(egui::vec2(MENU_CHECK_W, 10.0), move |ui, at| {
+                paint_menu_icon(ui.painter(), at.rect.center() + egui::vec2(0.0, 0.5), ic, at.fallback_text_color);
+            }));
+            a
+        }
+        None => menu_atoms(on, label),
+    }
+}
+
+/// `btnw` per una voce di testo: con le icone accese mostra l'icona della 13.
+pub fn btnw_label<'a>(ui: &egui::Ui, label: &'a str) -> egui::Button<'a> {
+    if in_menu(ui) { egui::Button::new(menu_atoms_label(false, label)) } else { egui::Button::new(label) }
+}
+
 pub fn menu_atoms<'a>(on: bool, atoms: impl egui::IntoAtoms<'a>) -> egui::Atoms<'a> {
     let mut a = atoms.into_atoms();
     a.push_left(check_atom(on));

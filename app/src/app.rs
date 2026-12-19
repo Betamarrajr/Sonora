@@ -44,8 +44,6 @@ impl DragMode {
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Grid {
-    /// Aggancio disattivato (Ctrl+G).
-    Off,
     Bar,
     Quarter,
     Eighth,
@@ -57,7 +55,6 @@ impl Grid {
     pub const ALL: [Grid; 5] = [Grid::Bar, Grid::Quarter, Grid::Eighth, Grid::Sixteenth, Grid::ThirtySecond];
     pub fn ticks(self, ticks_per_bar: u64) -> u64 {
         match self {
-            Grid::Off => 1,
             Grid::Bar => ticks_per_bar,
             Grid::Quarter => PPQ,
             Grid::Eighth => PPQ / 2,
@@ -67,7 +64,6 @@ impl Grid {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Grid::Off => tx("Non attivo", "Off"),
             Grid::Bar => tx("Misura", "Bar"),
             Grid::Quarter => "1/4",
             Grid::Eighth => "1/8",
@@ -511,8 +507,6 @@ pub struct SonoraApp {
     pub pending_bounce: Option<u64>,
     /// Editor audio in basso: 0 = Traccia, 1 = Flex Pitch, 2 = File.
     pub audio_editor_mode: u8,
-    /// Nota selezionata nel Flex Pitch: (file, inizio).
-    pub flex_note_sel: Option<(u64, u64)>,
     /// Selezione nell'editor del file audio: (file, inizio, fine) in campioni.
     pub file_sel: Option<(u64, usize, usize)>,
     /// Editor file audio: unità del righello (0 campioni, 1 min:sec:ms, 2 SMPTE, 3 misure/battiti),
@@ -578,7 +572,6 @@ pub struct SonoraApp {
     /// Editor Session Player: scheda (Principale, Dettagli, Manuale), corsia accordi, appunti dei
     /// parametri e "Mantieni le impostazioni quando cambi stile".
     pub sp_tab: u8,
-    pub sp_show_chords: bool,
     pub sp_clipboard: Option<engine::model::SessionPlayerParams>,
     pub sp_keep_settings: bool,
     /// Editor Session Player: strumenti «Clic sinistro»/«Comando-clic» (AX: Puntatore, Matita),
@@ -792,8 +785,6 @@ pub struct SonoraApp {
     pub show_smart_tempo: bool,
     /// Finestra "Operazioni sul ritmo" aperta.
     pub show_tempo_ops: bool,
-    /// Operazioni sul ritmo: valori correnti.
-    pub tempo_op_mode: u8,
     pub tempo_ops: Option<crate::tempoops::TempoOps>,
     /// Set di trasformazioni creati dall'utente (finestra Trasforma).
     pub transform_sets: Vec<crate::midixform::TransformSet>,
@@ -856,7 +847,6 @@ pub struct SonoraApp {
     pub smart_graph_clip: Option<Vec<(f32, f32)>>,
     pub tempo_op_bpm: f64,
     pub tempo_op_bpm_to: f64,
-    pub tempo_op_scale: f64,
     /// Punto del tempo trascinato nell'editor Ritmo smart.
     pub st_drag: Option<usize>,
     /// Traccia Beat Mapping visibile.
@@ -910,30 +900,10 @@ pub struct SonoraApp {
     pub show_print: bool,
     /// Finestra esportazione MusicXML.
     pub show_musicxml_export: bool,
-    /// Export selezione come audio.
-    pub show_export_sel_audio: bool,
-    /// Export progetto come AAF.
-    pub show_export_aaf: bool,
     /// Export progetto come FCPXML.
     pub show_export_fcpxml: bool,
     /// Import MusicXML.
     pub show_import_musicxml: bool,
-    /// Condivisione: esporta su disco.
-    pub show_share_disk: bool,
-    /// Condivisione: formato (0=WAV, 1=AIFF, 2=MP3, 3=FLAC).
-    pub share_format: u8,
-    /// Condivisione: bit depth.
-    pub share_bits: u16,
-    /// Condivisione: nome del file.
-    pub share_name: String,
-    /// Condivisione: qualità MP3 (0=128, 1=192, 2=256, 3=320).
-    pub share_mp3_quality: u8,
-    /// Condivisione: normalizza.
-    pub share_normalize: bool,
-    /// Export: includi file audio.
-    pub share_include_audio: bool,
-    /// Export: includi automazione.
-    pub share_include_auto: bool,
     /// Import MusicXML: percorso file.
     pub share_import_path: String,
     /// Import MusicXML: sostituisci contenuto.
@@ -1196,7 +1166,6 @@ impl SonoraApp {
             file_amp_values: false,
             file_op: None,
             file_backup: None,
-            flex_note_sel: None,
             file_sel: None,
             plugin_win: None,
             plugin_win_rect: None,
@@ -1238,7 +1207,6 @@ impl SonoraApp {
             sp_fingerprints: Default::default(),
             sp_last_sel: None,
             sp_tab: 0,
-            sp_show_chords: false,
             sp_clipboard: None,
             sp_keep_settings: false,
             sp_tools: (Tool::Pointer, Tool::Pencil),
@@ -1344,7 +1312,8 @@ impl SonoraApp {
             px_per_beat: std::env::var("SONORA_PX_PER_BEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(12.0),
             scroll_x: 0.0,
             track_height: 65.0, // AX: traccia 162…227
-            pr_px_per_beat: 90.0,
+            // SONORA_PR_PX_PER_BEAT: solo per le prove a schermo (zoom del PNG della 13, 197 pt per misura).
+            pr_px_per_beat: std::env::var("SONORA_PR_PX_PER_BEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(90.0),
             pr_scroll_x: 0.0,
             pr_key_height: 13.0,
             musical_typing: false,
@@ -1376,7 +1345,6 @@ impl SonoraApp {
             show_midi_settings: false,
             show_smart_tempo: false,
             show_tempo_ops: false,
-            tempo_op_mode: 0,
             tempo_ops: None,
             transform_sets: Vec::new(),
             se_set: 0,
@@ -1424,7 +1392,6 @@ impl SonoraApp {
             smart_graph_clip: None,
             tempo_op_bpm: 120.0,
             tempo_op_bpm_to: 120.0,
-            tempo_op_scale: 1.0,
             st_drag: None,
             show_beat_map: false,
             show_score_editor: false,
@@ -1454,18 +1421,8 @@ impl SonoraApp {
             score_set_sel: None,
             show_print: false,
             show_musicxml_export: false,
-            show_export_sel_audio: false,
-            show_export_aaf: false,
             show_export_fcpxml: false,
             show_import_musicxml: false,
-            show_share_disk: false,
-            share_format: 0,
-            share_bits: 24,
-            share_name: String::new(),
-            share_mp3_quality: 3,
-            share_normalize: false,
-            share_include_audio: true,
-            share_include_auto: true,
             share_import_path: String::new(),
             share_import_replace: false,
             global_config: false,
@@ -2079,15 +2036,6 @@ impl SonoraApp {
         self.plugins.close_all_editors();
     }
 
-    /// Posizione per riaprire la finestra del plug-in dov'era (solo al primo disegno).
-    pub fn plugin_win_pos(&self) -> Option<[f32; 2]> {
-        if self.plugin_win_fresh {
-            self.plugin_win_rect.map(|r| [r.left(), r.top()])
-        } else {
-            None
-        }
-    }
-
     pub fn seek(&mut self, tick: u64) {
         self.audio.send(Command::Seek(tick));
         self.reveal_playhead = true;
@@ -2223,15 +2171,6 @@ impl SonoraApp {
     }
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty()
-    }
-
-    /// Salva lo stato attuale del mixer nella pila mixer_undo.
-    pub fn push_mixer_undo(&mut self) {
-        self.mixer_undo.push(MixerSnapshot::capture(&self.project));
-        if self.mixer_undo.len() > 50 {
-            self.mixer_undo.remove(0);
-        }
-        self.mixer_redo.clear();
     }
 
     pub fn mixer_undo(&mut self) {
@@ -2467,12 +2406,6 @@ impl SonoraApp {
         self.status = tx("Cartella take appiattita e unita", "Take folder flattened and merged").into();
     }
 
-    pub fn unpack_takes(&mut self, rid: u64) {
-        let n = self.project.unpack_take_folder(rid).len();
-        self.fix_selection();
-        self.status = engine::tf!("{n} take spostate su nuove tracce", "{n} takes moved to new tracks");
-    }
-
     /// Unisce regioni audio: le parti vengono mixate in un nuovo file (come "Unisci" di Logic).
     fn glue_audio(&mut self, track: u64, ids: Vec<u64>) {
         let Some(t) = self.project.track(track).cloned() else { return };
@@ -2521,59 +2454,6 @@ impl SonoraApp {
         self.project.refresh_audio_lengths();
         self.select_region(track, gid);
         self.status = tx("Regioni audio unite in un nuovo file", "Audio regions joined into a new file").into();
-    }
-
-    /// Dissolvenza incrociata tra una regione audio e quella adiacente sulla stessa traccia.
-    pub fn crossfade(&mut self, rid: u64) {
-        const XF_MS: f64 = 30.0;
-        let Some(track) = self.track_of_region(rid) else { return };
-        let Some(t) = self.project.track(track).cloned() else { return };
-        let Some(r) = t.regions.iter().find(|r| r.id == rid).cloned() else { return };
-        // La regione adiacente: quella che inizia dove finisce questa, o che finisce dove inizia.
-        let tol = PPQ / 8;
-        let next = t.regions.iter().filter(|o| o.id != rid && o.audio.is_some()).find(|o| o.start.abs_diff(r.end()) <= tol).cloned();
-        let prev = t.regions.iter().filter(|o| o.id != rid && o.audio.is_some()).find(|o| o.end().abs_diff(r.start) <= tol).cloned();
-        let (a, b) = match (prev, next) {
-            (_, Some(n)) => (r, n),
-            (Some(p), None) => (p, r),
-            _ => {
-                self.status = tx("Nessuna regione audio adiacente su questa traccia", "No adjacent audio region on this track").into();
-                return;
-            }
-        };
-        let (Some(ca), Some(fa)) = (a.audio.clone(), a.audio.as_ref().and_then(|c| self.project.audio_file(c.file)).cloned()) else { return };
-        // A si allunga sotto B (se il file ha materiale), B entra con una dissolvenza.
-        let extra = ((XF_MS / 1000.0) * fa.sample_rate as f64 / ca.stretch).round() as u64;
-        let avail = fa.frames.saturating_sub(ca.offset + ca.frames);
-        let ext = extra.min(avail);
-        if let Some(x) = self.project.track_mut(track) {
-            if let Some(ra) = x.regions.iter_mut().find(|g| g.id == a.id) {
-                if let Some(c) = ra.audio.as_mut() {
-                    c.frames += ext;
-                    c.fade_out_ms = 0.0;
-                }
-            }
-            if let Some(rb) = x.regions.iter_mut().find(|g| g.id == b.id) {
-                if let Some(c) = rb.audio.as_mut() {
-                    c.fade_in_ms = XF_MS as f32;
-                }
-            }
-            // B deve stare sopra A.
-            let ia = x.regions.iter().position(|g| g.id == a.id);
-            let ib = x.regions.iter().position(|g| g.id == b.id);
-            if let (Some(ia), Some(ib)) = (ia, ib) {
-                if ib < ia {
-                    let rb = x.regions.remove(ib);
-                    x.regions.push(rb);
-                }
-            }
-        }
-        self.project.refresh_audio_lengths();
-        self.status = if ext < extra {
-            tx("Dissolvenza incrociata creata (corta: il file finisce prima)", "Crossfade created (short: the file ends earlier)").into()
-        } else {
-            tx("Dissolvenza incrociata creata", "Crossfade created").into()
-        };
     }
 
     /// Clic sull'intestazione di una traccia; con `add` la aggiunge/toglie dalla selezione.
@@ -3370,16 +3250,6 @@ impl SonoraApp {
         });
     }
 
-    pub fn file_new(&mut self) {
-        self.confirm_discard_then(|a| {
-            let mut p = Project::default();
-            p.add_track(InstrumentKind::Drums);
-            p.add_track(InstrumentKind::Synth);
-            a.replace_project(p, None);
-            a.status = tx("Nuovo progetto", "New Project").into();
-        });
-    }
-
     pub fn file_open(&mut self) {
         self.confirm_discard_then(|a| {
             let Some(path) = crate::ctlsurf::file_dialog().add_filter(tx("Progetto Sonora", "Sonora Project"), &["sonora"]).pick_file() else {
@@ -3532,76 +3402,6 @@ impl SonoraApp {
             Ok(frames) => self.status = engine::tf!("Esportati {:.1} s in {}", "Bounced {:.1} s to {}", frames as f32 / 44100.0, path.display()),
             Err(e) => self.status = engine::tf!("Esportazione fallita: {e}", "Bounce failed: {e}"),
         }
-    }
-
-    /// Tracce da esportare: quelle dell'area delle tracce con regioni (non le principali degli stack).
-    fn exportable_tracks(&self) -> Vec<u64> {
-        self.project.tracks.iter().filter(|t| !t.channel_only && t.stack.is_none() && !t.regions.is_empty()).map(|t| t.id).collect()
-    }
-
-    fn safe_name(s: &str) -> String {
-        s.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c }).collect::<String>().trim().to_string()
-    }
-
-    /// Scrive le tracce indicate come WAV nella cartella, una per file, tutte lunghe quanto il progetto.
-    fn export_stems(&mut self, tracks: &[u64], dir: &std::path::Path) {
-        self.plugins.store_states(&mut self.project);
-        self.history_jump = true;
-        let audio = self.pool.render_list(&self.project);
-        let mut ok = 0;
-        let mut last_err = None;
-        for &id in tracks {
-            let Some(name) = self.project.track(id).map(|t| t.name.clone()) else { continue };
-            let (procs, _keep) = self.plugins.offline_processors(&self.project, 44100);
-            let data = engine::render::render_stem(&self.project, id, 44100, 2.0, procs, audio.clone());
-            let path = dir.join(format!("{} - {}.wav", Self::safe_name(&self.project.name), Self::safe_name(&name)));
-            match engine::render::write_wav(&path, &data, 44100) {
-                Ok(()) => ok += 1,
-                Err(e) => last_err = Some(e.to_string()),
-            }
-        }
-        self.status = match last_err {
-            None => engine::tf!("Esportate {ok} tracce in {}", "Exported {ok} tracks to {}", dir.display()),
-            Some(e) => engine::tf!("Esportate {ok} tracce; errore: {e}", "Exported {ok} tracks; error: {e}"),
-        };
-    }
-
-    /// File → Esporta → Traccia come file audio (la traccia selezionata).
-    pub fn export_track_audio(&mut self) {
-        let Some(id) = self.selected_track else {
-            self.status = tx("Seleziona una traccia da esportare", "Select a track to export").into();
-            return;
-        };
-        let name = self.project.track(id).map(|t| t.name.clone()).unwrap_or_default();
-        let Some(mut path) = crate::ctlsurf::file_dialog().add_filter(tx("Audio WAV", "WAV Audio"), &["wav"]).set_file_name(format!("{} - {}.wav", Self::safe_name(&self.project.name), Self::safe_name(&name))).save_file()
-        else {
-            return;
-        };
-        if path.extension().is_none() {
-            path.set_extension("wav");
-        }
-        self.plugins.store_states(&mut self.project);
-        self.history_jump = true;
-        let audio = self.pool.render_list(&self.project);
-        let (procs, _keep) = self.plugins.offline_processors(&self.project, 44100);
-        let data = engine::render::render_stem(&self.project, id, 44100, 2.0, procs, audio);
-        self.status = match engine::render::write_wav(&path, &data, 44100) {
-            Ok(()) => engine::tf!("«{name}» esportata in {}", "“{name}” exported to {}", path.display()),
-            Err(e) => engine::tf!("Esportazione fallita: {e}", "Export failed: {e}"),
-        };
-    }
-
-    /// File → Esporta → Tutte le tracce come file audio (multitraccia per altri programmi).
-    pub fn export_all_tracks(&mut self) {
-        let tracks = self.exportable_tracks();
-        if tracks.is_empty() {
-            self.status = tx("Nessuna traccia con regioni da esportare", "No tracks with regions to export").into();
-            return;
-        }
-        let Some(dir) = crate::ctlsurf::file_dialog().set_title(tx("Cartella per le tracce esportate", "Folder for the exported tracks")).pick_folder() else {
-            return;
-        };
-        self.export_stems(&tracks, &dir);
     }
 
     /// Lo strumento clic sinistro dell'area tracce non è il Puntatore.
@@ -4583,7 +4383,7 @@ impl SonoraApp {
         // nativo (finestra spostata su un altro monitor): leggerla a ogni fotogramma con lo zoom già
         // applicato faceva oscillare la scala.
         let native = ctx.input(|i| i.viewport().native_pixels_per_point).unwrap_or(1.0);
-        let key = egui::Id::new("sonora_ui_zoom_native");
+        let key = egui::Id::unique("sonora_ui_zoom_native");
         let prev: Option<f32> = ctx.data(|d| d.get_temp(key));
         if self.ui_zoom_set && prev.is_some_and(|p| (p - native).abs() < 0.001) {
             return;
@@ -4861,10 +4661,12 @@ impl eframe::App for SonoraApp {
             // Altezze di default dell'AX (finestra 1440×900): mixer da y 237 (663 pt), Piano roll e
             // Partitura da y 571 (329 pt); ogni editor ricorda la sua altezza.
             // Editor Session Player: da y 447 (453 pt, AX 3tracce_editor_SessionPlayer_1440x900).
+            // Logic 13 (AX *_2560x1396, area 118…1427 = 1309 pt): Piano roll, Partitura e Step
+            // sequencer da y 872 (555 pt), editor Session Player da y 773 (654 pt).
             let (pid, frac) = if tab == BottomTab::PianoRoll && self.pr_editor_tab == 2 {
-                ("editor_sp", 453.0 / 813.0)
+                ("editor_sp", 654.0 / 1309.0)
             } else if tab == BottomTab::PianoRoll {
-                ("editor_pr", 329.0 / 813.0)
+                ("editor_pr", 555.0 / 1309.0)
             } else {
                 ("editor", 663.0 / 813.0)
             };

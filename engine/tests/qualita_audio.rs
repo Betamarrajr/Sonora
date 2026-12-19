@@ -337,7 +337,7 @@ fn audit_qualita() {
     let n = 24000;
     let at = 12000;
     let sig = tono(n);
-    let pin = peak(&sig.0).max(peak(&sig.1));
+    let _pin = peak(&sig.0).max(peak(&sig.1));
     let sin_step = step_in(&sig, 0, n);
     let only: Option<u8> = std::env::var("SONORA_QA_KIND").ok().and_then(|s| s.parse().ok());
     let mut rep = String::new();

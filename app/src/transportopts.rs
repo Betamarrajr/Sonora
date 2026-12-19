@@ -165,11 +165,6 @@ pub fn autopunch_menu(app: &mut SonoraApp, ui: &mut egui::Ui) {
     common_items(app, ui);
 }
 
-/// Pulsanti con le sole voci comuni (Registrazione ritmo libera, Accordatore…).
-pub fn plain_menu(app: &mut SonoraApp, ui: &mut egui::Ui) {
-    common_items(app, ui);
-}
-
 pub fn cycle_menu(app: &mut SonoraApp, ui: &mut egui::Ui) {
     if crate::theme::sel_label(ui, app.project.skip_cycle, tx("Salta ciclo", "Skip Cycle")).clicked() {
         app.project.skip_cycle = !app.project.skip_cycle;
@@ -185,21 +180,6 @@ pub fn cycle_menu(app: &mut SonoraApp, ui: &mut egui::Ui) {
         check(ui, &mut o.auto_note, tx("… per selezione di nota", "… by Note Selection"));
     });
     common_items(app, ui);
-}
-
-/// Navigazione ▸ Imposta localizzatori automaticamente ▸ (come in Logic, la voce che li attiva
-/// è in fondo).
-pub fn nav_auto_locators_menu(app: &mut SonoraApp, ui: &mut egui::Ui) {
-    let o = &mut app.topts;
-    let on = o.auto_locators;
-    ui.add_enabled_ui(on, |ui| {
-        check(ui, &mut o.auto_marquee, tx("… per selezione a cornice", "… by Marquee Selection"));
-        check(ui, &mut o.auto_region, tx("… per selezione di regione", "… by Region Selection"));
-        check(ui, &mut o.auto_marker, tx("… per selezione di marcatori/accordi", "… by Marker/Chord Selection"));
-        check(ui, &mut o.auto_note, tx("… per selezione di nota", "… by Note Selection"));
-    });
-    ui.separator();
-    check(ui, &mut o.auto_locators, tx("Imposta localizzatori automaticamente", "Auto Set Locators"));
 }
 
 impl SonoraApp {

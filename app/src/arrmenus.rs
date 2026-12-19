@@ -16,7 +16,7 @@ fn act(ui: &mut Ui, app: &mut SonoraApp, label: &str, a: A) {
 
 fn act_en(ui: &mut Ui, app: &mut SonoraApp, en: bool, label: &str, a: A) {
     let sc = app.keys.text(a);
-    if ui.add_enabled(en, crate::theme::btnw(ui, label).shortcut_text(sc)).clicked() {
+    if ui.add_enabled(en, crate::theme::btnw_label(ui, label).shortcut_text(sc)).clicked() {
         let ctx = ui.ctx().clone();
         app.run_action(&ctx, a);
         ui.close();
@@ -53,13 +53,6 @@ fn later(ui: &mut Ui, label: &str) {
     ui.add_enabled(false, crate::theme::btnw(ui, label));
 }
 
-/// I tre menu locali in cima all'area tracce.
-pub fn local_menus(app: &mut SonoraApp, ui: &mut Ui) {
-    crate::theme::menu_btn(ui, format!("{} ⌄", tx("Modifica", "Edit")), |ui| edit_menu(app, ui));
-    crate::theme::menu_btn(ui, format!("{} ⌄", tx("Funzioni", "Functions")), |ui| functions_menu(app, ui));
-    crate::theme::menu_btn(ui, format!("{} ⌄", tx("Vista", "View")), |ui| view_menu(app, ui));
-}
-
 fn has_sel(app: &SonoraApp) -> bool {
     !app.selected_region_ids().is_empty()
 }
@@ -75,6 +68,9 @@ pub fn sel_midi(app: &SonoraApp) -> bool {
 // ------------------------------------------------------------------ Modifica
 
 pub fn edit_menu(app: &mut SonoraApp, ui: &mut Ui) {
+    // Logic 13: icone di Annulla, Ripristina, Taglia, Copia, Incolla, Elimina
+    // (PNG area_tracce_menu_locale_Modifica_base).
+    let _icons = crate::theme::MenuIconsOn::new(true);
     let has = has_sel(app);
     let clip = app.clipboard.is_some();
     act_en(ui, app, app.can_undo(), tx("Annulla", "Undo"), A::Undo);

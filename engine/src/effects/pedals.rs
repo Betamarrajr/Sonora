@@ -6,7 +6,7 @@
 
 use std::f32::consts::TAU;
 
-use crate::effects::distortion::{Bq, OnePole};
+use crate::effects::distortion::Bq;
 use crate::effects::reverb::{RvCore, RvSettings};
 
 pub const PEDALS: usize = 35;
@@ -69,10 +69,6 @@ impl Svf {
         self.band += f * high;
         self.low += f * self.band;
         (self.low, self.band)
-    }
-    fn reset(&mut self) {
-        self.low = 0.0;
-        self.band = 0.0;
     }
 }
 
@@ -268,7 +264,6 @@ pub struct StompEngine {
     fr: [Bq; 10],
     // filtro prima della saturazione (Hi-Drive Treble, Tube Burner Fat), uno per canale
     pre: [Bq; 2],
-    o: [OnePole; 2],
     svf: [Svf; 2],
     core: RvCore,
     os: Os2,
@@ -298,7 +293,6 @@ impl StompEngine {
             f: [Bq::default(); 10],
             fr: [Bq::default(); 10],
             pre: [Bq::default(); 2],
-            o: [OnePole::default(); 2],
             svf: [Svf::default(); 2],
             core: RvCore::new(sr),
             os: Os2::default(),

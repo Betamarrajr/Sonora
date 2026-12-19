@@ -113,10 +113,10 @@ pub fn window(app: &mut SonoraApp, ctx: &egui::Context) {
     let mut d = data();
     let before = d.clone();
     let mut done = false;
-    let mut st = ctx.data_mut(|m| m.remove_temp::<std::sync::Arc<std::sync::Mutex<MgrUi>>>(egui::Id::new("pmgr_ui"))).unwrap_or_default();
+    let mut st = ctx.data_mut(|m| m.remove_temp::<std::sync::Arc<std::sync::Mutex<MgrUi>>>(egui::Id::unique("pmgr_ui"))).unwrap_or_default();
     {
         let mut s = st.lock().unwrap();
-        egui::Window::new("Plug-In Manager").id(egui::Id::new("pmgr")).open(&mut open).collapsible(false).default_size([1050.0, 500.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new("Plug-In Manager").id(egui::Id::unique("pmgr")).open(&mut open).collapsible(false).default_size([1050.0, 500.0]).resizable(true).show(ctx, |ui| {
             pu::apply_style(ui);
             ui.horizontal(|ui| {
                 if crate::theme::btn(ui, "Restore Default Settings").on_hover_text(tx("Toglie nomi personalizzati, Hide, Ignore e categorie dell'utente", "Removes custom names, Hide, Ignore and user categories")).clicked() {
@@ -162,7 +162,7 @@ pub fn window(app: &mut SonoraApp, ctx: &egui::Context) {
             });
         });
     }
-    ctx.data_mut(|m| m.insert_temp(egui::Id::new("pmgr_ui"), std::mem::take(&mut st)));
+    ctx.data_mut(|m| m.insert_temp(egui::Id::unique("pmgr_ui"), std::mem::take(&mut st)));
     if d != before {
         store(&d);
     }

@@ -720,7 +720,6 @@ fn voice_events(p: &Project, notes: &[(u8, u64, u64, NoteRef)], sd: &StaffDef, b
 
 pub type Col = [u8; 4];
 pub const INK: Col = [20, 20, 22, 255];
-pub const SEL: Col = [40, 120, 230, 255];
 /// Colore della selezione (Impostazioni ▸ Partitura ▸ Colore selezione), come 0xRRGGBB.
 static SEL_RGB: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0x2878e6);
 

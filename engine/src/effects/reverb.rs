@@ -41,21 +41,6 @@ impl Default for Biquad {
 }
 
 impl Biquad {
-    fn set_peaking(&mut self, freq: f32, q: f32, gain_db: f32, sr: f32) {
-        let f = freq.clamp(10.0, sr * 0.49);
-        let w0 = 2.0 * PI * f / sr.max(1.0);
-        let cw = w0.cos();
-        let sw = w0.sin();
-        let q = q.max(0.1);
-        let alpha = sw / (2.0 * q);
-        let a = 10f32.powf(gain_db / 40.0);
-        let a0 = 1.0 + alpha / a;
-        self.b0 = (1.0 + alpha * a) / a0;
-        self.b1 = -2.0 * cw / a0;
-        self.b2 = (1.0 - alpha * a) / a0;
-        self.a1 = -2.0 * cw / a0;
-        self.a2 = (1.0 - alpha / a) / a0;
-    }
 
     fn set_low_shelf(&mut self, freq: f32, gain_db: f32, sr: f32) {
         let f = freq.clamp(10.0, sr * 0.49);
@@ -71,22 +56,6 @@ impl Biquad {
         self.b2 = a * ((a + 1.0) - (a - 1.0) * cw - two) / a0;
         self.a1 = -2.0 * ((a - 1.0) + (a + 1.0) * cw) / a0;
         self.a2 = ((a + 1.0) + (a - 1.0) * cw - two) / a0;
-    }
-
-    fn set_high_shelf(&mut self, freq: f32, gain_db: f32, sr: f32) {
-        let f = freq.clamp(10.0, sr * 0.49);
-        let w0 = 2.0 * PI * f / sr.max(1.0);
-        let cw = w0.cos();
-        let sw = w0.sin();
-        let a = 10f32.powf(gain_db / 40.0);
-        let alpha = sw / 2.0 * (2.0f32).sqrt();
-        let two = 2.0 * a.sqrt() * alpha;
-        let a0 = (a + 1.0) - (a - 1.0) * cw + two;
-        self.b0 = a * ((a + 1.0) + (a - 1.0) * cw + two) / a0;
-        self.b1 = -2.0 * a * ((a - 1.0) + (a + 1.0) * cw) / a0;
-        self.b2 = a * ((a + 1.0) + (a - 1.0) * cw - two) / a0;
-        self.a1 = 2.0 * ((a - 1.0) - (a + 1.0) * cw) / a0;
-        self.a2 = ((a + 1.0) - (a - 1.0) * cw - two) / a0;
     }
 
     fn set_lowpass(&mut self, freq: f32, q: f32, sr: f32) {

@@ -294,21 +294,6 @@ pub fn keyboard(p: &Painter, rect: Rect, lo: u8, hi: u8, color: impl Fn(u8) -> C
     out
 }
 
-/// Misuratore verticale a barra (0–1) con soglie di colore.
-pub fn meter_v(p: &Painter, rect: Rect, v: f32) {
-    p.rect_filled(rect, 1.0, theme::METER_BG);
-    let v = v.clamp(0.0, 1.0);
-    let seg = |a: f32, b: f32, c: Color32| {
-        let top = v.min(b);
-        if top > a {
-            p.rect_filled(Rect::from_min_max(pos2(rect.min.x + 1.0, rect.max.y - rect.height() * top), pos2(rect.max.x - 1.0, rect.max.y - rect.height() * a)), 0.0, c);
-        }
-    };
-    seg(0.0, 0.7, theme::METER_GREEN);
-    seg(0.7, 0.9, theme::METER_YELLOW);
-    seg(0.9, 1.0, theme::METER_RED);
-}
-
 /// Barra del nome del plug-in in fondo alla finestra, con la freccia dei parametri estesi.
 /// Restituisce true al clic sulla freccia.
 pub fn name_bar(ui: &mut Ui, id: Id, rect: Rect, name: &str, open: bool, font: FontId) -> bool {

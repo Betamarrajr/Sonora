@@ -2,7 +2,7 @@ use eframe::egui;
 use crate::app::SonoraApp;
 use crate::theme;
 use eframe::egui::{Align2, Color32, FontId, Rect, RichText, Stroke, Ui, pos2, vec2};
-use engine::{PPQ, tx, TempoOperation};
+use engine::{PPQ, tx};
 
 // ------------------------------------------------------------------ Smart Tempo Editor
 
@@ -172,81 +172,6 @@ fn tempo_graph(app: &mut SonoraApp, ui: &mut Ui) {
 
 // ------------------------------------------------------------------ Operazioni sul ritmo
 
-pub fn tempo_operations(app: &mut SonoraApp, ctx: &egui::Context) {
-    if !app.show_tempo_ops {
-        return;
-    }
-    let mut open = true;
-    egui::Window::new(tx("Operazioni sul ritmo", "Tempo Operations"))
-        .open(&mut open)
-        .resizable(false)
-        .default_width(380.0)
-        .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new(tx("Intervallo", "Range")).strong());
-                ui.label(format!(
-                    "{} → {}",
-                    app.project.format_position(app.project.loop_start),
-                    app.project.format_position(app.project.loop_end)
-                ));
-            });
-            ui.label(RichText::new(tx("(Usa i localizzatori per definire l'intervallo)", "(Set locators to define the range)")).size(10.0).color(theme::TEXT_DIM));
-            ui.separator();
-
-            for (k, label) in [
-                (0u8, tx("Ritmo costante", "Constant Tempo")),
-                (1, tx("Accelerando lineare", "Linear Accelerando")),
-                (2, tx("Rallentando lineare", "Linear Ritardando")),
-                (3, tx("Scala ritmo", "Scale Tempo")),
-            ] {
-                if crate::theme::sel_label(ui, app.tempo_op_mode == k, label).clicked() {
-                    app.tempo_op_mode = k;
-                }
-            }
-            ui.separator();
-
-            match app.tempo_op_mode {
-                0 => {
-                    ui.horizontal(|ui| {
-                        ui.label("BPM:");
-                        ui.add(egui::DragValue::new(&mut app.tempo_op_bpm).range(5.0..=990.0).speed(0.1));
-                    });
-                }
-                1 | 2 => {
-                    ui.horizontal(|ui| {
-                        ui.label(tx("Da", "From"));
-                        ui.add(egui::DragValue::new(&mut app.tempo_op_bpm).range(5.0..=990.0).speed(0.1));
-                        ui.label(tx("a", "to"));
-                        ui.add(egui::DragValue::new(&mut app.tempo_op_bpm_to).range(5.0..=990.0).speed(0.1));
-                        ui.label("BPM");
-                    });
-                }
-                _ => {
-                    ui.horizontal(|ui| {
-                        ui.label(tx("Fattore", "Factor"));
-                        ui.add(egui::DragValue::new(&mut app.tempo_op_scale).range(0.1..=10.0).speed(0.01).max_decimals(2));
-                        ui.label("×");
-                    });
-                }
-            }
-
-            ui.add_space(8.0);
-            if crate::theme::btn(ui, RichText::new(tx("Applica", "Apply")).strong()).clicked() {
-                let from = app.project.loop_start;
-                let to = app.project.loop_end;
-                let op = match app.tempo_op_mode {
-                    0 => TempoOperation::Constant(app.tempo_op_bpm),
-                    1 => TempoOperation::LinearAccel { from: app.tempo_op_bpm, to: app.tempo_op_bpm_to },
-                    2 => TempoOperation::LinearDecel { from: app.tempo_op_bpm, to: app.tempo_op_bpm_to },
-                    _ => TempoOperation::Scale(app.tempo_op_scale),
-                };
-                app.project.apply_tempo_operation(from, to, op);
-                app.status = tx("Operazione sul ritmo applicata", "Tempo operation applied").into();
-            }
-        });
-    app.show_tempo_ops = open;
-}
-
 // ------------------------------------------------------------------ Beat Mapping Track
 
 pub fn beat_map_row(app: &mut SonoraApp, ui: &mut Ui, lane: Rect, view: crate::timeline::View) {
@@ -255,7 +180,7 @@ pub fn beat_map_row(app: &mut SonoraApp, ui: &mut Ui, lane: Rect, view: crate::t
     let color = Color32::from_rgb(200, 140, 80);
 
     // Doppio clic: punto di mappatura sulla posizione musicale cliccata (agganciata alla griglia).
-    let bg = ui.interact(lane, ui.id().with("beat_map_bg"), egui::Sense::click());
+    let bg = ui.interact(lane, ui.scope_id().with("beat_map_bg"), egui::Sense::click());
     if bg.double_clicked() {
         if let Some(pos) = bg.interact_pointer_pos() {
             let tick = crate::timeline::snap_r(&app.project, app.tstep(view.ppt), view.tick(pos.x).max(0.0));
@@ -276,7 +201,7 @@ pub fn beat_map_row(app: &mut SonoraApp, ui: &mut Ui, lane: Rect, view: crate::t
     for (k, bp) in points {
         let x = view.x(bp.tick as f64);
         let r = Rect::from_center_size(pos2(x, lane.center().y), vec2(10.0, lane.height()));
-        let resp = ui.interact(r, ui.id().with(("bm_pt", bp.tick)), egui::Sense::click_and_drag());
+        let resp = ui.interact(r, ui.scope_id().with(("bm_pt", bp.tick)), egui::Sense::click_and_drag());
         let label = app.project.format_position(bp.tick);
         if resp.dragged() {
             // Trascinando si mostra dove cadrà la posizione musicale del punto.

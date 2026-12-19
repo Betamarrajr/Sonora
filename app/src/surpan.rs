@@ -563,7 +563,7 @@ pub fn open_master_insert(app: &mut SonoraApp, k: usize) {
 
 /// Canale surround master: slot degli effetti multicanale, pulsante Bounce, fader e misuratori
 /// di tutti i canali del formato (i canali in alto in una sezione separata).
-pub fn surround_master_strip(app: &mut SonoraApp, ui: &mut Ui, height: f32, top: f32, strip_w: f32, slot_h: f32) {
+pub fn surround_master_strip(app: &mut SonoraApp, ui: &mut Ui, height: f32, top: f32, _strip_w: f32, slot_h: f32) {
     ui.label(RichText::new(tx("Effetto audio", "Audio FX")).size(9.0).color(theme::TEXT_DIM));
     let n = app.project.surround.master_inserts.len();
     let (mut remove, mut toggle, mut open) = (None, None, None);
@@ -1160,71 +1160,7 @@ fn io_window(app: &mut SonoraApp, ctx: &egui::Context) {
     app.surpan.io_open = open;
 }
 
-/// Menu Ordine canali (anche per altre schede delle impostazioni).
-pub fn meter_order_combo(ui: &mut Ui, order: &mut MeterOrder) {
-    egui::ComboBox::from_label(tx("Ordine canali", "Channel Order")).selected_text(order.name()).show_ui(ui, |ui| {
-        for o in MeterOrder::ALL {
-            crate::theme::sel_value(ui, order, o, o.name());
-        }
-    });
-}
-
 // ------------------------------------------------------------------ impostazioni del progetto
-
-/// Impostazioni progetto ▸ Audio ▸ Generali: Spatial Audio e Formato surround. Restituisce la
-/// frequenza dei fotogrammi quando Dolby Atmos la porta a 24 fps.
-pub fn project_audio_settings(ui: &mut Ui, p: &mut engine::Project) -> Option<f32> {
-    let mut fps = None;
-    ui.add_space(6.0);
-    let mut spatial = p.surround.spatial;
-    let mut f = p.surround.format;
-    egui::Grid::new("ps_surround").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-        ui.label(tx("Formato surround", "Surround Format"));
-        format_combo(ui, "ps_surfmt", &mut f, p.surround.atmos());
-        ui.end_row();
-        ui.label(tx("Spatial Audio", "Spatial Audio"));
-        spatial_combo(ui, "ps_spatial", &mut spatial);
-        ui.end_row();
-    });
-    if f != p.surround.format {
-        p.surround.format = f;
-    }
-    if spatial != p.surround.spatial {
-        sur::set_spatial(p, spatial);
-        if spatial == sur::SpatialAudio::DolbyAtmos {
-            fps = Some(24.0);
-        }
-    }
-    if p.surround.atmos() {
-        let sr = p.settings.sample_rate;
-        if sr != 0 && sr != 48000 && sr != 96000 {
-            ui.label(RichText::new(tx("Dolby Atmos lavora a 48 o 96 kHz: Sonora converte in tempo reale.", "Dolby Atmos works at 48 or 96 kHz: Sonora converts in real time.")).size(10.0).color(theme::TEXT_DIM));
-        }
-    }
-    fps
-}
-
-pub fn spatial_combo(ui: &mut Ui, id: &str, s: &mut sur::SpatialAudio) {
-    let name = |s: sur::SpatialAudio| match s {
-        sur::SpatialAudio::Off => tx("Off", "Off"),
-        sur::SpatialAudio::DolbyAtmos => "Dolby Atmos",
-    };
-    egui::ComboBox::from_id_salt(id).selected_text(name(*s)).show_ui(ui, |ui| {
-        for x in [sur::SpatialAudio::Off, sur::SpatialAudio::DolbyAtmos] {
-            crate::theme::sel_value(ui, s, x, name(x));
-        }
-    });
-}
-
-/// Menu Formato surround (con Dolby Atmos solo 5.1, 7.1 e 7.1.2).
-pub fn format_combo(ui: &mut Ui, id: &str, f: &mut SurroundFormat, atmos: bool) {
-    let list: &[SurroundFormat] = if atmos { &SurroundFormat::ATMOS } else { &SurroundFormat::ALL };
-    egui::ComboBox::from_id_salt(id).selected_text(f.name()).show_ui(ui, |ui| {
-        for x in list {
-            crate::theme::sel_value(ui, f, *x, x.name());
-        }
-    });
-}
 
 /// Nuovo progetto (Scegli un progetto ▸ Dettagli): formato surround e Spatial Audio.
 pub fn apply_new_project(p: &mut engine::Project, f: SurroundFormat, spatial: sur::SpatialAudio) {

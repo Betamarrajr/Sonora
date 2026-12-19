@@ -448,7 +448,7 @@ pub fn window(app: &mut SonoraApp, ctx: &egui::Context) {
     let title = format!("{} - {} - {}", app.project.name, if drum_surface(app) { "Drums" } else { "Keyboard" }, track);
     let mut open = true;
     egui::Window::new(title)
-        .id(egui::Id::new("play_surface"))
+        .id(egui::Id::unique("play_surface"))
         .open(&mut open)
         .collapsible(false)
         .resizable(true)
@@ -482,7 +482,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
     // ---- Barra superiore.
     let sus_r = Rect::from_min_size(pos2(x(9.0), t), vec2(101.0 * sx, 26.0));
     seg(&p, sus_r, "Sustain", app.ps.sustain);
-    if ui.interact(sus_r, egui::Id::new("ps_sus"), Sense::click()).on_hover_text(tx("Mantieni le note con il pedale sustain (CC64). Tasti: Tab", "Hold notes with the sustain pedal (CC64). Keys: Tab")).clicked() {
+    if ui.interact(sus_r, egui::Id::unique("ps_sus"), Sense::click()).on_hover_text(tx("Mantieni le note con il pedale sustain (CC64). Tasti: Tab", "Hold notes with the sustain pedal (CC64). Keys: Tab")).clicked() {
         toggle_sustain(app);
     }
     // Righe mostrate: con la finestra bassa (Dimensioni automatiche) al massimo 2 (PNG 1115×500),
@@ -499,7 +499,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
             _ => app.ps.alt,
         };
         seg(&p, r, lab, on);
-        if ui.interact(r, egui::Id::new(("ps_kind", k)), Sense::click()).on_hover_text(tx("Cambia tipo di accordo", "Change chord type")).clicked() {
+        if ui.interact(r, egui::Id::unique(("ps_kind", k)), Sense::click()).on_hover_text(tx("Cambia tipo di accordo", "Change chord type")).clicked() {
             match *lab {
                 "5" => app.ps.five = !app.ps.five,
                 "7" => app.ps.seven = !app.ps.seven,
@@ -528,7 +528,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
     let fx = |n: f32| ov.left() + n / 128.0 * ov.width();
     let blue = Rect::from_min_max(pos2(fx(app.ps.low as f32), ov.top()), pos2(fx((app.ps.low as f32 + span as f32).min(128.0)), ov.top() + 3.0));
     p.rect_filled(blue, 1.0, Color32::from_rgb(0x2a, 0x8c, 0xff));
-    let ovr = ui.interact(ov, egui::Id::new("ps_overview"), Sense::click_and_drag()).on_hover_text(tx("Trascina per scorrere, fai doppio clic per ripristinare, fai clic all’esterno per le ottave. Tasti: Z X", "Drag to scroll, double-click to reset, click outside for octaves. Keys: Z X"));
+    let ovr = ui.interact(ov, egui::Id::unique("ps_overview"), Sense::click_and_drag()).on_hover_text(tx("Trascina per scorrere, fai doppio clic per ripristinare, fai clic all’esterno per le ottave. Tasti: Z X", "Drag to scroll, double-click to reset, click outside for octaves. Keys: Z X"));
     if ovr.double_clicked() {
         app.ps.low = 36;
     } else if let Some(q) = ovr.interact_pointer_pos().filter(|_| ovr.dragged() || ovr.clicked()) {
@@ -547,12 +547,12 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
     for (k, dy) in [(0.0f32, 2.0f32), (4.0, -2.0), (8.0, 0.0), (12.0, -3.0)] {
         p.circle_filled(arp_r.center() + vec2(-6.0 + k, dy), 1.6, Color32::from_gray(0xe6));
     }
-    if ui.interact(arp_r, egui::Id::new("ps_arp"), Sense::click()).on_hover_text(tx("Inserisci un arpeggiatore, quindi ignoralo", "Insert an Arpeggiator, then bypass it")).clicked() {
+    if ui.interact(arp_r, egui::Id::unique("ps_arp"), Sense::click()).on_hover_text(tx("Inserisci un arpeggiatore, quindi ignoralo", "Insert an Arpeggiator, then bypass it")).clicked() {
         toggle_arp(app);
     }
     let arpm = Rect::from_min_size(pos2(x(832.0), t + 1.0), vec2(28.0 * sx, 24.0));
     seg(&p, arpm, "⌄", false);
-    let arpr = ui.interact(arpm, egui::Id::new("ps_arp_menu"), Sense::click());
+    let arpr = ui.interact(arpm, egui::Id::unique("ps_arp_menu"), Sense::click());
     egui::Popup::menu(&arpr).show(|ui| {
         crate::theme::mac_menu_visuals(ui.visuals_mut());
         if crate::theme::btn(ui, tx("Apri plug-in", "Open Plug-in")).clicked() {
@@ -566,7 +566,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
     });
     let poly = Rect::from_min_size(pos2(x(869.0), t), vec2(119.0 * sx, 26.0));
     seg(&p, poly, tx("Tono polifonico", "Poly Pitch"), app.ps.poly_pitch);
-    if ui.interact(poly, egui::Id::new("ps_poly"), Sense::click()).on_hover_text(tx("Fai scorrere un tasto verticalmente per il controllo e orizzontalmente per il tono", "Slide a key vertically for control and horizontally for pitch")).clicked() {
+    if ui.interact(poly, egui::Id::unique("ps_poly"), Sense::click()).on_hover_text(tx("Fai scorrere un tasto verticalmente per il controllo e orizzontalmente per il tono", "Slide a key vertically for control and horizontally for pitch")).clicked() {
         app.ps.poly_pitch = !app.ps.poly_pitch;
     }
     let rc = Rect::from_min_size(pos2(x(996.0), t), vec2(38.0 * sx, 26.0));
@@ -575,12 +575,12 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
     for dy in [-4.0f32, 0.0, 4.0] {
         p.line_segment([rc.center() + vec2(-6.0, dy), rc.center() + vec2(-2.0, dy)], Stroke::new(1.0, Color32::from_gray(0xe6)));
     }
-    if ui.interact(rc, egui::Id::new("ps_rec_chords"), Sense::click()).on_hover_text(tx("Registra accordi nella traccia globale Accordo", "Record chords to the global Chord track")).clicked() {
+    if ui.interact(rc, egui::Id::unique("ps_rec_chords"), Sense::click()).on_hover_text(tx("Registra accordi nella traccia globale Accordo", "Record chords to the global Chord track")).clicked() {
         app.ps.rec_chords = !app.ps.rec_chords;
     }
     let more = Rect::from_min_size(pos2(x(1042.0), t), vec2(64.0 * sx, 26.0));
     seg(&p, more, "···  ⌄", false);
-    let mr = ui.interact(more, egui::Id::new("ps_more"), Sense::click()).on_hover_text(tx("Apri le impostazioni per la tastiera, gli accordi, i pad di percussioni e la tastiera musicale", "Open settings for the keyboard, chords, drum pads and musical typing"));
+    let mr = ui.interact(more, egui::Id::unique("ps_more"), Sense::click()).on_hover_text(tx("Apri le impostazioni per la tastiera, gli accordi, i pad di percussioni e la tastiera musicale", "Open settings for the keyboard, chords, drum pads and musical typing"));
     egui::Popup::menu(&mr).show(|ui| {
         crate::theme::mac_menu_visuals(ui.visuals_mut());
         let mut m = Mb::ui(ui);
@@ -608,7 +608,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
         if k == 0 {
             p.text(pos2(well.center().x, yy + 12.0), Align2::CENTER_CENTER, format!("{}", app.ps.velocity), FontId::proportional(10.0), Color32::from_gray(0xc0));
         }
-        let resp = ui.interact(well, egui::Id::new(("ps_side", k)), Sense::click_and_drag());
+        let resp = ui.interact(well, egui::Id::unique(("ps_side", k)), Sense::click_and_drag());
         if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
             let v = ((well.bottom() - 8.0 - q.y) / (well.height() - 16.0)).clamp(0.0, 1.0);
             match k {
@@ -643,7 +643,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
             for (ci, pc) in columns(app.ps.layout).iter().enumerate() {
                 let r = Rect::from_min_size(pos2(x(64.0 + ci as f32 * 86.7), top + ri as f32 * row_h), vec2(83.0 * sx - 4.0, row_h - 4.0));
                 let black = is_black(*pc);
-                let resp = ui.interact(r, egui::Id::new(("ps_chord", ri, ci)), Sense::click_and_drag());
+                let resp = ui.interact(r, egui::Id::unique(("ps_chord", ri, ci)), Sense::click_and_drag());
                 let on = resp.is_pointer_button_down_on();
                 let base = if black { 0xa8 } else { 0xd8 };
                 p.rect_filled(r, CornerRadius::same(5), Color32::from_gray(if on { base - 40 } else { base }));
@@ -677,7 +677,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
         let next = app.ps.custom.len();
         for ci in 0..12 {
             let r = Rect::from_min_size(pos2(x(64.0 + ci as f32 * 86.7), top), vec2(83.0 * sx - 4.0, row_h - 4.0));
-            let resp = ui.interact(r, egui::Id::new(("ps_custom", ci)), Sense::click_and_drag());
+            let resp = ui.interact(r, egui::Id::unique(("ps_custom", ci)), Sense::click_and_drag());
             let item = app.ps.custom.get(ci).cloned();
             match &item {
                 Some((name, _)) => {
@@ -750,7 +750,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui) {
                 }
             }
         }
-        let resp = ui.interact(kr, egui::Id::new("ps_keys"), Sense::click_and_drag());
+        let resp = ui.interact(kr, egui::Id::unique("ps_keys"), Sense::click_and_drag());
         if resp.is_pointer_button_down_on() {
             if let Some(q) = ui.ctx().pointer_latest_pos() {
                 let hit = blacks.iter().find(|(_, r)| r.contains(q)).or_else(|| rects.iter().find(|(_, r)| r.contains(q))).map(|(n, r)| (*n, ((q.y - r.top()) / r.height()).clamp(0.0, 1.0)));
@@ -823,13 +823,13 @@ fn pads_body(app: &mut SonoraApp, ui: &mut Ui, full: Rect, now: f64) {
     for k in 0..4u8 {
         let r = Rect::from_min_size(pos2(l + w / 2.0 - 131.0 + k as f32 * 65.5, t + 1.0), vec2(64.0, 24.0));
         seg(&p, r, &(k + 1).to_string(), app.ps.page == k);
-        if ui.interact(r, egui::Id::new(("ps_page", k)), Sense::click()).on_hover_text(tx("Cambia pagina di pad", "Change pad page")).clicked() {
+        if ui.interact(r, egui::Id::unique(("ps_page", k)), Sense::click()).on_hover_text(tx("Cambia pagina di pad", "Change pad page")).clicked() {
             app.ps.page = k;
         }
     }
     let more = Rect::from_min_size(pos2(l + w - 73.0, t), vec2(64.0, 26.0));
     seg(&p, more, "···  ⌄", false);
-    let mr = ui.interact(more, egui::Id::new("ps_more"), Sense::click()).on_hover_text(tx("Apri le impostazioni per la tastiera, gli accordi, i pad di percussioni e la tastiera musicale", "Open settings for the keyboard, chords, drum pads and musical typing"));
+    let mr = ui.interact(more, egui::Id::unique("ps_more"), Sense::click()).on_hover_text(tx("Apri le impostazioni per la tastiera, gli accordi, i pad di percussioni e la tastiera musicale", "Open settings for the keyboard, chords, drum pads and musical typing"));
     egui::Popup::menu(&mr).show(|ui| {
         crate::theme::mac_menu_visuals(ui.visuals_mut());
         let mut m = Mb::ui(ui);
@@ -853,7 +853,7 @@ fn pads_body(app: &mut SonoraApp, ui: &mut Ui, full: Rect, now: f64) {
             p.hline(fr.left() + 8.0..=fr.right() - 8.0, yl, Stroke::new(1.0, Color32::from_gray(0x40)));
         }
     }
-    let frr = ui.interact(fr, egui::Id::new("ps_rate"), Sense::click_and_drag()).on_hover_text(tx("Ripetizione delle note mentre suoni", "Note repeat while playing"));
+    let frr = ui.interact(fr, egui::Id::unique("ps_rate"), Sense::click_and_drag()).on_hover_text(tx("Ripetizione delle note mentre suoni", "Note repeat while playing"));
     if frr.is_pointer_button_down_on() {
         if let Some(q) = ui.ctx().pointer_latest_pos() {
             app.ps.rate = (((q.y - fr.top()) / fr.height() * 6.0).floor().clamp(0.0, 5.0)) as u8 + 1;
@@ -873,7 +873,7 @@ fn pads_body(app: &mut SonoraApp, ui: &mut Ui, full: Rect, now: f64) {
         p.line_segment([pos2(r.left() + 12.0, yy), pos2(r.right() - 12.0, yy)], Stroke::new(3.0, col));
         let txt = if k == 0 { app.ps.velocity.to_string() } else { format!("{}%", (app.ps.gate * 100.0).round()) };
         p.text(pos2(r.center().x, yy + 12.0), Align2::CENTER_CENTER, txt, FontId::proportional(10.0), Color32::from_gray(0xc0));
-        let resp = ui.interact(r, egui::Id::new(("ps_pad_side", k)), Sense::click_and_drag());
+        let resp = ui.interact(r, egui::Id::unique(("ps_pad_side", k)), Sense::click_and_drag());
         if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
             let v = ((r.bottom() - 8.0 - q.y) / (r.height() - 16.0)).clamp(0.0, 1.0);
             if k == 0 {
@@ -892,7 +892,7 @@ fn pads_body(app: &mut SonoraApp, ui: &mut Ui, full: Rect, now: f64) {
         let (col, row) = (k % 4, 3 - k / 4);
         let r = Rect::from_min_size(pos2(gl + col as f32 * pw, body_top + row as f32 * ph), vec2(pw - 8.0, ph - 8.0));
         let n = pad_note(app.ps.page, k);
-        let resp = ui.interact(r, egui::Id::new(("ps_pad", k)), Sense::click_and_drag());
+        let resp = ui.interact(r, egui::Id::unique(("ps_pad", k)), Sense::click_and_drag());
         let on = resp.is_pointer_button_down_on() || app.ps.held.contains(&n);
         p.rect_filled(r, CornerRadius::same(8), Color32::from_gray(if on { 0x4a } else { 0x2e }));
         let dim = Color32::from_gray(0xa0);

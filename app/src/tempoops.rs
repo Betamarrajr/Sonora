@@ -332,7 +332,7 @@ pub fn tempo_operations(app: &mut SonoraApp, ctx: &egui::Context) {
 }
 
 fn pos_edit(ui: &mut egui::Ui, p: &Project, tick: &mut u64, id: &str) {
-    let key = egui::Id::new(id);
+    let key = egui::Id::unique(id);
     let mut s: String = ui.data(|d| d.get_temp(key)).unwrap_or_else(|| p.format_position(*tick));
     let r = ui.add(egui::TextEdit::singleline(&mut s).desired_width(100.0).font(egui::TextStyle::Monospace));
     if r.lost_focus() {

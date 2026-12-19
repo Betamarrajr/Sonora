@@ -8,12 +8,12 @@
 
 /// Indice massimo (+6 dB).
 pub const MAX_INDEX: i32 = 233;
+#[cfg(test)]
 /// Indice di 0,0 dB (valore di default).
 pub const ZERO_INDEX: i32 = 173;
 /// Geometria misurata: slider 20×180 pt, cappuccio 22×46, corsa 134.
 pub const SLIDER_W: f32 = 20.0;
 pub const SLIDER_H: f32 = 180.0;
-pub const CAP_W: f32 = 22.0;
 pub const CAP_H: f32 = 46.0;
 
 /// Tratti della legge: (indice iniziale, dB all'indice iniziale, passo in dB).
@@ -79,6 +79,7 @@ pub fn cap_center(h: f32, idx: f32) -> f32 {
     CAP_H / 2.0 - 1.24 * t / 134.0 + (MAX_INDEX as f32 - idx) * t / MAX_INDEX as f32
 }
 
+#[cfg(test)]
 /// Indice frazionario alla quota `y` (dalla cima dello slider) del centro del cappuccio.
 pub fn index_at(h: f32, y: f32) -> f32 {
     let t = travel(h);

@@ -6,84 +6,11 @@ use crate::app::SonoraApp;
 use crate::theme;
 use eframe::egui::{self, RichText, Ui};
 use engine::lang::tx;
-use engine::{AudioCycleOff, AudioCycleOn, AutoRecEnable, CountIn, MetronomeSettings, MidiCycleOff, MidiCycleOn, RecBitDepth, RecFileType, RecordingPrefs, RecordingSettings, ReplaceMode};
+use engine::{CountIn, MetronomeSettings, RecordingSettings, ReplaceMode};
 
 fn heading(ui: &mut Ui, s: &str) {
     ui.add_space(4.0);
     ui.label(RichText::new(s).strong());
-}
-
-pub fn prefs_ui(ui: &mut Ui, p: &mut RecordingPrefs) {
-    heading(ui, tx("Registrazione audio", "Audio Recording"));
-    egui::Grid::new("recprefs_a").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label(tx("Tipo di file:", "File Type:"));
-        egui::ComboBox::from_id_salt("rec_ft").selected_text(p.file_type.label()).show_ui(ui, |ui| {
-            for t in RecFileType::ALL {
-                crate::theme::sel_value(ui, &mut p.file_type, t, t.label());
-            }
-        });
-        ui.end_row();
-        ui.label(tx("Profondità bit:", "Bit Depth:"));
-        egui::ComboBox::from_id_salt("rec_bd").selected_text(p.bit_depth.label()).show_ui(ui, |ui| {
-            for b in RecBitDepth::ALL {
-                crate::theme::sel_value(ui, &mut p.bit_depth, b, b.label());
-            }
-        });
-        ui.end_row();
-    });
-    heading(ui, tx("Registrazione MIDI", "MIDI Recording"));
-    egui::Grid::new("recprefs_m").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label(tx("Abilitazione automatica registrazione:", "Auto Record Enable:"));
-        let l = |a: AutoRecEnable| match a {
-            AutoRecEnable::Focused => tx("Traccia in evidenza", "Focused Track"),
-            AutoRecEnable::AllSelected => tx("Tutte le tracce selezionate", "All Selected Tracks"),
-        };
-        egui::ComboBox::from_id_salt("rec_are").selected_text(l(p.auto_rec_enable)).show_ui(ui, |ui| {
-            for a in [AutoRecEnable::Focused, AutoRecEnable::AllSelected] {
-                crate::theme::sel_value(ui, &mut p.auto_rec_enable, a, l(a));
-            }
-        });
-        ui.end_row();
-    });
-    heading(ui, tx("Registrazioni tracce sovrapposte", "Overlapping Track Recordings"));
-    egui::Grid::new("recprefs_o").num_columns(3).spacing([12.0, 6.0]).show(ui, |ui| {
-        ui.label("");
-        ui.label(RichText::new("MIDI").color(theme::TEXT_DIM));
-        ui.label(RichText::new(tx("Audio", "Audio")).color(theme::TEXT_DIM));
-        ui.end_row();
-        ui.label(tx("Ciclo non attivo:", "Cycle Off:"));
-        egui::ComboBox::from_id_salt("rec_mco").width(200.0).selected_text(p.midi_cycle_off.label()).show_ui(ui, |ui| {
-            for m in MidiCycleOff::ALL {
-                crate::theme::sel_value(ui, &mut p.midi_cycle_off, m, m.label());
-            }
-        });
-        egui::ComboBox::from_id_salt("rec_aco").width(180.0).selected_text(p.audio_cycle_off.label()).show_ui(ui, |ui| {
-            for m in AudioCycleOff::ALL {
-                crate::theme::sel_value(ui, &mut p.audio_cycle_off, m, m.label());
-            }
-        });
-        ui.end_row();
-        ui.label(tx("Ciclo attivo:", "Cycle On:"));
-        egui::ComboBox::from_id_salt("rec_mcn").width(200.0).selected_text(p.midi_cycle_on.label()).show_ui(ui, |ui| {
-            for m in MidiCycleOn::ALL {
-                crate::theme::sel_value(ui, &mut p.midi_cycle_on, m, m.label());
-            }
-        });
-        egui::ComboBox::from_id_salt("rec_acn").width(180.0).selected_text(p.audio_cycle_on.label()).show_ui(ui, |ui| {
-            for m in AudioCycleOn::ALL {
-                crate::theme::sel_value(ui, &mut p.audio_cycle_on, m, m.label());
-            }
-        });
-        ui.end_row();
-        ui.label(tx("Sostituisci:", "Replace:"));
-        egui::ComboBox::from_id_salt("rec_rep").width(200.0).selected_text(p.replace.label()).show_ui(ui, |ui| {
-            for m in ReplaceMode::ALL {
-                crate::theme::sel_value(ui, &mut p.replace, m, m.label());
-            }
-        });
-        ui.label("");
-        ui.end_row();
-    });
 }
 
 /// Impostazioni progetto > Registrazione. Restituisce true se si chiede "Impostazioni Registrazione…".
@@ -222,59 +149,6 @@ pub fn count_in_menu(app: &mut SonoraApp, ui: &mut Ui) {
             app.project.count_in_on = c != CountIn::None;
             ui.close();
         }
-    }
-}
-
-/// Menu Registra > Registrazioni MIDI sovrapposte.
-pub fn overlap_midi_menu(app: &mut SonoraApp, ui: &mut Ui) {
-    let mut p = app.rec_prefs.clone();
-    crate::theme::menu_btn(ui, tx("Ciclo non attivo", "Cycle Off"), |ui| {
-        for m in MidiCycleOff::ALL {
-            if crate::theme::sel_label(ui, p.midi_cycle_off == m, m.label()).clicked() {
-                p.midi_cycle_off = m;
-            }
-        }
-    });
-    crate::theme::menu_btn(ui, tx("Ciclo attivo", "Cycle On"), |ui| {
-        for m in MidiCycleOn::ALL {
-            if crate::theme::sel_label(ui, p.midi_cycle_on == m, m.label()).clicked() {
-                p.midi_cycle_on = m;
-            }
-        }
-    });
-    crate::theme::menu_btn(ui, tx("Sostituisci", "Replace"), |ui| {
-        for m in ReplaceMode::ALL {
-            if crate::theme::sel_label(ui, p.replace == m, m.label()).clicked() {
-                p.replace = m;
-            }
-        }
-    });
-    if p != app.rec_prefs {
-        crate::settings::set_recording_prefs(&p);
-        app.rec_prefs = p;
-    }
-}
-
-/// Menu Registra > Registrazioni audio sovrapposte.
-pub fn overlap_audio_menu(app: &mut SonoraApp, ui: &mut Ui) {
-    let mut p = app.rec_prefs.clone();
-    crate::theme::menu_btn(ui, tx("Ciclo non attivo", "Cycle Off"), |ui| {
-        for m in AudioCycleOff::ALL {
-            if crate::theme::sel_label(ui, p.audio_cycle_off == m, m.label()).clicked() {
-                p.audio_cycle_off = m;
-            }
-        }
-    });
-    crate::theme::menu_btn(ui, tx("Ciclo attivo", "Cycle On"), |ui| {
-        for m in AudioCycleOn::ALL {
-            if crate::theme::sel_label(ui, p.audio_cycle_on == m, m.label()).clicked() {
-                p.audio_cycle_on = m;
-            }
-        }
-    });
-    if p != app.rec_prefs {
-        crate::settings::set_recording_prefs(&p);
-        app.rec_prefs = p;
     }
 }
 

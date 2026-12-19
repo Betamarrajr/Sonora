@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use engine::{MidiEvent, MidiMsg, PluginProcessor, Transport};
+use engine::{MidiEvent, PluginProcessor, Transport};
 use vst3host::window::HostWindow;
 use vst3host::{ParamInfo, PluginInfo};
 

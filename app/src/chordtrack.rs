@@ -6,7 +6,7 @@
 use crate::app::{Clipboard, SonoraApp};
 use crate::theme;
 use crate::timeline::View;
-use eframe::egui::{self, Align2, Color32, CornerRadius, CursorIcon, FontId, Id, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, CornerRadius, CursorIcon, FontId, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use engine::lang::tx;
 use engine::{ChordMark, PPQ};
 
@@ -163,14 +163,6 @@ impl SonoraApp {
         self.global_rows[2] = true;
     }
 
-    /// Applica gli accordi della traccia Accordi alla regione.
-    pub fn track_chords_to_region(&mut self, rid: u64) {
-        let Some(r) = self.region_ref(rid).cloned() else { return };
-        let v: Vec<(u64, u64, String)> = self.project.chords_expanded().into_iter().filter(|c| c.0 < r.end() && c.0 + c.1 > r.start).map(|c| (c.0.max(r.start) - r.start, (c.0 + c.1).min(r.end()) - c.0.max(r.start), c.2)).collect();
-        if let Some(g) = self.region_mut(rid) {
-            g.p.chords = v;
-        }
-    }
 }
 
 /// Riga della traccia Accordi.

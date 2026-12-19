@@ -198,7 +198,7 @@ pub fn icon_tabs(ui: &mut Ui, labels: &[&str], icons: &[usize], sel: usize) -> O
     for (i, l) in labels.iter().enumerate() {
         let r = Rect::from_min_size(pos2(x, row.top()), vec2(widths[i], 44.0));
         x += widths[i];
-        let resp = ui.interact(r, ui.id().with(("ptab", i)), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with(("ptab", i)), Sense::click());
         if i == sel {
             ui.painter().rect_filled(r.shrink2(vec2(1.0, 0.0)), CornerRadius::same(6), p.sel);
         }
@@ -236,7 +236,7 @@ pub fn segmented_at(ui: &mut Ui, r: Rect, items: &[&str], sel: usize, salt: &str
             ui.painter().line_segment([pos2(c.right(), c.top() + 4.0), pos2(c.right(), c.bottom() - 4.0)], Stroke::new(1.0, p.border));
         }
         ui.painter().text(c.center(), Align2::CENTER_CENTER, *l, font.clone(), p.text);
-        if ui.interact(c, ui.id().with((salt, i)), Sense::click()).clicked() {
+        if ui.interact(c, ui.scope_id().with((salt, i)), Sense::click()).clicked() {
             out = Some(i);
         }
     }

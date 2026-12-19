@@ -598,34 +598,6 @@ pub fn inspector_area(app: &mut SonoraApp, ui: &mut Ui) {
     app.movie.inspector_open = r.openness > 0.0;
 }
 
-/// Contenuto di Impostazioni ▸ Filmato; true = pulsante Impostazioni progetto Filmato.
-pub fn settings_ui(ui: &mut Ui, p: &mut MoviePrefs) -> bool {
-    let mut proj = false;
-    egui::Grid::new("movie_prefs").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-        ui.label(tx("Da filmato a progetto:", "Movie to Project:"));
-        ui.add(egui::Slider::new(&mut p.fine_frames, -10.0..=10.0).step_by(0.01).suffix(tx(" fot.", " fr.")));
-        ui.end_row();
-        ui.label(tx("Risoluzione cache:", "Cache Resolution:"));
-        let names = [tx("Bassa", "Low"), tx("Media", "Medium"), tx("Alta", "High")];
-        egui::ComboBox::from_id_salt("movie_cache_res").selected_text(names[p.cache_res.min(2) as usize]).show_ui(ui, |ui| {
-            for (i, n) in names.iter().enumerate() {
-                crate::theme::sel_value(ui, &mut p.cache_res, i as u8, *n);
-            }
-        });
-        ui.end_row();
-        ui.label(tx("Dimensione massima cache:", "Maximum Cache Size:"));
-        ui.add(egui::Slider::new(&mut p.cache_mb, 10..=1000).logarithmic(true).suffix(" MB"));
-        ui.end_row();
-    });
-    crate::theme::check_box(ui, &mut p.use_app_output, tx("Usa l'uscita audio di Sonora", "Use Sonora audio output"));
-    crate::theme::check_box(ui, &mut p.lock_screenset, tx("Blocca la finestra filmato quando cambi screenset", "Lock movie window when changing screensets"));
-    ui.add_space(6.0);
-    if crate::theme::btn(ui, tx("Impostazioni progetto Filmato…", "Movie Project Settings…")).clicked() {
-        proj = true;
-    }
-    proj
-}
-
 /// Campo SMPTE modificabile: restituisce il nuovo tempo (s) quando si conferma.
 fn smpte_field(ui: &mut Ui, id: &str, secs: f64, rate: engine::timecode::FrameRate, enabled: bool) -> Option<f64> {
     let key = Id::unique(("movie_smpte", id));

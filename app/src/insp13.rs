@@ -25,7 +25,7 @@ fn bold(size: f32) -> FontId {
 /// Intestazione di Logic 13: «Etichetta:» in grassetto bianco, valore normale #d0d0d0 accorciato,
 /// freccia a destra (⌄ aperta, › chiusa). Restituisce se è aperta.
 pub fn header(ui: &mut Ui, key: &str, label: &str, value: &str, default_open: bool) -> bool {
-    let id = egui::Id::new(("insp13_hdr", key));
+    let id = egui::Id::unique(("insp13_hdr", key));
     let mut open: bool = ui.data_mut(|d| d.get_persisted(id)).unwrap_or(default_open);
     let w = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(w, HEAD_H), Sense::click());
@@ -82,7 +82,7 @@ pub fn boxed<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
 /// Titolo di un sottogruppo (Generali, Quantizza, Altro, Dissolvenze, Dettagli): grigio, freccia
 /// a destra; `nested` = sottogruppo «Altro» rientrato di 11 pt. Divisorio sopra se non è il primo.
 pub fn group(ui: &mut Ui, key: &str, title: &str, default_open: bool, nested: bool, first: bool) -> bool {
-    let id = egui::Id::new(("insp13_grp", key));
+    let id = egui::Id::unique(("insp13_grp", key));
     let mut open: bool = ui.data_mut(|d| d.get_persisted(id)).unwrap_or(default_open);
     let w = ui.available_width();
     let top_gap = if first { 4.0 } else { 6.0 };
@@ -113,7 +113,7 @@ pub fn row<R>(ui: &mut Ui, label: &str, nested: bool, add: impl FnOnce(&mut Ui) 
     let font = FontId::proportional(11.5);
     let lw = ui.painter().layout_no_wrap(label.to_string(), font.clone(), LABEL).size().x;
     let lr = Rect::from_min_size(pos2(x0, rect.top()), vec2(lw.min(rect.width() * 0.6), rect.height()));
-    let lresp = ui.interact(lr, ui.id().with(("insp13_lab", label, rect.top() as i32)), Sense::click());
+    let lresp = ui.interact(lr, ui.scope_id().with(("insp13_lab", label, rect.top() as i32)), Sense::click());
     ui.painter().with_clip_rect(lr).text(pos2(x0, rect.center().y), Align2::LEFT_CENTER, label, font, LABEL);
     let vr = Rect::from_min_max(pos2(lr.right() + 4.0, rect.top() + 4.0), pos2(rect.right(), rect.bottom() - 4.0));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(vr).layout(egui::Layout::right_to_left(egui::Align::Center)));

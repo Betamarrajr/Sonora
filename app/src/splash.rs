@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use eframe::egui::{self, Align2, Color32, FontId, Rect, Shape, Stroke, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, FontId, Rect, Stroke, pos2, vec2};
 use engine::Project;
 use engine::lang::tx;
 
@@ -163,7 +163,7 @@ pub fn window_icon() -> std::sync::Arc<egui::IconData> {
 /// Disegna il logo di Sonora nel rettangolo (texture caricata una volta sola).
 pub fn paint_icon(p: &egui::Painter, rect: Rect) {
     let ctx = p.ctx();
-    let id = egui::Id::new("sonora_logo_tex");
+    let id = egui::Id::unique("sonora_logo_tex");
     let tex = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)).unwrap_or_else(|| {
         let t = ctx.load_texture("sonora_logo", egui::ColorImage::from_rgba_unmultiplied([256, 256], LOGO_256), egui::TextureOptions::LINEAR);
         ctx.data_mut(|d| d.insert_temp(id, t.clone()));
@@ -237,7 +237,7 @@ impl eframe::App for Launcher {
             }
         }
         self.frames += 1;
-        egui::CentralPanel::default().frame(egui::Frame::new()).show_inside(ui, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::new()).show(ui, |ui| {
             let rect = ui.max_rect();
             card(ui, rect, &self.label);
         });

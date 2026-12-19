@@ -1548,7 +1548,6 @@ pub struct KeyMap {
     /// Azione in attesa di un nuovo tasto (finestra dei comandi).
     pub capturing: Option<Action>,
     pub open: bool,
-    pub filter: String,
 }
 
 impl KeyMap {
@@ -1562,7 +1561,7 @@ impl KeyMap {
             f_preset = f.preset;
         }
         let ui = crate::keywin::KeyWinState { preset: f_preset, ..Default::default() };
-        KeyMap { map, ui, capturing: None, open: false, filter: String::new() }
+        KeyMap { map, ui, capturing: None, open: false }
     }
 
     pub fn save(&self) {

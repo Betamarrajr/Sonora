@@ -274,7 +274,7 @@ pub fn header_controls_in(app: &mut SonoraApp, ui: &mut Ui, i: usize, rects: [Re
     let painter = ui.painter_at(rect);
     let font = FontId::proportional(11.0);
     // Pulsante Automazione: passa fra automazione della traccia e delle regioni.
-    let bresp = ui.interact(br, Id::new(("auto_btn", tid)), Sense::click()).on_hover_text(tx("Automazione della traccia o della regione", "Track or region automation"));
+    let bresp = ui.interact(br, Id::unique(("auto_btn", tid)), Sense::click()).on_hover_text(tx("Automazione della traccia o della regione", "Track or region automation"));
     let bfill = if bresp.hovered() { Color32::from_gray(0x90) } else { Color32::from_gray(0x80) };
     painter.rect_filled(br, CornerRadius::same(3), bfill);
     {
@@ -296,7 +296,7 @@ pub fn header_controls_in(app: &mut SonoraApp, ui: &mut Ui, i: usize, rects: [Re
     let t0 = &app.project.tracks[i];
     let prefix = if t0.auto_relative && matches!(mode, AutoMode::Touch | AutoMode::Latch | AutoMode::Write) { "R-" } else if t0.auto_trim && matches!(mode, AutoMode::Touch | AutoMode::Latch) { "T-" } else { "" };
     let mlabel = format!("{prefix}{}", mode.label());
-    let mresp = ui.interact(mr, Id::new(("auto_mode", tid)), Sense::click()).on_hover_text(tx("Modalità automazione", "Automation Mode"));
+    let mresp = ui.interact(mr, Id::unique(("auto_mode", tid)), Sense::click()).on_hover_text(tx("Modalità automazione", "Automation Mode"));
     let (mfill, mtext) = header_mode_colors(mode, has_data);
     painter.rect_filled(mr, CornerRadius::same(3), if mresp.hovered() { theme::mix(mfill, Color32::WHITE, 0.12) } else { mfill });
     painter.with_clip_rect(mr.shrink(1.0)).text(pos2(mr.left() + 5.0, mr.center().y), Align2::LEFT_CENTER, mlabel, font.clone(), mtext);
@@ -323,7 +323,7 @@ pub fn header_controls_in(app: &mut SonoraApp, ui: &mut Ui, i: usize, rects: [Re
         }
     });
     // Menu Parametro di automazione, con il pulsante On/Off che compare passandoci sopra.
-    let presp = ui.interact(pr, Id::new(("auto_param", tid)), Sense::click()).on_hover_text(tx("Parametro di automazione", "Automation Parameter"));
+    let presp = ui.interact(pr, Id::unique(("auto_param", tid)), Sense::click()).on_hover_text(tx("Parametro di automazione", "Automation Parameter"));
     let hover = ui.rect_contains_pointer(pr);
     painter.rect_filled(pr, CornerRadius::same(3), if presp.hovered() { Color32::from_gray(0x90) } else { Color32::from_gray(0x80) });
     let onoff = Rect::from_min_size(pr.min + vec2(2.0, 2.0), vec2(14.0, 14.0));
@@ -334,7 +334,7 @@ pub fn header_controls_in(app: &mut SonoraApp, ui: &mut Ui, i: usize, rects: [Re
     chevron(&painter, pos2(pr.right() - 7.0, pr.center().y), Color32::WHITE);
     let mut toggled = false;
     if show_onoff {
-        let oresp = ui.interact(onoff, Id::new(("auto_onoff", tid)), Sense::click()).on_hover_text(tx("Attiva/disattiva la curva di automazione", "Turn automation curve on/off"));
+        let oresp = ui.interact(onoff, Id::unique(("auto_onoff", tid)), Sense::click()).on_hover_text(tx("Attiva/disattiva la curva di automazione", "Turn automation curve on/off"));
         let c = onoff.center();
         let col = if muted { Color32::from_gray(0x50) } else { theme::ACCENT };
         painter.circle_filled(c, 6.5, if muted { Color32::from_gray(0xa0) } else { Color32::from_gray(0x3a) });

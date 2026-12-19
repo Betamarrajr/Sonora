@@ -1,6 +1,6 @@
 //! Menu dell'editor File audio (File audio · Modifica · Funzioni · Vista), come in Logic 12.3.
 
-use eframe::egui::{self, Ui};
+use eframe::egui::Ui;
 use engine::AudioClip;
 use engine::lang::tx;
 

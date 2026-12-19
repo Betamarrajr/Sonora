@@ -99,7 +99,7 @@ pub(crate) fn reset_search(ui: &mut Ui, id: egui::Id) {
 /// `room` = c'è posto per un altro effetto di Sonora; `legacy` = slot aperto con Alt+clic.
 pub fn audio_fx_menu(app: &mut SonoraApp, ui: &mut Ui, key: u64, room: bool, legacy: bool) -> Option<FxPick> {
     ui.set_min_width(190.0);
-    let qid = egui::Id::new(("fx_slot_search", key));
+    let qid = egui::Id::unique(("fx_slot_search", key));
     let q = search_field(ui, qid);
     let effects: Vec<vst3host::PluginInfo> = app.plugins.effects().into_iter().cloned().collect();
     let mut pick: Option<FxPick> = None;
@@ -242,7 +242,7 @@ pub fn instrument_menu(app: &mut SonoraApp, ui: &mut Ui, tid: u64) {
         _ => String::new(),
     };
     let instruments: Vec<vst3host::PluginInfo> = app.plugins.instruments().into_iter().cloned().collect();
-    let qid = egui::Id::new(("inst_slot_search", tid));
+    let qid = egui::Id::unique(("inst_slot_search", tid));
     let q = search_field(ui, qid);
     let builtin: [(&str, &str, u8); 2] = [("Drums", tx("Drum machine Sonora", "Sonora Drum Machine"), 1), ("Synthesizer", tx("Synth Sonora", "Sonora Synth"), 0)];
     let make = |k: u8| if k == 0 { Instrument::Synth(SynthParams::default()) } else { Instrument::Drums(DrumParams::default()) };

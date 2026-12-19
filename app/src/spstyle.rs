@@ -478,7 +478,7 @@ fn drummer_pass(sp: &SessionPlayerParams, notes: &mut Vec<Note>, region_len: u64
             35 | 36 => Some(0),
             37..=40 => Some(1),
             42 | 44 | 46 => Some(2),
-            39 | 54 | 56 | 70 | 75 | 76 => Some(3),
+            54 | 56 | 70 | 75 | 76 => Some(3),
             _ => None,
         };
         let mut extra = Vec::new();

@@ -217,12 +217,12 @@ pub fn inspector_section(app: &mut SonoraApp, ui: &mut egui::Ui) {
     p.rect_filled(title, 0.0, Color32::from_gray(0x3c));
     p.text(title.center(), Align2::CENTER_CENTER, tx("Aiuto rapido", "Quick Help"), FontId::proportional(11.0), Color32::from_gray(0xd0));
     p.line_segment([pos2(rect.left(), rect.bottom() - 0.5), pos2(rect.right(), rect.bottom() - 0.5)], Stroke::new(1.0, Color32::BLACK));
-    let tr = ui.interact(title, egui::Id::new("qh_pane_title"), egui::Sense::drag());
+    let tr = ui.interact(title, egui::Id::unique("qh_pane_title"), egui::Sense::drag());
     if tr.dragged() {
         if let Some(pp) = tr.interact_pointer_pos() {
             // Anteprima: riquadro che segue il puntatore.
             let ghost = Rect::from_min_size(pp - vec2(w / 2.0, PANE_TITLE_H / 2.0), vec2(w, PANE_H));
-            ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("qh_ghost"))).rect_stroke(ghost, 3.0, Stroke::new(1.0, Color32::from_gray(0xc0)), StrokeKind::Inside);
+            ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("qh_ghost"))).rect_stroke(ghost, 3.0, Stroke::new(1.0, Color32::from_gray(0xc0)), StrokeKind::Inside);
         }
     }
     if tr.drag_stopped() {
@@ -270,23 +270,6 @@ fn balloon(ctx: &egui::Context, at: Pos2, title: &str, body: &str, placed: &mut 
     p.text(pos2(rect.center().x, rect.top() + 12.0), Align2::CENTER_CENTER, title, FontId::proportional(12.5), Color32::BLACK);
     p.galley(pos2(rect.left() + 8.0, rect.top() + 22.0), galley, Color32::BLACK);
     let _ = theme::TEXT;
-}
-
-/// Pulsante ? della barra di controllo con il menu dei modi (clic destro).
-pub fn button(app: &mut SonoraApp, ui: &mut egui::Ui) {
-    let on = app.qh.on;
-    let r = ui
-        .add(egui::Button::new(egui::RichText::new("?").strong().color(if on { Color32::BLACK } else { theme::TEXT })).fill(if on { Color32::from_rgb(0xe8, 0xb8, 0x30) } else { Color32::from_gray(60) }).corner_radius(10.0).min_size(vec2(22.0, 20.0)))
-        .on_hover_text(tx("Aiuto rapido (Shift+?)", "Quick Help (Shift-?)"));
-    if r.clicked() {
-        app.qh.on = !app.qh.on;
-    }
-    app.qh.button_rect = Some(r.rect);
-    if r.hovered() {
-        app.qh.over_button = true;
-    }
-    app.qh_item(&r, "qh_button");
-    r.context_menu(|ui| mode_menu(app, ui));
 }
 
 /// Menu del pulsante ? (modi di visualizzazione dell'Aiuto rapido).

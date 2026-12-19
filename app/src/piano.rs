@@ -5,12 +5,8 @@ use crate::theme;
 use crate::widgets::hscrollbar;
 use eframe::egui::{self, Align2, Color32, CornerRadius, CursorIcon, FontId, Id, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
 use engine::lang::tx;
-use engine::{InstrumentKind, Note, PPQ, drum};
+use engine::{InstrumentKind, Note, PPQ};
 
-const KEYS_W: f32 = 40.0;
-/// Larghezza dell'inspector locale del piano roll.
-const INSP_W: f32 = 150.0;
-const RULER_H: f32 = 18.0;
 const EDGE: f32 = 5.0;
 
 #[derive(Clone, PartialEq)]
@@ -45,8 +41,6 @@ pub enum DragState {
         orig: Vec<(usize, u8)>,
     },
 }
-
-const NOTE_NAMES: [&str; 12] = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
 pub fn note_name(p: u8) -> String {
     // Convenzione di Logic: il Do centrale (60) è C3 (o C4, Impostazioni ▸ Vista ▸ Mostra il Do centrale come).
@@ -225,7 +219,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     {
         let p = ui.painter();
         p.rect_filled(legend, 0.0, ch::BAR);
-        p.line_segment([pos2(full.left(), legend.top() + 0.5), pos2(full.right(), legend.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x3f, 0x3f, 0x3f)));
+        p.line_segment([pos2(full.left(), legend.top() + 0.5), pos2(full.right(), legend.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x18, 0x18, 0x18)));
         let icon = Rect::from_min_size(pos2(legend.left() + 11.0, legend.top() + 9.0), vec2(26.0, 26.0));
         if let Some(t) = app.project.track(track_id) {
             crate::icons::paint_track(ui.painter(), icon, crate::icons::icon_of(t), color, false, false);
@@ -247,47 +241,54 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     }
     // Pulsante «Mostra/nascondi tracce globali» (35×23 a destra della legenda).
     {
-        let gr = Rect::from_min_size(pos2(legend.right() - ch::KEYS_W - 43.0, legend.top() + 11.0), vec2(35.0, 23.0));
+        // Logic 13: 33×25 a −43 dal bordo destro della legenda (sopra la tastiera).
+        let gr = Rect::from_min_size(pos2(legend.right() - 43.0, legend.top() + 10.0), vec2(33.0, 25.0));
         if insp_w0 > 0.0 && ch::toggle(ui, gr, app.ed.pr_globals, ch::SEG_ON, true, "pr_globals", tx("Mostra/nascondi tracce globali (G)", "Show/Hide Global Tracks (G)"), |p, c, col| crate::widgets::paint_glyph(p, c, crate::widgets::Glyph::GlobalTracks, col)) {
             app.ed.pr_globals = !app.ed.pr_globals;
         }
     }
     let ruler = Rect::from_min_max(pos2(grid_left, top), pos2(full.right(), top + ch::RULER_TOP_H));
     let strip = Rect::from_min_max(pos2(grid_left, ruler.bottom()), pos2(full.right(), top + ch::LEGEND_H));
+    // Vista del tempo assoluto (tick del progetto) per il ciclo e i numeri di battuta.
+    let rview = crate::timeline::View { left: grid_left + 10.0 - region.start as f32 * ppt, ppt, scroll: scroll_x };
+    // Logic 13 (PNG pianoroll_regione_vuota_focus_editor_2560x1396, righello 950…995): riga 950
+    // #161616, zona del ciclo 951…973 (righe diagonali #1d1d1d su #141414, ciclo #998000 con i
+    // numeri neri), scala 974…995 #141414 con le tacche #555555 (misura 22, battito 14,
+    // sedicesimo 8) e la striscia della regione #bfffca.
+    let cycle_zone = Rect::from_min_max(pos2(ruler.left(), ruler.top() + 1.0), ruler.max);
+    // Nell'editor di una cella Live Loops il righello mostra il loop della cella, non il ciclo.
+    let cell_ed = crate::llops::editor_cell(app).is_some();
     {
         let p = ui.painter_at(Rect::from_min_max(ruler.min, strip.max));
-        p.rect_filled(ruler, 0.0, Color32::from_rgb(0x54, 0x54, 0x54));
-        p.line_segment([pos2(ruler.left(), ruler.top() + 0.5), pos2(ruler.right(), ruler.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x2d, 0x2d, 0x2d)));
-        p.rect_filled(strip, 0.0, Color32::from_rgb(0x33, 0x33, 0x33));
-        p.line_segment([pos2(strip.left(), strip.top() - 0.5), pos2(strip.right(), strip.top() - 0.5)], Stroke::new(1.0, Color32::BLACK));
-        // Numeri di misura e di battito («2 2») a 13 pt, tacche come nel righello dell'area tracce.
-        let from = region.start.saturating_sub(tpb);
-        for bar in app.project.bars_between(from, region.start + region.length + tpb * 4) {
-            let beat = bar.beat_len().max(1);
-            let beat_px = beat as f32 * ppt;
-            let mut t = 0;
-            while t < bar.len {
-                let x = x_of((bar.start + t) as f64 - region.start as f64, scroll_x);
-                if x > ruler.right() {
-                    break;
-                }
-                let k = t / beat;
-                if t == 0 {
-                    p.line_segment([pos2(x + 0.5, ruler.top() + 1.0), pos2(x + 0.5, ruler.bottom())], Stroke::new(1.0, Color32::from_rgb(0x76, 0x76, 0x76)));
-                    p.text(pos2(x + 4.0, ruler.top() + 11.0), Align2::LEFT_CENTER, format!("{}", bar.index + 1), FontId::proportional(13.0), Color32::from_gray(0xd8));
-                } else if beat_px >= 60.0 {
-                    p.line_segment([pos2(x + 0.5, ruler.top() + 15.0), pos2(x + 0.5, ruler.bottom())], Stroke::new(1.0, Color32::from_rgb(0x76, 0x76, 0x76)));
-                    p.text(pos2(x + 4.0, ruler.top() + 11.0), Align2::LEFT_CENTER, format!("{} {}", bar.index + 1, k + 1), FontId::proportional(13.0), Color32::from_gray(0xd8));
-                } else {
-                    p.line_segment([pos2(x + 0.5, ruler.top() + 17.0), pos2(x + 0.5, ruler.bottom())], Stroke::new(1.0, Color32::from_rgb(0x6a, 0x6a, 0x6a)));
-                }
-                t += beat;
-            }
-        }
+        p.rect_filled(Rect::from_min_max(ruler.min, strip.max), 0.0, theme::BG);
+        let cyc = if cell_ed { (0.0, 0.0) } else { crate::cycleruler::paint(&p, cycle_zone, rview, &app.project) };
+        p.line_segment([pos2(ruler.left(), ruler.top() + 0.5), pos2(ruler.right(), ruler.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x16, 0x16, 0x16)));
+        crate::cycleruler::bar_numbers(&p, cycle_zone, rview, &app.project, cyc);
         // Striscia della regione: colore della traccia schiarito (verde → #bfffca), triangolo di
         // riproduzione e nome.
         let (x0, x1) = (x_of(0.0, scroll_x), x_of(region.length as f64, scroll_x));
         let rr = Rect::from_min_max(pos2(x0, strip.top()), pos2(x1, strip.bottom()));
+        // Tacche della scala (fuori dalla regione, come nel PNG).
+        let from = region.start.saturating_sub(tpb);
+        let vis_end = (region.start as f64 + ((strip.right() - grid_left - 10.0 + scroll_x) / ppt) as f64).max(0.0) as u64 + tpb;
+        for bar in app.project.bars_between(from, vis_end) {
+            let beat = bar.beat_len().max(1);
+            let beat_px = beat as f32 * ppt;
+            let sub = if beat_px >= 32.0 { 4u64 } else { 1 };
+            let n = bar.beats as u64 * sub;
+            for k in 0..n {
+                let t = bar.start + k * beat / sub;
+                let x = x_of(t as f64 - region.start as f64, scroll_x).round() + 0.5;
+                if x > strip.right() {
+                    break;
+                }
+                let h = if k == 0 { strip.height() } else if k % sub == 0 { 14.0 } else { 8.0 };
+                if k > 0 && beat_px / (sub as f32) < 6.0 && k % sub != 0 {
+                    continue;
+                }
+                p.line_segment([pos2(x, strip.bottom() - h), pos2(x, strip.bottom())], Stroke::new(1.0, Color32::from_gray(0x55)));
+            }
+        }
         let light = {
             let h = egui::ecolor::HsvaGamma::from(color);
             Color32::from(egui::ecolor::HsvaGamma { h: h.h, s: 0.25, v: 1.0, a: 1.0 })
@@ -297,11 +298,11 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             Color32::from(egui::ecolor::HsvaGamma { h: h.h, s: 0.95, v: 0.42, a: 1.0 })
         };
         if !no_region {
-        p.rect_filled(rr, 0.0, light);
-        let pb = Rect::from_min_size(pos2(x0 + 6.0, strip.top() + 4.0), vec2(14.0, 12.0));
-        p.rect_stroke(pb, 2.0, Stroke::new(1.0, dark), StrokeKind::Inside);
-        p.add(egui::Shape::convex_polygon(vec![pb.center() + vec2(-2.0, -3.0), pb.center() + vec2(3.0, 0.0), pb.center() + vec2(-2.0, 3.0)], dark, Stroke::NONE));
-        p.with_clip_rect(rr).text(pos2(x0 + 27.0, strip.center().y), Align2::LEFT_CENTER, &region.name, FontId::proportional(11.0), dark);
+            p.rect_filled(rr, 0.0, light);
+            let pb = Rect::from_min_size(pos2(x0 + 6.0, strip.top() + 5.0), vec2(14.0, 12.0));
+            p.rect_stroke(pb, 2.0, Stroke::new(1.0, dark), StrokeKind::Inside);
+            p.add(egui::Shape::convex_polygon(vec![pb.center() + vec2(-2.0, -3.0), pb.center() + vec2(3.0, 0.0), pb.center() + vec2(-2.0, 3.0)], dark, Stroke::NONE));
+            p.with_clip_rect(rr).text(pos2(x0 + 27.0, strip.center().y), Align2::LEFT_CENTER, &region.name, FontId::proportional(11.0), dark);
         }
         // Testina sul righello.
         let rel_pos = app.position() - region.start as f64;
@@ -309,17 +310,28 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
         if x >= ruler.left() && x <= ruler.right() {
             p.line_segment([pos2(x, ruler.top()), pos2(x, strip.bottom())], Stroke::new(crate::prefs::playhead_width(1.0), Color32::from_gray(0xe0)));
         }
-        let resp = ui.interact(ruler, Id::new("pr_ruler"), Sense::click_and_drag());
+    }
+    // Interazione: la scala (striscia della regione) posiziona la testina; la zona del ciclo
+    // modifica il ciclo come nell'area tracce (Sessione 27, cycleruler.rs).
+    {
+        let resp = ui.interact(strip, Id::unique("pr_ruler"), Sense::click_and_drag());
         if let Some(pp) = resp.interact_pointer_pos() {
-            if resp.clicked() || resp.dragged() {
+            if ui.input(|i| i.modifiers.shift) && resp.clicked() {
+                let g = app.pstep(ppt);
+                crate::cycleruler::click(&mut app.project, rview.tick(pp.x), true, false, g);
+            } else if resp.clicked() || resp.dragged() {
                 let rel = ((pp.x - grid_left - 10.0 + scroll_x) / ppt) as f64;
                 app.seek((region.start as f64 + rel).max(0.0) as u64);
             }
         }
-        // Editor della cella Live Loops: area del loop e marcatori della cella.
+        // Editor della cella Live Loops: area del loop e marcatori della cella al posto del ciclo.
         let xo = |t: f64| x_of(t, scroll_x);
         let to = |x: f32| ((x - grid_left - 10.0 + scroll_x) / ppt) as f64;
         crate::llops::cell_ruler(app, ui, ruler, &xo, &to);
+        if !cell_ed {
+            let g = app.pstep(ppt);
+            crate::cycleruler::interact(app, ui, cycle_zone, rview, g, Id::unique("pr_cycle"));
+        }
     }
     top += ch::LEGEND_H;
     // Righello secondario (Vista ▸ Righello secondario, ⌃⌥⌘R): tempo SMPTE sotto il righello,
@@ -354,14 +366,16 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     let sb = Rect::from_min_max(pos2(grid_left, area.bottom() - ch::SCROLL), pos2(grid_right, area.bottom()));
     let body = Rect::from_min_max(pos2(area.left(), area.top()), pos2(full.right(), sb.top()));
     {
-        let content = (region.length + tpb * 4) as f32 * ppt + 10.0;
+        // Logic 13: si scorre fino alla fine del progetto (AX: contenuto largo 25281 pt, barra di
+        // scorrimento 153 su 1976), non solo fino a 4 misure dopo la regione.
+        let content = (region.length + tpb * 4).max(app.project.song_end.saturating_sub(region.start)) as f32 * ppt + 10.0;
         let view_w = (grid_right - grid_left).max(10.0);
         app.pr_scroll_x = app.pr_scroll_x.clamp(0.0, (content - view_w).max(0.0));
         let p = ui.painter();
         p.rect_filled(Rect::from_min_max(pos2(area.left(), sb.top()), pos2(full.right(), sb.bottom())), 0.0, Color32::from_rgb(0x38, 0x38, 0x38));
         p.line_segment([pos2(area.left(), sb.top() + 0.5), pos2(full.right(), sb.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x2e, 0x2e, 0x2e)));
         let before = app.pr_scroll_x;
-        hscrollbar(ui, sb, Id::new("pr_hscroll"), &mut app.pr_scroll_x, content, view_w);
+        hscrollbar(ui, sb, Id::unique("pr_hscroll"), &mut app.pr_scroll_x, content, view_w);
         // Rotella sul righello o sulla barra: scorrimento orizzontale.
         if let Some(h) = ui.ctx().pointer_hover_pos() {
             if ruler.contains(h) || sb.contains(h) {
@@ -380,16 +394,19 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     }
     let total_h = 128.0 * kh;
 
-    // Vista verticale all'apertura (audit): editor in basso con regione vuota = barra verticale a
-    // metà corsa (C3 al 70 % circa dell'area); finestra separata = C3 centrato (riga mezza riga
+    // Vista verticale all'apertura (audit): editor in basso con regione vuota = barra verticale
+    // al 54,44 % della corsa (AX 13 `pianoroll_regione_vuota_2560x1396`: valore 0,5444, barra
+    // verticale alta 417 = area visibile delle note senza la barra orizzontale; fondo del tasto C3
+    // a 199 pt dalla cima dei tasti). La 12.3 aveva 0,5054 con un'area di 198: la stessa formula
+    // dà il C3 di entrambe le versioni a ±1 pt. Finestra separata = C3 centrato (riga mezza riga
     // sopra il centro); con note la vista si centra sulle note; Drummer sulla zona del kit.
-    let centered_id = Id::new(("pr_centered", in_window));
+    let centered_id = Id::unique(("pr_centered", in_window));
     let last: Option<(u64, u32)> = ui.data(|d| d.get_temp(centered_id));
     let mut sa = egui::ScrollArea::vertical().id_salt(("pr_scroll", in_window)).auto_shrink([false, false]);
     if last != Some((region.id, kh as u32)) {
         let view_h = body.height();
         let y = if region.notes.is_empty() && !is_drums && !in_window {
-            0.5054 * (total_h - view_h)
+            pr_open_scroll(total_h, view_h)
         } else {
             let mid = if region.notes.is_empty() { if is_drums { 42.0 } else { 60.0 } } else { region.notes.iter().map(|n| n.pitch as f32).sum::<f32>() / region.notes.len() as f32 };
             // PNG finestra: il fondo della riga sta 6,5 pt sopra il centro dell'area note.
@@ -416,6 +433,11 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             let tick_at = |x: f32| ((x - grid_left - 10.0 + scroll_x) / ppt).max(0.0) as f64;
 
             let clip = ui.clip_rect();
+            // Posizione del puntatore per il riquadro della barra (Logic 13: «F2   8 1 4 1»).
+            if let Some(h) = ui.ctx().pointer_hover_pos().filter(|h| gridr.contains(*h) && clip.contains(*h)) {
+                let t = region.start + tick_at(h.x) as u64;
+                ui.data_mut(|d| d.insert_temp(Id::unique("pr_pointer"), (pitch_at(h.y), t)));
+            }
             let first = pitch_at(clip.bottom()).saturating_sub(1);
             let last = (pitch_at(clip.top()) as u16 + 1).min(127) as u8;
 
@@ -439,16 +461,21 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                     let c = if black { light_bg.1 } else { light_bg.0 };
                     (c, c.gamma_multiply(0.85))
                 } else if black {
-                    (Color32::from_rgb(0x23, 0x23, 0x23), Color32::from_rgb(0x1d, 0x1d, 0x1d))
+                    // Logic 13: tasti neri #0e0e0e nella regione, #090909 fuori.
+                    (Color32::from_rgb(0x0e, 0x0e, 0x0e), Color32::from_rgb(0x09, 0x09, 0x09))
                 } else {
-                    (Color32::from_rgb(0x2d, 0x2d, 0x2d), Color32::from_rgb(0x26, 0x26, 0x26))
+                    // Logic 13: tasti bianchi #232323 nella regione, #161616 fuori.
+                    (Color32::from_rgb(0x23, 0x23, 0x23), Color32::from_rgb(0x16, 0x16, 0x16))
                 };
                 gp.rect_filled(row, 0.0, outside);
                 gp.rect_filled(Rect::from_min_max(pos2(rx0.max(row.left()), row.top()), pos2(rx1.min(row.right()), row.bottom())), 0.0, inside);
                 // Linea fra due tasti bianchi vicini (Mi/Fa e Si/Do), sull'ultima riga di pixel.
+                // Logic 13: sotto il Do #393939/#242424 (Do3, il Do centrale, #4f4f4f/#323232),
+                // Mi/Fa #303030/#1f1f1f.
                 let line = match pitch % 12 {
-                    0 => Some((Color32::from_rgb(0x4b, 0x4b, 0x4b), Color32::from_rgb(0x3f, 0x3f, 0x3f))),
-                    5 => Some((Color32::from_rgb(0x33, 0x33, 0x33), Color32::from_rgb(0x2b, 0x2b, 0x2b))),
+                    0 if pitch == 60 => Some((Color32::from_rgb(0x4f, 0x4f, 0x4f), Color32::from_rgb(0x32, 0x32, 0x32))),
+                    0 => Some((Color32::from_rgb(0x39, 0x39, 0x39), Color32::from_rgb(0x24, 0x24, 0x24))),
+                    5 => Some((Color32::from_rgb(0x30, 0x30, 0x30), Color32::from_rgb(0x1f, 0x1f, 0x1f))),
                     _ => None,
                 };
                 // Batteria (stesso PNG): fuori dalla regione Si/Do #313131, Mi/Fa #2b2b2b.
@@ -461,21 +488,21 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             }
             // Linee verticali (PNG: 1/16 #303030, battito #373737, misura #3e3e3e).
             let step = if grid as f32 * ppt >= 6.0 { grid } else { PPQ };
-            for bar in app.project.bars_between(region.start.saturating_sub(tpb), region.start + region.length + tpb * 4) {
+            // Logic 13: la griglia continua fino al bordo destro della vista (non solo 4 misure dopo
+            // la regione).
+            let vis_end = region.start + tick_at(gridr.right()) as u64 + tpb;
+            for bar in app.project.bars_between(region.start.saturating_sub(tpb), (region.start + region.length + tpb * 4).max(vis_end)) {
                 let mut t = 0u64;
                 while t < bar.len {
                     let x = x_of((bar.start + t) as f64 - region.start as f64, scroll_x).round() + 0.5;
                     if x > gridr.right() {
                         break;
                     }
-                    let col = if t == 0 {
-                        Color32::from_rgb(0x3e, 0x3e, 0x3e)
-                    } else if t % bar.beat_len() == 0 {
-                        Color32::from_rgb(0x37, 0x37, 0x37)
-                    } else {
-                        Color32::from_rgb(0x30, 0x30, 0x30)
-                    };
-                    gp.line_segment([pos2(x, clip.top()), pos2(x, clip.bottom())], Stroke::new(1.0, col));
+                    // Logic 13: nella regione tutte le linee #363636 (misura #404040), fuori
+                    // #232323 (misura #2d2d2d).
+                    let (ci, co) = if t == 0 { (Color32::from_rgb(0x40, 0x40, 0x40), Color32::from_rgb(0x2d, 0x2d, 0x2d)) } else { (Color32::from_rgb(0x36, 0x36, 0x36), Color32::from_rgb(0x23, 0x23, 0x23)) };
+                    let inside = x > rx0 && x < rx1;
+                    gp.line_segment([pos2(x, clip.top()), pos2(x, clip.bottom())], Stroke::new(1.0, if inside { ci } else { co }));
                     t += step;
                 }
             }
@@ -490,8 +517,9 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 let yb = (body.bottom() - 0.5).min(clip.bottom() - 0.5);
                 gp.line_segment([pos2(rx0 - 0.5, yb), pos2(rx1 - 0.5, yb)], Stroke::new(1.0, color));
             }
-            // Ombra sotto il righello e accanto alla tastiera (3 pt).
-            for k in 0..3 {
+            // Logic 13: niente ombra sotto il righello; linea nera fra tastiera e griglia.
+            gp.line_segment([pos2(gridr.left() + 0.5, clip.top()), pos2(gridr.left() + 0.5, clip.bottom())], Stroke::new(1.0, Color32::BLACK));
+            for k in 0..0 {
                 let a = [70u8, 45, 18][k];
                 let y = clip.top() + k as f32 + 0.5;
                 gp.line_segment([pos2(gridr.left(), y), pos2(gridr.right(), y)], Stroke::new(1.0, Color32::from_black_alpha(a)));
@@ -573,7 +601,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
 
             // Tastiera: clic = ascolto (Uscita MIDI accesa) e selezione di tutte le note di quel
             // tono; trascinando si seleziona l'intervallo di toni (aiuto AX della tastiera).
-            let kresp = ui.interact(keys, Id::new("pr_keys"), Sense::click_and_drag());
+            let kresp = ui.interact(keys, Id::unique("pr_keys"), Sense::click_and_drag());
             if kresp.is_pointer_button_down_on() {
                 if let Some(p) = kresp.interact_pointer_pos() {
                     let pitch = if is_drums { pitch_at(p.y) } else { key_at(p, keys, kh, &y_of, &pitch_at) };
@@ -1189,12 +1217,6 @@ pub(crate) fn set_articulation(app: &mut SonoraApp, art: u8) {
     }
 }
 
-/// Menu Vista del piano roll.
-pub(crate) fn note_color_menu(app: &mut SonoraApp, ui: &mut Ui) {
-    let has_arts = app.selected_region.and_then(|(t, _)| app.project.track(t)).is_some_and(|t| t.articulation.as_ref().is_some_and(|s| !s.articulations.is_empty()));
-    crate::theme::menu_btn(ui, tx("Imposta colore della nota", "Set Note Color"), |ui| note_color_items(app, ui, has_arts));
-}
-
 pub(crate) fn note_color_items(app: &mut SonoraApp, ui: &mut Ui, has_arts: bool) {
     for (k, l) in [(0u8, tx("Colori regioni", "Region Colors")), (1, tx("Colori velocity", "Velocity Colors")), (2, tx("Colori canali MIDI", "MIDI Channel Colors")), (3, tx("Colori articolazioni", "Articulation Colors"))] {
         let en = k != 3 || has_arts;
@@ -1239,6 +1261,12 @@ fn start_audition(app: &mut SonoraApp, track: u64, pitch: u8, velocity: u8) {
 /// Colore della velocity (tabella misurata in Logic, editorparity::VELOCITY_COLORS).
 pub fn velocity_color(v: u8) -> Color32 {
     crate::editorparity::vel_base(v)
+}
+
+/// Scorrimento verticale all'apertura di una regione vuota nell'editor della finestra principale
+/// (vedi sopra: frazione 0,5444 della corsa, dati dell'AX di Logic 13).
+pub fn pr_open_scroll(total_h: f32, view_h: f32) -> f32 {
+    0.5444 * (total_h - view_h).max(0.0)
 }
 
 /// Nome della nota come nel piano roll di Logic (diesis, Do centrale = C3).
@@ -1299,82 +1327,118 @@ pub fn stretch_notes(notes: &mut [Note], orig: &[(usize, u64, u64)], range: (u64
     }
 }
 
-/// Barra dei menu locali del Piano roll (AX, x dal bordo sinistro dell'editor: menu +8 (89/87/67),
-/// Modalità contratta +258, Automazione +300, Ingresso/Uscita MIDI +342/+375, Segui +414,
-/// Link +456, strumenti +557/+601; da destra: «Allinea:» −492, menu −444 (237), Zoom orizzontale
-/// automatico −201, cursori di zoom −138/−64).
+/// Barra dei menu locali del Piano roll, Logic 13 (AX `pianoroll_regione_vuota_2560x1396_IT.json`,
+/// barra 237…2560 × 910…950, x dal bordo sinistro): menu +10/+96/+181 (85/84/64 × 24 a +8),
+/// pulsanti 37×26 a +7: Modalità contratta +252, Automazione +295, Ingresso/Uscita MIDI +338/+374,
+/// Segui +417, Link +460; strumenti 87 centrati nella barra; da destra: posizione del puntatore
+/// −626 (122), Allinea −448 (33) + menu −415 (205), Zoom orizzontale automatico −204, cursori di
+/// zoom −141/−66 nel riquadro #1e1e1e.
+/// 12.3: menu +8, pulsanti 37×23 a +258…+456, strumenti +557, «Allinea:» −492.
+pub const PR_BAR_X: [f32; 6] = [252.0, 295.0, 338.0, 374.0, 417.0, 460.0];
+
+/// Testo della posizione del puntatore nella barra («F2   8 1 4 1»: nota e posizione con il tick
+/// contato da 1, come nell'AX della 13).
+pub fn pointer_text(p: &engine::Project, pitch: u8, tick: u64) -> String {
+    let pos = p.format_position(tick);
+    let mut f: Vec<String> = pos.split_whitespace().map(|x| x.to_string()).collect();
+    if let Some(t) = f.last_mut().and_then(|x| x.parse::<u64>().ok()) {
+        *f.last_mut().unwrap() = (t + 1).to_string();
+    }
+    format!("{}   {}", note_name(pitch), f.join(" "))
+}
+
 fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     use crate::editorparity::chrome as ch;
     let p = ui.painter();
     p.rect_filled(bar, 0.0, ch::BAR);
-    let (l, r, y) = (bar.left(), bar.right(), bar.top() + 8.0);
-    let at = |x: f32, w: f32| Rect::from_min_size(pos2(x, y), vec2(w, 23.0));
-    let menus = [(at(l + 8.0, 89.0), tx("Modifica", "Edit")), (at(l + 97.0, 87.0), tx("Funzioni", "Functions")), (at(l + 184.0, 67.0), tx("Vista", "View"))];
+    let (l, r, y) = (bar.left(), bar.right(), bar.top() + 7.0);
+    let at = |x: f32, w: f32| Rect::from_min_size(pos2(x, y), vec2(w, 26.0));
+    let mt = |x: f32, w: f32| Rect::from_min_size(pos2(x, y + 1.0), vec2(w, 24.0));
+    let menus = [(mt(l + 10.0, 85.0), tx("Modifica", "Edit")), (mt(l + 96.0, 84.0), tx("Funzioni", "Functions")), (mt(l + 181.0, 64.0), tx("Vista", "View"))];
     ch::menus(app, ui, &menus, &mut |app, k, m| match k {
         0 => crate::menubar::edit_piano(app, m),
         1 => crate::pianomenus::functions_mb(app, m),
         _ => crate::pianomenus::view_mb(app, m),
     });
+    let bx = PR_BAR_X;
     let drums = app.selected_region.is_some_and(|(t, _)| has_drum_names(app, t));
-    if ch::toggle(ui, at(l + 258.0, 37.0), app.ed.pr_collapse && drums, ch::SEG_ON, drums, "pr_collapse", tx("Modalità contratta", "Collapse Mode"), ch::ic_collapse) {
+    if ch::toggle(ui, at(l + bx[0], 37.0), app.ed.pr_collapse && drums, ch::SEG_ON, drums, "pr_collapse", tx("Modalità contratta", "Collapse Mode"), ch::ic_collapse) {
         app.ed.pr_collapse = !app.ed.pr_collapse;
     }
-    if ch::toggle(ui, at(l + 300.0, 37.0), app.pr_auto_area, ch::SEG_ON, true, "pr_auto", tx("Mostra/nascondi automazione (A)", "Show/Hide Automation (A)"), ch::ic_auto) {
+    if ch::toggle(ui, at(l + bx[1], 37.0), app.pr_auto_area, ch::SEG_ON, true, "pr_auto", tx("Mostra/nascondi automazione (A)", "Show/Hide Automation (A)"), ch::ic_auto) {
         app.pr_auto_area = !app.pr_auto_area;
         if app.pr_auto_area && app.pr_auto_param == crate::pianoauto::AreaParam::Off {
             app.pr_auto_param = crate::pianoauto::AreaParam::Velocity;
         }
     }
-    let io = [at(l + 342.0, 33.0), at(l + 375.0, 32.0)];
+    let io = [at(l + bx[2], 36.0), at(l + bx[3], 37.0)];
     ch::pair(ui, io, [app.step_input, app.ed.midi_out], [ch::SEG_ON, ch::OUT_ON]);
     ch::ic_midi(ui.painter(), io[0].center(), Color32::WHITE, false);
     ch::ic_midi(ui.painter(), io[1].center(), Color32::WHITE, true);
-    if ui.interact(io[0], Id::new("pr_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (registrazione step) (Alt+I)", "MIDI In (Step Input) (Option-I)")).clicked() {
+    if ui.interact(io[0], Id::unique("pr_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (registrazione step) (Alt+I)", "MIDI In (Step Input) (Option-I)")).clicked() {
         app.step_input = !app.step_input;
     }
-    if ui.interact(io[1], Id::new("pr_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (anteprima nota) (Alt+O)", "MIDI Out (Note Preview) (Option-O)")).clicked() {
+    if ui.interact(io[1], Id::unique("pr_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (anteprima nota) (Alt+O)", "MIDI Out (Note Preview) (Option-O)")).clicked() {
         app.ed.midi_out = !app.ed.midi_out;
     }
-    if ch::toggle(ui, at(l + 414.0, 37.0), app.ed.pr_follow, ch::SEG_ON, true, "pr_follow", tx("Segui testina di riproduzione (Ctrl+Alt+<)", "Catch Playhead"), ch::ic_follow) {
+    if ch::toggle(ui, at(l + bx[4], 37.0), app.ed.pr_follow, ch::SEG_ON, true, "pr_follow", tx("Segui testina di riproduzione (Ctrl+Alt+<)", "Catch Playhead"), ch::ic_follow) {
         app.ed.pr_follow = !app.ed.pr_follow;
     }
-    if ch::toggle(ui, at(l + 456.0, 37.0), app.pr_link, ch::LINK_ON, true, "pr_link", tx("Link", "Link"), ch::ic_link) {
+    if ch::toggle(ui, at(l + bx[5], 37.0), app.pr_link, ch::LINK_ON, true, "pr_link", tx("Link", "Link"), ch::ic_link) {
         app.pr_link = !app.pr_link;
     }
     let mut ct = Tool::from_id(&app.editing.cmd_tool_piano).unwrap_or(Tool::Pencil);
-    // Strumenti a +557 (editor in basso); con la barra stretta (Allinea ridotto all'icona,
-    // finestra da 1024) subito dopo Link, a +500 (PNG della finestra).
-    let tx0 = if r - 492.0 >= l + 644.0 + 12.0 { l + 557.0 } else { l + 500.0 };
-    if ch::tools(ui, [at(tx0, 44.0), at(tx0 + 44.0, 43.0)], &mut app.pr_tool, &mut ct) {
+    // Strumenti: gruppo di 87 centrato nella barra (AX 1355…1442 con la barra 237…2560); con la
+    // barra stretta (finestra da 1024) subito dopo Link.
+    let link_end = l + bx[5] + 37.0;
+    let centered = (l + ((r - l) - 87.0) / 2.0).round();
+    let tx0 = if centered >= link_end + 12.0 && r - 448.0 >= centered + 87.0 + 12.0 { centered } else { link_end + 8.0 };
+    if ch::tools(ui, [mt(tx0 + 1.0, 42.0), mt(tx0 + 44.0, 42.0)], &mut app.pr_tool, &mut ct) {
         app.editing.cmd_tool_piano = ct.id().to_string();
         crate::settings::set_editing(&app.editing);
     }
     let left_end = tx0 + 87.0;
-    // Allinea: testo + menu largo se c'è spazio, altrimenti solo l'icona (finestra 1024).
-    if r - 492.0 >= left_end + 12.0 {
-        ui.painter().text(pos2(r - 492.0, y + 11.5), Align2::LEFT_CENTER, tx("Allinea:", "Snap:"), FontId::proportional(13.0), Color32::from_gray(0xd8));
-        let resp = ch::popup_button(ui, at(r - 444.0, 237.0), &app.pr_snap.value.label(), "pr_snap");
+    // Posizione del puntatore (nota e posizione sotto il mouse nella griglia), riquadro #1e1e1e.
+    if r - 626.0 >= left_end + 12.0 {
+        let pr = Rect::from_min_size(pos2(r - 626.0, y), vec2(122.0, 26.0));
+        let p = ui.painter();
+        p.rect_filled(pr, CornerRadius::same(7), Color32::from_rgb(0x1e, 0x1e, 0x1e));
+        if let Some((pitch, tick)) = ui.data(|d| d.get_temp::<(u8, u64)>(Id::unique("pr_pointer"))) {
+            p.text(pr.center(), Align2::CENTER_CENTER, pointer_text(&app.project, pitch, tick), FontId::proportional(13.0), Color32::from_gray(0xd8));
+        }
+    }
+    // Allinea: pulsante blu acceso/spento + menu a comparsa (Logic 13); barra stretta: solo l'icona.
+    if r - 448.0 >= left_end + 12.0 {
+        let pw = at(r - 448.0, 33.0);
+        ui.painter().text(pos2(r - 454.0, pw.center().y), Align2::RIGHT_CENTER, tx("Allinea:", "Snap:"), FontId::proportional(13.0), Color32::from_gray(0xa6));
+        crate::timeline::seg_group(ui, &[pw], &[app.pr_snap.on]);
+        crate::widgets::paint_glyph(ui.painter(), pw.center(), crate::widgets::Glyph::Power, Color32::WHITE);
+        if ui.interact(pw, Id::unique("pr_snap_power"), Sense::click()).on_hover_text(tx("Allinea alla griglia", "Snap to Grid")).clicked() {
+            app.pr_snap.on = !app.pr_snap.on;
+        }
+        let resp = ch::popup_button(ui, at(r - 415.0, 205.0), &app.pr_snap.value.label(), "pr_snap");
         egui::Popup::menu(&resp).show(|ui| ch::snap_items(ui, &mut app.pr_snap));
     } else if r - 247.0 >= left_end + 12.0 {
         let mr = at(r - 247.0, 41.0);
         crate::timeline::seg_group(ui, &[mr], &[false]);
         crate::widgets::paint_glyph(ui.painter(), mr.center() - vec2(8.0, 1.0), crate::widgets::Glyph::SnapMenu, Color32::WHITE);
         crate::widgets::paint_glyph(ui.painter(), mr.center() + vec2(10.0, 0.0), crate::widgets::Glyph::ChevronDown, Color32::from_gray(0xb0));
-        let resp = ui.interact(mr, Id::new("pr_snap_ic"), Sense::click()).on_hover_text(tx("Allinea", "Snap"));
+        let resp = ui.interact(mr, Id::unique("pr_snap_ic"), Sense::click()).on_hover_text(tx("Allinea", "Snap"));
         egui::Popup::menu(&resp).show(|ui| ch::snap_items(ui, &mut app.pr_snap));
     }
-    if r - 201.0 >= left_end + 12.0 && ch::toggle(ui, at(r - 201.0, 37.0), app.ed.pr_auto_zoom, ch::SEG_ON, true, "pr_autozoom", tx("Zoom orizzontale automatico", "Horizontal Auto Zoom"), ch::ic_autozoom_h) {
+    if r - 204.0 >= left_end + 12.0 && ch::toggle(ui, at(r - 204.0, 37.0), app.ed.pr_auto_zoom, ch::SEG_ON, true, "pr_autozoom", tx("Zoom orizzontale automatico", "Horizontal Auto Zoom"), ch::ic_autozoom_h) {
         app.ed.pr_auto_zoom = !app.ed.pr_auto_zoom;
     }
-    if r - 158.0 >= left_end + 12.0 {
-        let zbox = Rect::from_min_max(pos2(r - 158.0, y), pos2(r - 10.0, y + 23.0));
+    if r - 161.0 >= left_end + 12.0 {
+        // Cursori di zoom nel riquadro scuro #1e1e1e (come l'area tracce della 13).
+        let zbox = Rect::from_min_max(pos2(r - 161.0, y + 1.0), pos2(r - 10.0, y + 25.0));
         let p = ui.painter();
-        p.rect_filled(zbox, CornerRadius::same(5), Color32::from_rgb(0x3c, 0x3c, 0x3c));
-        p.line_segment([pos2(r - 84.0, y + 3.0), pos2(r - 84.0, y + 20.0)], Stroke::new(1.0, Color32::from_rgb(0x2f, 0x2f, 0x2f)));
-        crate::widgets::paint_glyph(p, pos2(r - 149.0, y + 10.5), crate::widgets::Glyph::ArrowsV, Color32::from_gray(0xb0));
-        crate::widgets::paint_glyph(p, pos2(r - 73.5, y + 10.5), crate::widgets::Glyph::ArrowsH, Color32::from_gray(0xb0));
-        let vz = Rect::from_min_size(pos2(r - 138.0, bar.top() + 6.0), vec2(48.0, 25.0));
-        let hz = Rect::from_min_size(pos2(r - 64.0, bar.top() + 6.0), vec2(49.0, 25.0));
+        p.rect_filled(zbox, CornerRadius::same(7), Color32::from_rgb(0x1e, 0x1e, 0x1e));
+        p.line_segment([pos2(r - 84.0 + 0.5, y + 6.0), pos2(r - 84.0 + 0.5, y + 20.0)], Stroke::new(1.0, Color32::from_rgb(0x3a, 0x3a, 0x3a)));
+        crate::widgets::paint_glyph(p, pos2(r - 151.0, y + 13.0), crate::widgets::Glyph::ArrowsV, Color32::from_gray(0xe0));
+        crate::widgets::paint_glyph(p, pos2(r - 75.0, y + 13.0), crate::widgets::Glyph::ArrowsH, Color32::from_gray(0xe0));
+        let vz = Rect::from_min_size(pos2(r - 141.0, y + 1.0), vec2(50.0, 24.0));
+        let hz = Rect::from_min_size(pos2(r - 66.0, y + 1.0), vec2(51.0, 24.0));
         let mut fv = app.ed.pr_vzoom;
         if crate::timeline::zoom_slider(ui, vz, &mut fv, "pr_vz").on_hover_text(tx("Zoom verticale", "Vertical Zoom")).changed() {
             app.ed.pr_vzoom = fv;
@@ -1463,7 +1527,91 @@ mod drum_cols_tests {
     #[test]
     fn colonne_del_piano_roll_della_batteria() {
         assert_eq!(super::pr_columns(ch::PR_INSP_W_WIN, true), (187.0, 142.0));
-        assert_eq!(super::pr_columns(ch::PR_INSP_W, true), (187.0, 142.0));
+        // Sessione 27: inspector dell'area editor della 13 largo 294 (12.3: 238): con la batteria
+        // la griglia resta dove sarebbe senza (294 + 38 = 190 + 142), sopra il minimo di 187.
+        assert_eq!(super::pr_columns(ch::PR_INSP_W, true), (190.0, 142.0));
         assert_eq!(super::pr_columns(ch::PR_INSP_W, false), (ch::PR_INSP_W, ch::KEYS_W));
+    }
+}
+
+#[cfg(test)]
+mod logic13_tests {
+    use crate::editorparity::chrome as ch;
+
+    /// Sessione 27: barra, legenda e righello del Piano roll alle quote dell'AX della 13
+    /// (`pianoroll_regione_vuota_2560x1396_IT.json`: editor da y 872, barra 910…950, righello
+    /// 950…995, inspector 237…531, tastiera 531…569; pulsanti della barra a x dal bordo 237).
+    #[test]
+    fn piano_roll_come_logic_13() {
+        let d: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/home/claude/audit13/ax/finestre/pianoroll_regione_vuota_2560x1396_IT.json").unwrap()).unwrap();
+        fn find<'a>(n: &'a serde_json::Value, desc: &str, out: &mut Vec<&'a serde_json::Value>) {
+            if n["desc"].as_str() == Some(desc) || n["title"].as_str() == Some(desc) {
+                out.push(n);
+            }
+            if let Some(c) = n["ch"].as_array() {
+                for x in c {
+                    find(x, desc, out);
+                }
+            }
+        }
+        let get = |desc: &str| {
+            let mut v = Vec::new();
+            find(&d["tree"], desc, &mut v);
+            // I gruppi «Piano roll» sono dopo il pulsante di scelta omonimo: solo i non pulsanti.
+            let n = v.into_iter().find(|n| n["pos"][1].as_f64().unwrap_or(0.0) > 860.0 && (desc != "Piano roll" || n["role"].as_str() == Some("AXGroup"))).unwrap_or_else(|| panic!("{desc}"));
+            (n["pos"][0].as_f64().unwrap() as f32, n["pos"][1].as_f64().unwrap() as f32, n["size"][0].as_f64().unwrap() as f32, n["size"][1].as_f64().unwrap() as f32)
+        };
+        let l = 237.0;
+        let bar = get("Piano roll");
+        assert_eq!((bar.1 - 872.0, bar.3), (ch::HEADER_H, ch::BAR_H));
+        let leg = get("Legenda di Piano roll");
+        assert_eq!((leg.1 - bar.1, leg.2 - ch::KEYS_W, leg.3), (ch::BAR_H, ch::PR_INSP_W, ch::LEGEND_H));
+        let names = ["Modalità contratta", "Mostra/nascondi automazione", "Ingresso MIDI (registrazione step)", "Uscita MIDI (anteprima nota)", "Segui testina di riproduzione", "Link"];
+        for (k, n) in names.iter().enumerate() {
+            let b = get(n);
+            assert_eq!(b.0 - l, super::PR_BAR_X[k], "{n}");
+            assert_eq!(b.1 - bar.1, 7.0, "{n}");
+        }
+        let m = get("Modifica");
+        assert_eq!((m.0 - l, m.2, m.3), (10.0, 85.0, 24.0));
+        // Ciclo nel righello: la zona del ciclo è alta 24 come «ciclo regione».
+        let c = get("ciclo regione");
+        assert_eq!((c.1, c.3), (leg.1, ch::RULER_TOP_H));
+        // Riquadro della posizione del puntatore e testo («F2   8 1 4 1»).
+        let p = engine::Project::default();
+        let t = p.ticks_per_bar() * 7 + engine::PPQ * 3;
+        assert_eq!(super::pointer_text(&p, 53, t), "F2   8 4 1 1");
+        assert_eq!(get("Allinea").0 - 2560.0, -448.0);
+        assert_eq!(get("Tipo di allineamento").0 - 2560.0, -415.0);
+        assert_eq!(get("Zoom orizzontale automatico").0 - 2560.0, -204.0);
+    }
+
+    /// Sessione 28: posizione verticale all'apertura di una regione vuota. Nell'AX della 13 la barra
+    /// verticale delle note è alta 417 (area visibile) e il fondo del tasto C3 sta 199 pt sotto la
+    /// cima dei tasti (1167 + 27 − 995): con le righe di 16 pt la regola di Sonora deve mettere il
+    /// fondo della riga del Do3 alla stessa quota (±1 pt).
+    #[test]
+    fn tastiera_all_apertura_come_logic_13() {
+        let d: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/home/claude/audit13/ax/finestre/pianoroll_regione_vuota_2560x1396_IT.json").unwrap()).unwrap();
+        fn find<'a>(n: &'a serde_json::Value, f: &dyn Fn(&serde_json::Value) -> bool) -> Option<&'a serde_json::Value> {
+            if f(n) {
+                return Some(n);
+            }
+            n["ch"].as_array()?.iter().find_map(|x| find(x, f))
+        }
+        let num = |n: &serde_json::Value, k: &str, i: usize| n[k][i].as_f64().unwrap() as f32;
+        let kb = find(&d["tree"], &|n| n["desc"].as_str() == Some("Tastiera “Piano roll”")).unwrap();
+        let c3 = find(kb, &|n| n["role"].as_str() == Some("AXButton") && n["title"].as_str() == Some("C3")).unwrap();
+        // Barra verticale dell'area delle note (x 2542, dalla cima dei tasti).
+        let vbar = find(&d["tree"], &|n| n["role"].as_str() == Some("AXScrollBar") && n["pos"][0].as_f64() == Some(2542.0) && n["pos"][1].as_f64().unwrap_or(0.0) > 990.0).unwrap();
+        let view_h = num(vbar, "size", 1);
+        assert_eq!(view_h, 417.0);
+        assert!((vbar["value"].as_f64().unwrap() - 0.5444).abs() < 1e-3);
+        let c3_bottom = num(c3, "pos", 1) + num(c3, "size", 1) - num(kb, "pos", 1);
+        let kh = crate::editorparity::pr_row_h(0.6667).round();
+        assert_eq!(kh, 16.0);
+        let y = super::pr_open_scroll(128.0 * kh, view_h).round();
+        let sonora = (128.0 - 60.0) * kh - y;
+        assert!((sonora - c3_bottom).abs() <= 1.0, "Sonora {sonora}, Logic {c3_bottom}");
     }
 }

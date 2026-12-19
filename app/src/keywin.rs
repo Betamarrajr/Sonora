@@ -317,7 +317,7 @@ pub fn window(app: &mut SonoraApp, ctx: &egui::Context) {
     let conf = conflicts(&app.keys.map);
     let multi = multi_used(&app.keys.map, &items);
     let mut open = true;
-    egui::Window::new(format!("{} – {}", tx("Assegnazioni comandi da tastiera", "Key Command Assignments"), preset_label(&app.keys.ui.preset))).id(egui::Id::new("kw_window")).open(&mut open).default_size([1248.0, 717.0]).collapsible(false).show(ctx, |ui| {
+    egui::Window::new(format!("{} – {}", tx("Assegnazioni comandi da tastiera", "Key Command Assignments"), preset_label(&app.keys.ui.preset))).id(egui::Id::unique("kw_window")).open(&mut open).default_size([1248.0, 717.0]).collapsible(false).show(ctx, |ui| {
         ui.horizontal(|ui| {
             for (k, l) in [(0u8, tx("Comandi da tastiera", "Key Commands")), (1, tx("Scorciatoie del puntatore", "Pointer Shortcuts"))] {
                 if crate::theme::sel_label(ui, app.keys.ui.tab == k, RichText::new(l).strong()).clicked() {

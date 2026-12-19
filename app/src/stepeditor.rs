@@ -6,7 +6,7 @@
 use eframe::egui::{self, Align2, Color32, FontId, Rect, RichText, Sense, Stroke, Ui, Vec2, pos2};
 use engine::{Note, PPQ};
 use engine::lang::tx;
-use engine::{Step, StepEditMode, StepPattern, StepPlayMode, StepRate, StepRow};
+use engine::{StepPattern, StepRow};
 
 use crate::app::SonoraApp;
 use crate::theme;
@@ -213,7 +213,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             if matches!(lane.kind, LaneKind::Velocity(Some(_))) {
                 let dot = Rect::from_center_size(name_r.left_center() + Vec2::new(8.0, 0.0), Vec2::splat(10.0));
                 p.circle(dot.center(), 3.5, if lane.hihat { theme::ACCENT } else { Color32::TRANSPARENT }, Stroke::new(1.0, theme::TEXT_DIM));
-                if ui.interact(dot, ui.id().with(("se_hh", li)), Sense::click()).on_hover_text(tx("Modalità charleston", "Hi-Hat Mode")).clicked() {
+                if ui.interact(dot, ui.scope_id().with(("se_hh", li)), Sense::click()).on_hover_text(tx("Modalità charleston", "Hi-Hat Mode")).clicked() {
                     let mut l = lane.clone();
                     l.hihat = !l.hihat;
                     set_lane(app, &lanes, li, l);
@@ -406,7 +406,7 @@ fn clear_lane(app: &mut SonoraApp, lane: &Lane) {
 
 /// Menu Corsie (K: Lanes).
 fn lanes_menu(app: &mut SonoraApp, ui: &mut Ui, region: &engine::Region, lanes: &[Lane]) {
-    let mut new_set = |app: &mut SonoraApp, name: String, lanes: Vec<Lane>| {
+    let new_set = |app: &mut SonoraApp, name: String, lanes: Vec<Lane>| {
         app.se_sets.push(LaneSet { name, lanes });
         app.se_set = app.se_sets.len();
         app.se_lane = 0;
@@ -790,33 +790,8 @@ pub fn create_pattern_region(app: &mut SonoraApp) {
     app.select_region(sel, id);
 }
 
-/// Salva il pattern della regione selezionata in formato JSON.
-pub fn save_pattern(app: &SonoraApp) -> Option<String> {
-    let region = app.selected_region_ref()?;
-    let pat = region.pattern.as_ref()?;
-    serde_json::to_string_pretty(pat.as_ref()).ok()
-}
-
-/// Carica un pattern da JSON nella regione selezionata.
-pub fn load_pattern(app: &mut SonoraApp, json: &str) -> bool {
-    if let Ok(pat) = serde_json::from_str::<StepPattern>(json) {
-        if let Some(r) = app.selected_region_mut() {
-            r.pattern = Some(Box::new(pat));
-            return true;
-        }
-    }
-    false
-}
-
 fn note_name(pitch: u8) -> String {
     // Convenzione di Logic: il Do centrale (60) è C3.
     const NAMES: [&str; 12] = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     format!("{}{}", NAMES[pitch as usize % 12], pitch as i32 / 12 - crate::prefs::oct_base())
 }
-
-/// Elementi del kit di batteria (numerazione General MIDI).
-const GM_KIT: &[(u8, &str)] = &[
-    (36, "Kick 1"), (35, "Kick 2"), (38, "Snare 1"), (40, "Snare 2"), (37, "Side Stick"), (39, "Clap"),
-    (42, "Hi-Hat Closed"), (44, "Hi-Hat Pedal"), (46, "Hi-Hat Open"), (41, "Low Tom"), (45, "Mid Tom"),
-    (48, "High Tom"), (49, "Crash"), (51, "Ride"), (54, "Tambourine"), (56, "Cowbell"), (70, "Shaker"),
-];

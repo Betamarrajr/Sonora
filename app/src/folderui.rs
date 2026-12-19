@@ -117,17 +117,16 @@ impl SonoraApp {
 /// Pulsante Livello di visualizzazione dell'area tracce: attivo dentro una cartella.
 pub fn display_level_button(app: &mut SonoraApp, ui: &mut Ui) {
     let inside = app.project.folder_level() > 0;
-    // Pulsante 33×20 come in Logic (PNG base_finestra_principale: 247…280 × 96…115, fondo
-    // #4f4f4f, riga alta #535353, bordo #434343/#3d3d3d, raggio 5; freccia #848484 da spento).
+    // Logic 13 (PNG `base_finestra_principale_2560x1396` e `base_mixer_2560x1396`): pillola 35×24
+    // raggio 7 senza bordo; fuori dalle cartelle disattivata #2e2e2e con la freccia #555555,
+    // dentro una cartella #363636 con la freccia chiara (12.3: 33×20 #4f4f4f con bordo).
     let full = ui.max_rect();
-    let rect = Rect::from_min_size(pos2(full.left() + 1.0, full.center().y - 10.0), vec2(33.0, 20.0));
-    let resp = ui.interact(rect, ui.id().with("display_level"), if inside { Sense::click() } else { Sense::hover() });
+    let rect = Rect::from_min_size(pos2(full.left() + 1.0, (full.center().y - 12.0).round()), vec2(35.0, 24.0));
+    let resp = ui.interact(rect, ui.scope_id().with("display_level"), if inside { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
-    let bg = if inside && resp.hovered() { Color32::from_gray(0x60) } else if inside { Color32::from_gray(0x58) } else { Color32::from_gray(0x4f) };
-    p.rect_filled(rect, CornerRadius::same(5), bg);
-    p.rect_stroke(rect, CornerRadius::same(5), Stroke::new(1.0, Color32::from_gray(0x41)), egui::StrokeKind::Outside);
-    p.line_segment([pos2(rect.left() + 5.0, rect.top() + 0.5), pos2(rect.right() - 5.0, rect.top() + 0.5)], Stroke::new(1.0, Color32::from_gray(0x53)));
-    let col = if inside { Color32::from_gray(225) } else { Color32::from_gray(0x84) };
+    let bg = if inside && resp.hovered() { Color32::from_gray(0x4a) } else if inside { Color32::from_gray(0x36) } else { Color32::from_gray(0x2e) };
+    p.rect_filled(rect, CornerRadius::same(7), bg);
+    let col = if inside { Color32::from_gray(0xdf) } else { Color32::from_gray(0x55) };
     // Freccia verso l'alto con il gambo che in fondo gira a destra (livello superiore).
     let c = rect.center();
     let st = Stroke::new(1.5, col);

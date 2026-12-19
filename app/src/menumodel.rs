@@ -94,10 +94,6 @@ impl<'a> Mb<'a> {
         m
     }
 
-    pub fn is_rec(&self) -> bool {
-        self.ui.is_none() && self.key.is_none() && self.pick.is_none()
-    }
-
     pub fn ctx(&self) -> egui::Context {
         self.ui.as_ref().map(|u| u.ctx().clone()).or_else(|| self.kctx.clone()).unwrap_or_default()
     }
@@ -126,11 +122,24 @@ impl<'a> Mb<'a> {
         self.entry(en, Some(on), label, sc)
     }
 
+    /// Voce con una scorciatoia che Logic 13 non mostra più nel menu ma ha ancora fra i comandi da
+    /// tastiera (ref/key_commands_IT.txt): il menu non la mostra, il tasto la esegue.
+    pub fn item_hidden_sc(&mut self, en: bool, label: &str, sc: &str) -> bool {
+        let sc = if self.key.is_some() { sc } else { "" };
+        self.entry(en, None, label, sc)
+    }
+
+    /// Come `item_hidden_sc`, con il segno di spunta.
+    pub fn check_hidden_sc(&mut self, en: bool, on: bool, label: &str, sc: &str) -> bool {
+        let sc = if self.key.is_some() { sc } else { "" };
+        self.entry(en, Some(on), label, sc)
+    }
+
     fn entry(&mut self, en: bool, on: Option<bool>, label: &str, sc: &str) -> bool {
         match &mut self.ui {
             Some(ui) => {
                 // Colonna del ✓ a sinistra in tutte le voci (macOS): niente evidenziazione.
-                let b = egui::Button::new(crate::theme::menu_atoms(on.unwrap_or(false), label));
+                let b = egui::Button::new(crate::theme::menu_atoms_label(on.unwrap_or(false), label));
                 let c = ui.add_enabled(en, b.shortcut_text(sc)).clicked();
                 if c {
                     ui.close();
@@ -197,7 +206,7 @@ impl<'a> Mb<'a> {
                     // 10 pt di margine per lato e nessuno spazio fra i titoli; nessuna
                     // evidenziazione al solo passaggio del mouse; sul menu aperto una pillola grigio
                     // chiaro semitrasparente dietro al testo, che resta scuro.
-                    let key = egui::Id::new(("sonora_menubar_open", label));
+                    let key = egui::Id::unique(("sonora_menubar_open", label));
                     let was = ui.data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
                     let r = ui.scope(|ui| {
                         bar_title_style(ui.style_mut());
@@ -354,6 +363,16 @@ pub mod parity {
         "locale_IT_finestra_mixer_Vista.json",
         "locale_IT_superficie_sonora_Altro.json",
         "locale_IT_superficie_sonora_Pad_Altro.json",
+        // Sessione 27: letture a menu aperto del 18/12 (mixer, finestra Mixer, Step sequencer).
+        "locale_IT_mixer_Modifica_aperto.json",
+        "locale_IT_mixer_Opzioni_aperto.json",
+        "locale_IT_mixer_Vista_aperto.json",
+        "locale_IT_finestra_mixer_Modifica_aperto.json",
+        "locale_IT_finestra_mixer_Opzioni_aperto.json",
+        "locale_IT_finestra_mixer_Vista_aperto.json",
+        "locale_IT_stepsequencer_Modifica_aperto.json",
+        "locale_IT_stepsequencer_Funzioni_aperto.json",
+        "locale_IT_stepsequencer_Vista_aperto.json",
     ];
 
     /// Percorso del dump: quello della 13 se è fra quelli in uso, altrimenti quello della 12.3.
@@ -527,6 +546,10 @@ pub mod parity {
             // Prima voce di un menu Modifica: «Annulla <ultimo passo>» dipende dalla cronologia del
             // progetto in cui è stato preso il dump (Inserisci eventi, Inserisci celle motivo…).
             let it = &if k == 0 && (it.title.starts_with("Annulla ") || it.title == "Annulla") && !it.title.starts_with("Annulla mixer") && !it.title.starts_with("Annulla channel strip") { It { title: "Annulla …".into(), ..it.clone() } } else { it.clone() };
+            // Sessione 27: anche la seconda voce («Ripristina <passo>» / «Impossibile ripristinare»)
+            // dipende dalla cronologia; solo per le letture a menu aperto della 13 (`*_aperto`),
+            // che hanno la cronologia del progetto Audit13 («Ripristina Inserisci plugin…»).
+            let it = &if k == 1 && (it.title.starts_with("Ripristina ") || it.title == "Impossibile ripristinare") && !it.title.starts_with("Ripristina mixer") && !it.title.starts_with("Ripristina channel strip") { It { title: "Ripristina …".into(), ..it.clone() } } else { it.clone() };
             let p = format!("{path} > {}", it.title);
             let lp = p.trim_start_matches(" > ").replacen("Sonora", "Logic Pro", 1);
             if it.title != "---" && crate::menubar::EXCLUDED.iter().any(|e| e.replace("Logic Pro", "Sonora") == lp.replace("Logic Pro", "Sonora")) {
@@ -973,6 +996,10 @@ pub mod parity {
         ex.gaps.push(" > Traccia > Tracce globali");
         ex.extra.push(" > Traccia > Tracce globali > traccia trasposizione");
         ex.en.extend([" > File > Ripristina a", " > File > Alternative di progetto"]);
+        // Sessione 27: il dump della barra (12.3, letto a menu chiusi: stati vecchi) la dà attiva;
+        // la lettura della 13 a menu aperto (locale_IT_mixer_Modifica_aperto) la disattiva senza
+        // strip di strumento, come fa ora Sonora.
+        ex.en.push(" > Modifica > Seleziona channel strip strumento");
         let d = diff("finestra_mixer_davanti", &mut app, &ex);
         show(&d);
         assert!(d.is_empty());
@@ -984,7 +1011,7 @@ pub mod parity {
         app.bottom = Some(crate::app::BottomTab::PianoRoll);
         app.pr_editor_tab = 0;
         app.kfocus = "piano";
-        let mut ex = common();
+        let ex = common();
         let d = diff("pianoroll_focus_editor", &mut app, &ex);
         show(&d);
         assert!(d.is_empty());

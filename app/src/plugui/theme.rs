@@ -46,8 +46,3 @@ pub const NAME_TEXT: Color32 = Color32::from_rgb(0xf2, 0xf2, 0xf2);
 /// Zone della tastiera.
 pub const ZONE_REMOTE: Color32 = Color32::from_rgb(0x78, 0xa9, 0xc6);
 pub const ZONE_THROUGH: Color32 = Color32::from_rgb(0x7a, 0x52, 0x1a);
-/// Misuratori.
-pub const METER_BG: Color32 = Color32::from_rgb(0x10, 0x10, 0x10);
-pub const METER_GREEN: Color32 = Color32::from_rgb(0x4c, 0xd0, 0x5a);
-pub const METER_YELLOW: Color32 = Color32::from_rgb(0xe8, 0xd0, 0x3a);
-pub const METER_RED: Color32 = Color32::from_rgb(0xe8, 0x4a, 0x3a);

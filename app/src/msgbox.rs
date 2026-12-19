@@ -91,7 +91,7 @@ pub fn show(app: &mut SonoraApp, ctx: &egui::Context) {
     let Some(m) = app.msgbox.front() else { return };
     let (id, text, buttons, default, cancel) = (m.id, m.text.clone(), m.buttons.clone(), m.default, m.cancel);
     let mut pick = None;
-    egui::Modal::new(egui::Id::new(("msgbox", id))).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::unique(("msgbox", id))).show(ctx, |ui| {
         ui.set_max_width(420.0);
         // Avvisi nello stile di Logic 13 («titolo\n\ntesto»: titolo in grassetto, pulsanti a pillola
         // 128×30, predefinito blu; dialogo_elimina_traccia_e_regioni 292×218).

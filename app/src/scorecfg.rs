@@ -1,7 +1,7 @@
 use eframe::egui;
 use crate::app::SonoraApp;
 use crate::theme;
-use eframe::egui::{Color32, Pos2, Rect, RichText, Stroke, Ui, pos2, vec2};
+use eframe::egui::{Color32, Rect, RichText, Stroke, pos2, vec2};
 use engine::{tx, ChordGrid, ScoreSet, StaffStyleDef};
 
 // ================================================================== Griglie di accordi (Chord Grid Library)
@@ -31,7 +31,7 @@ pub fn chord_grid_library(app: &mut SonoraApp, ctx: &egui::Context) {
             });
             ui.separator();
 
-            let n = app.project.chord_grids.len();
+            let _n = app.project.chord_grids.len();
             let cols = ((ui.available_width() / 100.0).floor() as usize).max(1);
             egui::Grid::new("chord_grids").num_columns(cols).spacing([8.0, 8.0]).show(ui, |ui| {
                 for (i, cg) in app.project.chord_grids.iter().enumerate() {

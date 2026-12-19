@@ -9,15 +9,12 @@
 
 use crate::app::SonoraApp;
 use crate::theme;
-use eframe::egui::{self, Color32, Key, Rect, RichText, Sense, Stroke, pos2, vec2};
+use eframe::egui::{self, Color32, Key, Rect, RichText, Sense, pos2, vec2};
 use engine::lang::tx;
 use engine::{Command, MidiMsg, Note, PPQ, Region};
 
 /// Stato delle tastiere e delle finestre di inserimento.
 pub struct KeyboardState {
-    /// Tastiera a schermo: prima nota visibile (Do) e note tenute.
-    pub kb_low: u8,
-    held: Option<u8>,
     /// Tastiera musicale: velocity, modulazione e sustain.
     pub typing_vel: u8,
     pub typing_mod: u8,
@@ -43,8 +40,6 @@ pub struct KeyboardState {
 impl Default for KeyboardState {
     fn default() -> Self {
         KeyboardState {
-            kb_low: 48,
-            held: None,
             typing_vel: 100,
             typing_mod: 0,
             typing_sustain: false,
@@ -354,64 +349,6 @@ fn typing_window(app: &mut SonoraApp, ctx: &egui::Context) {
     });
     if !open {
         app.musical_typing = false;
-    }
-}
-
-fn keyboard_window(app: &mut SonoraApp, ctx: &egui::Context) {
-    let mut open = true;
-    egui::Window::new(tx("Tastiera", "Keyboard")).open(&mut open).collapsible(false).resizable(true).default_size([720.0, 170.0]).default_pos([60.0, 560.0]).show(ctx, |ui| {
-        switcher(app, ui, false);
-        // Panoramica: tutta l'estensione con il rettangolo blu sulla parte visibile.
-        let w = ui.available_width().max(300.0);
-        let (ov, resp) = ui.allocate_exact_size(vec2(w, 14.0), Sense::click_and_drag());
-        let p = ui.painter();
-        p.rect_filled(ov, 2.0, Color32::from_gray(50));
-        let span = 36u8;
-        let fx = |n: f32| ov.left() + 16.0 + n / 128.0 * (ov.width() - 32.0);
-        let blue = Rect::from_min_max(pos2(fx(app.kb.kb_low as f32), ov.top()), pos2(fx((app.kb.kb_low + span) as f32), ov.bottom()));
-        p.rect_stroke(blue, 2.0, Stroke::new(1.5, Color32::from_rgb(0x4a, 0x90, 0xe2)), egui::StrokeKind::Inside);
-        // Triangoli: un'ottava sotto o sopra.
-        let left = Rect::from_min_size(ov.min, vec2(14.0, 14.0));
-        let right = Rect::from_min_size(pos2(ov.right() - 14.0, ov.top()), vec2(14.0, 14.0));
-        p.add(egui::Shape::convex_polygon(vec![left.center() + vec2(3.0, -4.0), left.center() + vec2(3.0, 4.0), left.center() + vec2(-3.0, 0.0)], theme::TEXT, Stroke::NONE));
-        p.add(egui::Shape::convex_polygon(vec![right.center() + vec2(-3.0, -4.0), right.center() + vec2(3.0, 0.0), right.center() + vec2(-3.0, 4.0)], theme::TEXT, Stroke::NONE));
-        if resp.clicked() || resp.dragged() {
-            if let Some(q) = resp.interact_pointer_pos() {
-                if left.contains(q) && resp.clicked() {
-                    app.kb.kb_low = app.kb.kb_low.saturating_sub(12);
-                } else if right.contains(q) && resp.clicked() {
-                    app.kb.kb_low = (app.kb.kb_low + 12).min(127 - span);
-                } else {
-                    let n = ((q.x - ov.left() - 16.0) / (ov.width() - 32.0) * 128.0) as i32 - span as i32 / 2;
-                    app.kb.kb_low = ((n.clamp(0, 127 - span as i32) / 12) * 12) as u8;
-                }
-            }
-        }
-        let h = ui.available_height().max(80.0);
-        let (rect, kresp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
-        let lit: Vec<u8> = app.kb.held.into_iter().collect();
-        let hit = piano(ui, rect, app.kb.kb_low, (app.kb.kb_low + span).min(127), &lit);
-        // Più in basso sul tasto = velocity più alta.
-        if kresp.is_pointer_button_down_on() {
-            if let Some((n, y)) = hit {
-                if app.kb.held != Some(n) {
-                    if let Some(o) = app.kb.held.take() {
-                        app.live_note(o, None);
-                    }
-                    let v = (20.0 + y * 107.0) as u8;
-                    app.live_note(n, Some(v));
-                    app.kb.held = Some(n);
-                    if app.show_step_keyboard && !app.playing() {
-                        app.step_insert(n, v);
-                    }
-                }
-            }
-        } else if let Some(o) = app.kb.held.take() {
-            app.live_note(o, None);
-        }
-    });
-    if !open {
-        app.show_keyboard = false;
     }
 }
 

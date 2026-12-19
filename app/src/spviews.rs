@@ -4,12 +4,12 @@
 //! cursori e pulsanti come nel PNG). Le disposizioni interne di queste viste non sono nell'audit:
 //! sono ricavate dal manuale (pp. 410–432) con gli stessi elementi grafici.
 
-use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Id, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Id, Pos2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use engine::lang::tx;
 use engine::model::{SessionPlayerKind as K, SessionPlayerParams};
 
 use crate::app::SonoraApp;
-use crate::sessionplayer::{col, geo, style_of};
+use crate::sessionplayer::{col, geo};
 use crate::spstyle::{is_synth, PATTERNS};
 
 /// Schede dell'editor: 0 Principale, 1 Dettagli, 2 Manuale, 3 LFO, 4 Slide, 5 Inviluppo.
@@ -71,7 +71,7 @@ pub fn knob(ui: &mut Ui, c: Pos2, r: f32, text: &str, v: &mut f32, bipolar: bool
     let rf = r - r * 0.25;
     p.circle_filled(c, rf, col::KNOB_FACE);
     p.line_segment([c + vec2(av.cos(), av.sin()) * (rf * 0.55), c + vec2(av.cos(), av.sin()) * (rf - 2.0)], Stroke::new(1.5, Color32::from_rgb(0xe8, 0xc8, 0x40)));
-    let resp = ui.interact(Rect::from_center_size(c, vec2(r * 2.0, r * 2.0)), Id::new(("spk", id)), Sense::click_and_drag());
+    let resp = ui.interact(Rect::from_center_size(c, vec2(r * 2.0, r * 2.0)), Id::unique(("spk", id)), Sense::click_and_drag());
     let shown = if bipolar { (*v * 100.0).round() } else { (*v * 100.0).round() };
     let resp = resp.on_hover_text(format!("{text}: {shown}"));
     if resp.double_clicked() {
@@ -120,7 +120,7 @@ pub fn menu(ui: &mut Ui, r: Rect, text: &str, v: &mut u8, opts: &[&str], id: &st
 
 /// Pulsante acceso/spento come «Croma» (#474747), testo oro quando acceso.
 pub fn toggle_btn(ui: &mut Ui, r: Rect, text: &str, on: &mut bool, id: &str) -> bool {
-    let resp = ui.interact(r, Id::new(("sptg", id)), Sense::click());
+    let resp = ui.interact(r, Id::unique(("sptg", id)), Sense::click());
     let p = ui.painter();
     p.rect_filled(r, CornerRadius::same(5), if *on { Color32::from_rgb(0x5a, 0x52, 0x2c) } else { col::BAR });
     p.text(r.center(), Align2::CENTER_CENTER, text, FontId::proportional(12.5), if *on { col::GOLD } else { Color32::from_gray(0xe0) });
@@ -133,7 +133,7 @@ pub fn toggle_btn(ui: &mut Ui, r: Rect, text: &str, on: &mut bool, id: &str) -> 
 
 /// Interruttore (pillola 26 × 15, oro se acceso) con il testo a sinistra.
 pub fn switch(ui: &mut Ui, r: Rect, text: &str, on: &mut bool, id: &str) -> bool {
-    let resp = ui.interact(r, Id::new(("spsw", id)), Sense::click());
+    let resp = ui.interact(r, Id::unique(("spsw", id)), Sense::click());
     let p = ui.painter();
     p.text(pos2(r.left(), r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(12.5), col::LABEL);
     let pill = Rect::from_min_size(pos2(r.right() - 26.0, r.center().y - 7.5), vec2(26.0, 15.0));
@@ -155,7 +155,7 @@ pub fn value(ui: &mut Ui, r: Rect, text: &str, v: &mut f32, lo: f32, hi: f32, sc
     let f = Rect::from_min_max(pos2(r.right() - 52.0, r.top()), r.max);
     p.rect_filled(f, CornerRadius::same(4), Color32::from_rgb(0x1a, 0x1a, 0x1a));
     p.text(f.center(), Align2::CENTER_CENTER, format!("{}", (*v * scale).round() as i32), FontId::proportional(12.5), col::GOLD);
-    let resp = ui.interact(f, Id::new(("spv", id)), Sense::click_and_drag()).on_hover_text(text);
+    let resp = ui.interact(f, Id::unique(("spv", id)), Sense::click_and_drag()).on_hover_text(text);
     if resp.double_clicked() {
         *v = def;
         return true;
@@ -178,7 +178,7 @@ pub fn value_u8(ui: &mut Ui, r: Rect, text: &str, v: &mut u8, lo: u8, hi: u8, id
     }
     if ch {
         // Trascinamento parziale: conserva la frazione nello stato del widget.
-        ui.ctx().data_mut(|d| d.insert_temp(Id::new(("spv_frac", id)), f));
+        ui.ctx().data_mut(|d| d.insert_temp(Id::unique(("spv_frac", id)), f));
     }
     false
 }
@@ -186,7 +186,7 @@ pub fn value_u8(ui: &mut Ui, r: Rect, text: &str, v: &mut u8, lo: u8, hi: u8, id
 /// Pulsante «Altro» (cerchio con tre puntini) che apre un riquadro di impostazioni.
 pub fn more_button(ui: &mut Ui, c: Pos2, id: &str) -> egui::Response {
     let r = Rect::from_center_size(c, vec2(20.0, 20.0));
-    let resp = ui.interact(r, Id::new(("spmore", id)), Sense::click()).on_hover_text(tx("Altro", "More"));
+    let resp = ui.interact(r, Id::unique(("spmore", id)), Sense::click()).on_hover_text(tx("Altro", "More"));
     let p = ui.painter();
     p.circle_stroke(c, 9.0, Stroke::new(1.2, Color32::from_gray(if resp.hovered() { 0xe0 } else { 0xa6 })));
     for dx in [-4.0f32, 0.0, 4.0] {
@@ -204,7 +204,7 @@ pub fn vslider(ui: &mut Ui, cx: f32, top: f32, bot: f32, text: &str, v: &mut f32
     p.line_segment([pos2(cx, hy), pos2(cx, bot)], Stroke::new(2.0, col::GOLD));
     p.rect_filled(Rect::from_center_size(pos2(cx, hy), vec2(28.0, 11.0)), CornerRadius::same(4), Color32::from_rgb(0x5b, 0x5b, 0x5b));
     p.line_segment([pos2(cx - 4.0, hy), pos2(cx + 4.0, hy)], Stroke::new(1.0, col::GOLD));
-    let resp = ui.interact(Rect::from_min_max(pos2(cx - 16.0, top - 6.0), pos2(cx + 16.0, bot + 6.0)), Id::new(("spvs2", id)), Sense::click_and_drag());
+    let resp = ui.interact(Rect::from_min_max(pos2(cx - 16.0, top - 6.0), pos2(cx + 16.0, bot + 6.0)), Id::unique(("spvs2", id)), Sense::click_and_drag());
     let resp = resp.on_hover_text(format!("{text}: {}", (*v * 100.0).round()));
     if let Some(pp) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
         *v = ((bot - pp.y) / (bot - top)).clamp(0.0, 1.0);
@@ -258,7 +258,7 @@ pub fn range_slider(ui: &mut Ui, r: Rect, lo_n: u8, hi_n: u8, a: &mut u8, b: &mu
         p.add(egui::Shape::convex_polygon(vec![pos2(x, r.bottom() - 2.0), pos2(x + 7.0, h.bottom()), pos2(x - 7.0, h.bottom())], col::GOLD, Stroke::NONE));
         p.line_segment([pos2(x, r.top()), pos2(x, r.bottom())], Stroke::new(1.5, col::GOLD));
         p.text(pos2(x, r.top() - 8.0), Align2::CENTER_CENTER, labels[k], FontId::proportional(11.0), col::GOLD);
-        let resp = ui.interact(Rect::from_center_size(pos2(x, r.center().y + 4.0), vec2(14.0, r.height() + 16.0)), Id::new((id, k)), Sense::drag());
+        let resp = ui.interact(Rect::from_center_size(pos2(x, r.center().y + 4.0), vec2(14.0, r.height() + 16.0)), Id::unique((id, k)), Sense::drag());
         let resp = resp.on_hover_text(note_name(if k == 0 { *a } else { *b }));
         if let Some(pp) = resp.interact_pointer_pos().filter(|_| resp.dragged()) {
             let n = n_of(pp.x);
@@ -274,10 +274,10 @@ pub fn range_slider(ui: &mut Ui, r: Rect, lo_n: u8, hi_n: u8, a: &mut u8, b: &mu
     // Spazio fra le maniglie: sposta tutte e due.
     if !single && xb - xa > 16.0 {
         let mid = Rect::from_min_max(pos2(xa + 7.0, r.top()), pos2(xb - 7.0, r.bottom()));
-        let resp = ui.interact(mid, Id::new((id, 9)), Sense::drag());
+        let resp = ui.interact(mid, Id::unique((id, 9)), Sense::drag());
         if resp.dragged() {
             let acc = ui.ctx().data_mut(|d| {
-                let e = d.get_temp_mut_or_default::<f32>(Id::new((id, "acc")));
+                let e = d.get_temp_mut_or_default::<f32>(Id::unique((id, "acc")));
                 *e += resp.drag_delta().x;
                 *e
             });
@@ -291,7 +291,7 @@ pub fn range_slider(ui: &mut Ui, r: Rect, lo_n: u8, hi_n: u8, a: &mut u8, b: &mu
                     *b = nb as u8;
                     changed = true;
                 }
-                ui.ctx().data_mut(|d| d.insert_temp(Id::new((id, "acc")), acc - steps as f32 * per));
+                ui.ctx().data_mut(|d| d.insert_temp(Id::unique((id, "acc")), acc - steps as f32 * per));
             }
         }
     }
@@ -316,7 +316,7 @@ pub fn paint_pattern_dots(p: &egui::Painter, x0: f32, y: f32, pat: &[u8; 16]) {
 /// Pulsante dei motivi di Bass/Keyboard (numero e puntini, «Segui:»); apre la finestra dei motivi.
 fn pattern_button(app: &SonoraApp, ui: &mut Ui, r: Rect, sp: &mut SessionPlayerParams, tpb: u64, track_id: u64) -> bool {
     let p = ui.painter().clone();
-    let resp = ui.interact(r, Id::new("sp_pat_bk"), Sense::click()).on_hover_text(tx("Motivi", "Patterns"));
+    let resp = ui.interact(r, Id::unique("sp_pat_bk"), Sense::click()).on_hover_text(tx("Motivi", "Patterns"));
     if resp.hovered() {
         p.rect_filled(r, CornerRadius::same(6), Color32::from_white_alpha(6));
     }
@@ -392,7 +392,7 @@ pub fn main_view(app: &SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPlayerPa
                 let r = at(x, 236.0, 32.0, 32.0);
                 let on = if k == 0 { &mut sp.d.left_hand } else { &mut sp.d.right_hand };
                 hand_icon(&p, r.center(), *on, k == 0);
-                if ui.interact(r, Id::new(("sp_hand", k)), Sense::click()).on_hover_text(if k == 0 { tx("Mano sinistra", "Left Hand") } else { tx("Mano destra", "Right Hand") }).clicked() {
+                if ui.interact(r, Id::unique(("sp_hand", k)), Sense::click()).on_hover_text(if k == 0 { tx("Mano sinistra", "Left Hand") } else { tx("Mano destra", "Right Hand") }).clicked() {
                     *on = !*on;
                     changed = true;
                 }
@@ -449,7 +449,7 @@ pub fn xy_pad(ui: &mut Ui, r: Rect, v: &mut (f32, f32)) -> bool {
     let pos = pos2(r.left() + v.0 * r.width(), r.bottom() - v.1 * r.height());
     p.circle_filled(pos, 8.0, col::GOLD);
     p.circle_stroke(pos, 11.0, Stroke::new(1.0, col::GOLD_DIM));
-    let resp = ui.interact(r, Id::new("sp_xy"), Sense::click_and_drag()).on_hover_text(format!("{} {:.0} · {} {:.0}", tx("Melodia", "Melody"), v.0 * 100.0, tx("Ottave", "Octaves"), v.1 * 100.0));
+    let resp = ui.interact(r, Id::unique("sp_xy"), Sense::click_and_drag()).on_hover_text(format!("{} {:.0} · {} {:.0}", tx("Melodia", "Melody"), v.0 * 100.0, tx("Ottave", "Octaves"), v.1 * 100.0));
     if let Some(pp) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
         *v = (((pp.x - r.left()) / r.width()).clamp(0.0, 1.0), ((r.bottom() - pp.y) / r.height()).clamp(0.0, 1.0));
         return true;
@@ -775,7 +775,7 @@ pub fn lfo_view(ui: &mut Ui, o: Pos2, sp: &mut SessionPlayerParams) -> bool {
         }).collect();
         p.add(egui::Shape::line(pts, Stroke::new(1.4, c)));
         let tip = [tx("Triangolo", "Triangle"), tx("Sinusoide", "Sine"), tx("Quadra", "Square"), tx("Casuale", "Random")][k as usize];
-        if ui.interact(r, Id::new(("sp_wave", k)), Sense::click()).on_hover_text(tip).clicked() {
+        if ui.interact(r, Id::unique(("sp_wave", k)), Sense::click()).on_hover_text(tip).clicked() {
             x.lfo_wave = k;
             changed = true;
         }
@@ -846,7 +846,7 @@ pub fn slides_view(ui: &mut Ui, o: Pos2, sp: &mut SessionPlayerParams) -> bool {
         pos2(g.left() + 20.0 + u * (g.width() - 40.0), g.bottom() - 20.0 - f * (g.height() - 40.0))
     }).collect();
     p.add(egui::Shape::line(pts, Stroke::new(2.0, col::GOLD)));
-    let resp = ui.interact(g, Id::new("sp_slcurve"), Sense::drag()).on_hover_text(tx("Trascina in verticale per la curva", "Drag vertically to set the curve"));
+    let resp = ui.interact(g, Id::unique("sp_slcurve"), Sense::drag()).on_hover_text(tx("Trascina in verticale per la curva", "Drag vertically to set the curve"));
     if resp.dragged() {
         x.sl_curve = (x.sl_curve + resp.drag_delta().y / 120.0).clamp(-1.0, 1.0);
         changed = true;
@@ -908,7 +908,7 @@ pub fn envelope_view(app: &SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPlay
         let nodes = [(pos2(xa, inv(yt)), 0usize), (pos2(xh, inv(yt)), 1), (pos2(xd, inv(yb)), 2)];
         for (c, k) in nodes {
             p.circle_filled(c, 5.0, col::GOLD);
-            let resp = ui.interact(Rect::from_center_size(c, vec2(14.0, 14.0)), Id::new(("sp_envn", k)), Sense::drag());
+            let resp = ui.interact(Rect::from_center_size(c, vec2(14.0, 14.0)), Id::unique(("sp_envn", k)), Sense::drag());
             if resp.dragged() {
                 let dv = resp.drag_delta().x / wseg;
                 let v = match k {
@@ -924,7 +924,7 @@ pub fn envelope_view(app: &SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPlay
             let mx = (xa_ + xb_) / 2.0;
             let c = pos2(mx, (yb + yt) / 2.0);
             p.circle_stroke(c, 4.0, Stroke::new(1.2, col::GOLD));
-            let resp = ui.interact(Rect::from_center_size(c, vec2(12.0, 12.0)), Id::new(("sp_envc", k)), Sense::drag());
+            let resp = ui.interact(Rect::from_center_size(c, vec2(12.0, 12.0)), Id::unique(("sp_envc", k)), Sense::drag());
             if resp.dragged() {
                 let v = if k == 0 { &mut x.env_acurve } else { &mut x.env_dcurve };
                 *v = (*v + resp.drag_delta().y / 80.0).clamp(-1.0, 1.0);
@@ -1135,7 +1135,7 @@ pub fn manual_view(app: &mut SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPl
                     }
                 }
             }
-            if ui.interact(r, Id::new(("sp_mpage", pg)), Sense::click()).on_hover_text({
+            if ui.interact(r, Id::unique(("sp_mpage", pg)), Sense::click()).on_hover_text({
                 let n = pg + 1;
                 engine::tf!("Pagina {n}", "Page {n}")
             }).clicked() {
@@ -1155,7 +1155,7 @@ pub fn manual_view(app: &mut SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPl
         let muted = sp.d.manual_muted[ri];
         p.rect_filled(br, CornerRadius::same(5), col::BAR);
         p.text(br.center(), Align2::CENTER_CENTER, *name, FontId::proportional(11.5), if muted { Color32::from_gray(0x70) } else { col::GOLD });
-        if ui.interact(br, Id::new(("sp_mrow", ri)), Sense::click()).on_hover_text(tx("Attiva/disattiva il pezzo", "Mute/Unmute Kit Piece")).clicked() && sp.kind == K::Drummer {
+        if ui.interact(br, Id::unique(("sp_mrow", ri)), Sense::click()).on_hover_text(tx("Attiva/disattiva il pezzo", "Mute/Unmute Kit Piece")).clicked() && sp.kind == K::Drummer {
             sp.d.manual_muted[ri] = !muted;
             changed = true;
         }
@@ -1175,7 +1175,7 @@ pub fn manual_view(app: &mut SonoraApp, ui: &mut Ui, o: Pos2, sp: &mut SessionPl
                 Color32::from_rgb(0x34, 0x34, 0x34)
             };
             p.rect_filled(r, CornerRadius::same(4), bg);
-            if ui.interact(r, Id::new(("sp_mstep", ri, s)), Sense::click()).clicked() {
+            if ui.interact(r, Id::unique(("sp_mstep", ri, s)), Sense::click()).clicked() {
                 sp.d.manual[ri][s] = !on;
                 changed = true;
             }

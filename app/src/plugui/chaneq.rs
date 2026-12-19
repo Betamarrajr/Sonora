@@ -876,7 +876,7 @@ mod tests {
         let frame = |ctx: &egui::Context, fx: &mut AudioFx, events: Vec<egui::Event>, mods: egui::Modifiers| {
             let mut raw = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(W, H))), ..Default::default() };
             raw.events = std::iter::once(egui::Event::ModifiersChanged(mods)).chain(events).collect();
-            let mut out = ctx.run_ui(raw, |ui| body(ui, fx, 120, 0, Id::new("t")));
+            let mut out = ctx.run_ui(raw, |ui| body(ui, fx, 120, 0, Id::unique("t")));
             out.textures_delta.clear();
         };
         let none = egui::Modifiers::default();

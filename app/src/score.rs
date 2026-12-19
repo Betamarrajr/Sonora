@@ -103,10 +103,22 @@ pub fn score_editor(app: &mut SonoraApp, ui: &mut Ui) {
         let p = ui.painter();
         p.rect_filled(legend, 0.0, ch::BAR);
         p.line_segment([pos2(area.left(), area.top() + 0.5), pos2(area.right(), area.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x3f, 0x3f, 0x3f)));
-        p.rect_filled(ruler, 0.0, Color32::from_rgb(0x54, 0x54, 0x54));
-        p.line_segment([pos2(ruler.left(), ruler.top() + 0.5), pos2(ruler.right(), ruler.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x2d, 0x2d, 0x2d)));
-        p.rect_filled(strip, 0.0, Color32::from_rgb(0x33, 0x33, 0x33));
-        p.line_segment([pos2(strip.left(), strip.top() - 0.5), pos2(strip.right(), strip.top() - 0.5)], Stroke::new(1.0, Color32::from_rgb(0x1c, 0x1c, 0x1c)));
+        // Logic 13 (PNG partitura_focus_editor_2560x1396): righello come quello del Piano roll,
+        // zona del ciclo con le righe diagonali e il ciclo giallo, scala #141414.
+        p.rect_filled(Rect::from_min_max(ruler.min, strip.max), 0.0, theme::BG);
+        p.line_segment([pos2(ruler.left(), ruler.top() + 0.5), pos2(ruler.right(), ruler.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x16, 0x16, 0x16)));
+    }
+    // Sessione 27: area del ciclo nel righello della vista lineare (misure della partitura), come
+    // nell'area tracce: clic, trascinamento, bordi, Maiusc e Comando (cycleruler.rs).
+    let cycle_zone = Rect::from_min_max(pos2(ruler.left(), ruler.top() + 1.0), ruler.max);
+    let warp0 = app.score_warp.clone();
+    let mut cyc = (0.0f32, 0.0f32);
+    if linear && warp0.len() >= 2 {
+        let v = warp_view(&warp0);
+        let p = ui.painter_at(cycle_zone);
+        cyc = crate::timeline::with_warp(&warp0, || crate::cycleruler::paint(&p, cycle_zone, v, &app.project));
+        let step = app.tstep(v.ppt.max(1e-4));
+        crate::timeline::with_warp(&warp0, || crate::cycleruler::interact(app, ui, cycle_zone, v, step, egui::Id::unique("sc_cycle")));
     }
     let gr = Rect::from_min_size(legend.min + vec2(56.0, 11.0), vec2(35.0, 23.0));
     if ch::toggle(ui, gr, app.ed.sc_globals, ch::SEG_ON, true, "sc_globals", tx("Mostra/nascondi tracce globali (G)", "Show/Hide Global Tracks (G)"), |p, c, col| crate::widgets::paint_glyph(p, c, crate::widgets::Glyph::GlobalTracks, col)) {
@@ -336,8 +348,9 @@ pub fn score_editor(app: &mut SonoraApp, ui: &mut Ui) {
         if x < ruler.left() {
             continue;
         }
-        p.line_segment([pos2(x.round() + 0.5, ruler.top() + 1.0), pos2(x.round() + 0.5, strip.bottom())], Stroke::new(1.0, Color32::from_rgb(0x76, 0x76, 0x76)));
-        p.text(pos2(x.round() + 4.0, ruler.top() + 11.0), Align2::LEFT_CENTER, n.to_string(), FontId::proportional(13.0), Color32::from_gray(0xd8));
+        let on = app.project.loop_enabled && x >= cyc.0 && x < cyc.1;
+        p.line_segment([pos2(x.round() + 0.5, ruler.top() + 1.0), pos2(x.round() + 0.5, strip.bottom())], Stroke::new(1.0, if on { Color32::BLACK } else { Color32::from_gray(0x55) }));
+        p.text(pos2(x.round() + 4.0, ruler.top() + 10.0), Align2::LEFT_CENTER, n.to_string(), FontId::proportional(13.0), if on { Color32::BLACK } else { Color32::from_gray(0xd0) });
     }
 }
 
@@ -352,7 +365,7 @@ impl Canvas for NullCanvas {
 /// Intestazione di sezione dell'Inspector della Partitura (AX: gruppo con il triangolo 29×23 a
 /// +7, «Regione:» a 30 e il valore in grassetto; aperta come in Logic). Alta 38 pt.
 fn sec_header(ui: &mut Ui, key: &str, label: &str, value: &str) -> bool {
-    let id = egui::Id::new(("sc_insp_hdr", key));
+    let id = egui::Id::unique(("sc_insp_hdr", key));
     let mut open: bool = ui.data_mut(|d| d.get_persisted(id)).unwrap_or(true);
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), egui::Sense::click());
     if resp.clicked() {
@@ -513,7 +526,7 @@ pub(crate) const PALETTE: [(&str, &str, Option<&[engine::ScoreSymbol]>); 17] = {
 };
 
 fn part_palette(app: &mut SonoraApp, ui: &mut Ui) {
-    let key = egui::Id::new("sc_palette_group");
+    let key = egui::Id::unique("sc_palette_group");
     let mut group: usize = ui.data_mut(|d| d.get_persisted(key)).unwrap_or(1);
     let w = ui.available_width();
     let (pr, _) = ui.allocate_exact_size(vec2(w, 75.0), egui::Sense::hover());
@@ -562,7 +575,7 @@ fn part_palette(app: &mut SonoraApp, ui: &mut Ui) {
         } else {
             p.text(r.center(), Align2::CENTER_CENTER, label, FontId::proportional(if gi == 0 { 13.0 } else { 12.0 }), col);
         }
-        let resp = ui.interact(*r, egui::Id::new(("sc_pal", gi)), if en { egui::Sense::click() } else { egui::Sense::hover() });
+        let resp = ui.interact(*r, egui::Id::unique(("sc_pal", gi)), if en { egui::Sense::click() } else { egui::Sense::hover() });
         if resp.clicked() {
             group = gi;
             ui.data_mut(|d| d.insert_persisted(key, group));
@@ -589,7 +602,7 @@ fn part_palette(app: &mut SonoraApp, ui: &mut Ui) {
             }
             let mut cv = EguiCanvas { p: ui.painter(), off: vec2(0.0, 0.0) };
             notation::draw_symbol_icon(&mut cv, *sym, (r.center().x, r.center().y), if on { [255, 255, 255, 255] } else { [235, 235, 235, 255] });
-            let resp = ui.interact(r, egui::Id::new(("sc_sym", g, k)), egui::Sense::click_and_drag()).on_hover_text(sym.label());
+            let resp = ui.interact(r, egui::Id::unique(("sc_sym", g, k)), egui::Sense::click_and_drag()).on_hover_text(sym.label());
             if resp.clicked() {
                 app.score_tool = if on { None } else { Some(*sym) };
             }
@@ -610,7 +623,7 @@ fn palette_drag(app: &mut SonoraApp, ui: &Ui, resp: &egui::Response, sym: ScoreS
     }
     if resp.dragged() {
         if let Some(p) = ui.ctx().pointer_latest_pos() {
-            let painter = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("sc_drag_sym")));
+            let painter = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::unique("sc_drag_sym")));
             painter.circle_filled(p, 15.0, Color32::from_rgba_unmultiplied(0xeb, 0xeb, 0xde, 200));
             let mut cv = EguiCanvas { p: &painter, off: vec2(0.0, 0.0) };
             notation::draw_symbol_icon(&mut cv, sym, (p.x, p.y), notation::INK);
@@ -643,7 +656,7 @@ fn note_values(app: &mut SonoraApp, ui: &mut Ui) {
             let base = if kind == 1 { ticks * 3 / 2 } else if kind == 2 { ticks * 2 / 3 } else { ticks };
             let mut cv = EguiCanvas { p: ui.painter(), off: vec2(0.0, 0.0) };
             notation::draw_value_icon(&mut cv, base, kind, (r.center().x - 2.0, r.bottom() - 10.0), [240, 240, 240, 255]);
-            let resp = ui.interact(r, egui::Id::new(("sc_val", ri, k)), egui::Sense::click_and_drag());
+            let resp = ui.interact(r, egui::Id::unique(("sc_val", ri, k)), egui::Sense::click_and_drag());
             if resp.clicked() || resp.drag_started() {
                 app.pr_default_len = Some(ticks);
                 app.score_tool = Some(engine::ScoreSymbol::Note);
@@ -703,7 +716,7 @@ pub fn toolbar_pub(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     for k in 0..3 {
         ch::ic_view(ui.painter(), vr[k].center(), if k == cur { Color32::WHITE } else { Color32::from_gray(0xae) }, k as u8);
         let tip = [tx("Vista lineare", "Linear View"), tx("Vista a più righe", "Wrapped View"), tx("Vista pagine (Ctrl+Alt+P)", "Page View (Control-P)")][k];
-        if ui.interact(vr[k], Id::new(("sc_view", k)), Sense::click()).on_hover_text(tip).clicked() {
+        if ui.interact(vr[k], Id::unique(("sc_view", k)), Sense::click()).on_hover_text(tip).clicked() {
             app.score_view = modes[k];
         }
     }
@@ -714,10 +727,10 @@ pub fn toolbar_pub(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     ch::pair(ui, io, [app.step_input, app.ed.midi_out], [ch::SEG_ON, ch::OUT_ON]);
     ch::ic_midi(ui.painter(), io[0].center(), Color32::WHITE, false);
     ch::ic_midi(ui.painter(), io[1].center(), Color32::WHITE, true);
-    if ui.interact(io[0], Id::new("sc_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (Alt+I)", "MIDI In (Option-I)")).clicked() {
+    if ui.interact(io[0], Id::unique("sc_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (Alt+I)", "MIDI In (Option-I)")).clicked() {
         app.step_input = !app.step_input;
     }
-    if ui.interact(io[1], Id::new("sc_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (Alt+O)", "MIDI Out (Option-O)")).clicked() {
+    if ui.interact(io[1], Id::unique("sc_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (Alt+O)", "MIDI Out (Option-O)")).clicked() {
         app.ed.midi_out = !app.ed.midi_out;
     }
     if ch::toggle(ui, at(l + 595.0, 37.0), app.ed.sc_follow, ch::SEG_ON, true, "sc_follow", tx("Segui testina di riproduzione", "Catch Playhead"), ch::ic_follow) {
@@ -1211,7 +1224,7 @@ pub fn multirest_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let mut open = true;
     let mut close = false;
     let mut mk = m.clone();
-    egui::Window::new(tx("Pausa di più misure", "Multiple Bar Rest")).id(egui::Id::new("sc_multirest")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+    egui::Window::new(tx("Pausa di più misure", "Multiple Bar Rest")).id(egui::Id::unique("sc_multirest")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
         let mut auto = mk.length == 0;
         if crate::theme::check_box(ui, &mut auto, tx("Lunghezza automatica", "Auto Length")).changed() {
             mk.length = if auto { 0 } else { 2 };
@@ -1269,7 +1282,7 @@ pub fn part_box(app: &mut SonoraApp, ui: &mut Ui) {
     if !app.score_part_box {
         return;
     }
-    egui::Panel::right("score_part_box").default_size(150.0).resizable(true).show_inside(ui, |ui| {
+    egui::Panel::right("score_part_box").default_size(150.0).resizable(true).show(ui, |ui| {
         egui::ScrollArea::vertical().show(ui, |ui| {
             ui.label(RichText::new(tx("Part Box", "Part Box")).strong());
             ui.separator();

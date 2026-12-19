@@ -12,7 +12,7 @@ use engine::{DrumParams, Instrument, SynthParams, Waveform};
 /// valore bianco in semigrassetto, accorciato al centro; linea #3f3f3f in fondo. Chiusa di
 /// default (triangolo 0). Restituisce se è aperta.
 pub fn logic_header(ui: &mut Ui, key: &str, label: &str, value: &str) -> bool {
-    let id = egui::Id::new(("insp_hdr", key));
+    let id = egui::Id::unique(("insp_hdr", key));
     let mut open: bool = ui.data_mut(|d| d.get_persisted(id)).unwrap_or(false);
     let w = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 38.0), egui::Sense::click());
@@ -337,7 +337,7 @@ fn top_sections(app: &mut SonoraApp, ui: &mut Ui) {
                     }
                 });
                 ui.end_row();
-                let mut opt_row = |ui: &mut Ui, label: &str, v: &mut Option<u8>, def: u8, max: u8| {
+                let opt_row = |ui: &mut Ui, label: &str, v: &mut Option<u8>, def: u8, max: u8| {
                     let mut on = v.is_some();
                     crate::theme::check_box(ui, &mut on, dim(label));
                     let mut val = v.unwrap_or(def);
@@ -561,64 +561,6 @@ fn channel_strips(app: &mut SonoraApp, ui: &mut Ui, tid: u64, h: f32) {
         app.inspector_sec = app.mixer_sec_next;
         (app.mixer_align, app.mixer_align_next) = saved;
         (app.mixer_sec_align, app.mixer_sec_next) = saved_sec;
-    }
-}
-
-/// Menu dello slot strumento (S4 §3): campo Cerca, poi gli strumenti per categoria/produttore;
-/// mentre si scrive diventa un elenco piatto dei risultati.
-pub fn instrument_menu(app: &mut SonoraApp, ui: &mut Ui, tid: u64) {
-    ui.set_min_width(190.0);
-    let current = match app.project.track(tid).map(|t| &t.instrument) {
-        Some(Instrument::Synth(_)) => tx("Synth Sonora", "Sonora Synth").to_string(),
-        Some(Instrument::Drums(_)) => tx("Drum machine Sonora", "Sonora Drum Machine").to_string(),
-        Some(Instrument::Plugin(p)) => p.name.clone(),
-        _ => String::new(),
-    };
-    let instruments: Vec<_> = app.plugins.instruments().into_iter().cloned().collect();
-    let qid = egui::Id::new(("inst_slot_search", tid));
-    let mut q: String = ui.data(|d| d.get_temp(qid)).unwrap_or_default();
-    ui.add(egui::TextEdit::singleline(&mut q).hint_text(tx("Cerca", "Search")).desired_width(170.0));
-    ui.data_mut(|d| d.insert_temp(qid, q.clone()));
-    let ql = q.trim().to_lowercase();
-    let mut choice: Option<Instrument> = None;
-    let builtin = [(tx("Synth Sonora", "Sonora Synth"), 0u8), (tx("Drum machine Sonora", "Sonora Drum Machine"), 1)];
-    let make = |k: u8| if k == 0 { Instrument::Synth(SynthParams::default()) } else { Instrument::Drums(DrumParams::default()) };
-    if !ql.is_empty() {
-        for (n, k) in builtin {
-            if n.to_lowercase().contains(&ql) && crate::theme::sel_label(ui, current == n, n).clicked() {
-                choice = Some(make(k));
-            }
-        }
-        for info in instruments.iter().filter(|i| crate::plugins::display_name(i).to_lowercase().contains(&ql)) {
-            if crate::theme::sel_label(ui, current == info.name, crate::plugins::display_name(info)).clicked() {
-                choice = Some(Instrument::Plugin(plugin_ref_from(info)));
-            }
-        }
-    } else {
-        ui.separator();
-        crate::theme::menu_btn(ui, "Sonora", |ui| {
-            for (n, k) in builtin {
-                if crate::theme::sel_label(ui, current == n, n).clicked() {
-                    choice = Some(make(k));
-                }
-            }
-        });
-        let mut vendors: Vec<String> = instruments.iter().map(|i| i.vendor.clone()).collect();
-        vendors.dedup();
-        for v in vendors {
-            crate::theme::menu_btn(ui, if v.is_empty() { "VST3".to_string() } else { v.clone() }, |ui| {
-                for info in instruments.iter().filter(|i| i.vendor == v) {
-                    if crate::theme::sel_label(ui, current == info.name, crate::plugins::display_name(info)).clicked() {
-                        choice = Some(Instrument::Plugin(plugin_ref_from(info)));
-                    }
-                }
-            });
-        }
-    }
-    if let Some(inst) = choice {
-        ui.data_mut(|d| d.remove::<String>(qid));
-        app.set_instrument(tid, inst);
-        ui.close();
     }
 }
 
@@ -856,62 +798,6 @@ fn inserts_section(app: &mut SonoraApp, ui: &mut Ui, tid: u64) {
         if let Some(t) = app.project.track_mut(tid) {
             t.inserts.swap(i, i - 1);
         }
-    }
-}
-
-/// Finestra di gestione dei plug-in: scansione e catalogo.
-pub fn plugin_manager(app: &mut SonoraApp, ctx: &egui::Context) {
-    let mut open = app.show_plugin_manager;
-    let mut new_track = None;
-    egui::Window::new(tx("Gestore plugin", "Plug-in Manager")).open(&mut open).default_size([560.0, 460.0]).collapsible(false).show(ctx, |ui| {
-        ui.horizontal(|ui| {
-            let scanning = app.plugins.scanning();
-            if ui.add_enabled(!scanning, crate::theme::btnw(ui, tx("Cerca plug-in (VST3, VST2, CLAP)", "Scan Plug-ins (VST3, VST2, CLAP)"))).clicked() {
-                app.plugins.start_scan(Vec::new());
-            }
-            if let Some((d, t, cur)) = &app.plugins.scan_progress {
-                ui.spinner();
-                ui.label(format!("{}/{} · {}", d + 1, t, cur));
-            } else {
-                ui.label(RichText::new(engine::tf!("{} strumenti · {} effetti", "{} instruments · {} effects", app.plugins.instruments().len(), app.plugins.effects().len())).color(theme::TEXT_DIM));
-            }
-        });
-        let dirs: Vec<String> = plughost::all_default_dirs().iter().map(|(f, d)| format!("{} {}", f.label(), d.display())).collect();
-        ui.label(RichText::new(engine::tf!("Cartelle: {}", "Folders: {}", dirs.join(" · "))).size(10.5).color(theme::TEXT_DIM));
-        ui.separator();
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("plugins").striped(true).num_columns(4).show(ui, |ui| {
-                ui.label(RichText::new(tx("Nome", "Name")).strong());
-                ui.label(RichText::new(tx("Produttore", "Manufacturer")).strong());
-                ui.label(RichText::new(tx("Tipo", "Type")).strong());
-                ui.label("");
-                ui.end_row();
-                for p in app.plugins.catalog.clone() {
-                    ui.label(&p.name);
-                    ui.label(RichText::new(&p.vendor).color(theme::TEXT_DIM));
-                    ui.label(format!("{} · {}", if p.is_instrument { tx("Strumento", "Instrument") } else { tx("Effetto", "Effect") }, p.format.label()));
-                    if p.is_instrument {
-                        if ui.small_button(tx("Nuova traccia", "New Track")).clicked() {
-                            new_track = Some(p.clone());
-                        }
-                    } else {
-                        ui.label("");
-                    }
-                    ui.end_row();
-                }
-            });
-            if !app.plugins.failed_scans.is_empty() {
-                ui.separator();
-                ui.label(RichText::new(tx("Non caricati", "Not loaded")).strong().color(theme::METER_RED));
-                for (p, e) in &app.plugins.failed_scans {
-                    ui.label(RichText::new(format!("{p}: {e}")).size(10.5).color(theme::TEXT_DIM));
-                }
-            }
-        });
-    });
-    app.show_plugin_manager = open;
-    if let Some(info) = new_track {
-        app.add_plugin_track(&info);
     }
 }
 

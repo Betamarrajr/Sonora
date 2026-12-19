@@ -247,19 +247,27 @@ pub mod chrome {
     use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Id, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
     use engine::tx;
 
-    pub const FOCUS: Color32 = Color32::from_rgb(0x82, 0xbe, 0xfd);
-    pub const BAR: Color32 = Color32::from_rgb(0x47, 0x47, 0x47);
-    pub const SEG_ON: Color32 = Color32::from_rgb(0x27, 0x6e, 0xb8);
-    pub const LINK_ON: Color32 = Color32::from_rgb(0xb7, 0x8d, 0x2b);
-    pub const OUT_ON: Color32 = Color32::from_rgb(0x27, 0x8b, 0x3c);
-    /// Altezze: schede 37, barra 37, legenda/righello 44 (righello 23 + striscia regione 21).
-    pub const HEADER_H: f32 = 37.0;
-    pub const BAR_H: f32 = 37.0;
-    pub const LEGEND_H: f32 = 44.0;
-    pub const RULER_TOP_H: f32 = 23.0;
-    /// Larghezze: inspector del piano roll 238 (finestra separata 290), tastiera 38, colonna della
-    /// partitura 100, barre di scorrimento 16.
-    pub const PR_INSP_W: f32 = 238.0;
+    /// Bordo dell'area con il fuoco: Logic 13 #476a8b (2 pt) con una riga interna #171717 (12.3: #82befd).
+    pub const FOCUS: Color32 = Color32::from_rgb(0x47, 0x6a, 0x8b);
+    /// Logic 13 (PNG pianoroll_regione_vuota_focus_editor_2560x1396): fondo #262626, pillole
+    /// #363636 (spente e disattivate #2e2e2e), acceso blu #0667b4, Uscita MIDI verde #067f2d,
+    /// Link oro #a08106.
+    pub const BAR: Color32 = Color32::from_rgb(0x26, 0x26, 0x26);
+    pub const SEG_ON: Color32 = Color32::from_rgb(0x06, 0x67, 0xb4);
+    pub const LINK_ON: Color32 = Color32::from_rgb(0xa0, 0x81, 0x06);
+    pub const OUT_ON: Color32 = Color32::from_rgb(0x06, 0x7f, 0x2d);
+    pub const PILL: Color32 = Color32::from_rgb(0x36, 0x36, 0x36);
+    pub const PILL_OFF: Color32 = Color32::from_rgb(0x2e, 0x2e, 0x2e);
+    /// Altezze (AX 13 `pianoroll_regione_vuota_2560x1396_IT.json`): schede 38 (872…910), barra
+    /// 40 (910…950), legenda/righello 45 (950…995: zona del ciclo 24 + striscia della regione 21).
+    /// 12.3: 37, 37, 44 e 23.
+    pub const HEADER_H: f32 = 38.0;
+    pub const BAR_H: f32 = 40.0;
+    pub const LEGEND_H: f32 = 45.0;
+    pub const RULER_TOP_H: f32 = 24.0;
+    /// Larghezze: inspector del piano roll 294 nella 13 (AX: 237…531; 12.3: 238), finestra separata
+    /// 290, tastiera 38, colonna della partitura 100, barre di scorrimento 16.
+    pub const PR_INSP_W: f32 = 294.0;
     pub const PR_INSP_W_WIN: f32 = 290.0;
     /// Inspector del Piano roll con i nomi della batteria (PNG pianoroll_finestra_default_regione_vuota:
     /// 0…187, tastiera 187…209, nomi fino a 329).
@@ -271,36 +279,37 @@ pub mod chrome {
     /// Bordo azzurro di 2 pt dell'area con il fuoco (PNG: #82befd).
     pub fn focus_frame(ui: &Ui, r: Rect) {
         ui.painter().rect_stroke(r, 0.0, Stroke::new(2.0, FOCUS), StrokeKind::Inside);
+        ui.painter().rect_stroke(r.shrink(2.0), 0.0, Stroke::new(1.0, Color32::from_rgb(0x17, 0x17, 0x17)), StrokeKind::Inside);
     }
 
     /// Riga delle schede (Piano roll · Partitura · Ritmo smart), controllo segmentato 128/127/127
     /// centrato, alto 22 a +7 (PNG: attiva #276eb8, spente #3c3c3c, divisori #303030).
     pub fn header(app: &mut SonoraApp, ui: &mut Ui, r: Rect) {
+        // Logic 13: gruppo 384×26 centrato a +5 (#363636, raggio 7), pulsanti 126×24 a +6, scelto
+        // blu #0667b4, divisori #4a4a4a; nessuna linea fra schede e barra.
         let p = ui.painter();
         p.rect_filled(r, 0.0, BAR);
-        let w = [128.0, 127.0, 127.0];
-        let total: f32 = w.iter().sum();
-        let x0 = (r.center().x - total / 2.0 + 1.5).round();
-        let y = r.top() + 7.0;
-        let all = Rect::from_min_size(pos2(x0, y), vec2(total, 22.0));
-        p.rect_filled(all, CornerRadius::same(5), Color32::from_rgb(0x3c, 0x3c, 0x3c));
+        let w = [126.0, 126.0, 126.0];
+        let x0 = (r.center().x - 190.5).round();
+        let all = Rect::from_min_size(pos2(x0, r.top() + 5.0), vec2(384.0, 26.0));
+        p.rect_filled(all, CornerRadius::same(7), PILL);
+        let y = r.top() + 6.0;
         let labels = [tx("Piano roll", "Piano Roll"), tx("Partitura", "Score"), tx("Ritmo smart", "Smart Tempo")];
         let cur = match app.pr_editor_tab {
             3 => 1,
             4 => 2,
             _ => 0,
         };
-        let mut x = x0;
+        let mut x = x0 + 2.0;
         for (k, (wk, l)) in w.iter().zip(labels).enumerate() {
-            let sr = Rect::from_min_size(pos2(x, y), vec2(*wk, 22.0));
+            let sr = Rect::from_min_size(pos2(x, y), vec2(*wk, 24.0));
             if k == cur {
-                let cr = if k == 0 { CornerRadius { nw: 5, sw: 5, ne: 0, se: 0 } } else { CornerRadius::ZERO };
-                p.rect_filled(sr, cr, SEG_ON);
+                p.rect_filled(sr, CornerRadius::same(6), SEG_ON);
             } else if k > 0 && k != cur + 1 {
-                p.line_segment([pos2(x + 0.5, y + 4.0), pos2(x + 0.5, y + 18.0)], Stroke::new(1.0, Color32::from_rgb(0x30, 0x30, 0x30)));
+                p.line_segment([pos2(x - 0.5, y + 5.0), pos2(x - 0.5, y + 19.0)], Stroke::new(1.0, Color32::from_rgb(0x4a, 0x4a, 0x4a)));
             }
             p.text(sr.center(), Align2::CENTER_CENTER, l, FontId::proportional(13.0), Color32::WHITE);
-            let resp = ui.interact(sr, Id::new(("ed_tab", k)), Sense::click());
+            let resp = ui.interact(sr, Id::unique(("ed_tab", k)), Sense::click());
             if resp.clicked() {
                 match k {
                     0 => app.pr_editor_tab = 0,
@@ -309,19 +318,17 @@ pub mod chrome {
                     _ => app.pr_editor_tab = 4,
                 }
             }
-            x += wk;
+            x += wk + 1.0;
         }
-        let p = ui.painter();
-        p.line_segment([pos2(r.left(), r.bottom() - 0.5), pos2(r.right(), r.bottom() - 0.5)], Stroke::new(1.0, Color32::from_rgb(0x3f, 0x3f, 0x3f)));
     }
 
-    /// Pulsante a interruttore della barra (37×23): gruppo #585858, acceso nel colore dato.
+    /// Pulsante a interruttore della barra (37×26 nella 13): pillola #363636 raggio 7 (#2e2e2e se
+    /// disattivato), acceso nel colore dato.
     pub fn toggle(ui: &mut Ui, r: Rect, on: bool, on_col: Color32, en: bool, id: &str, tip: &str, icon: impl FnOnce(&egui::Painter, egui::Pos2, Color32)) -> bool {
         let p = ui.painter();
-        p.rect_filled(r, CornerRadius::same(5), if on { on_col } else { Color32::from_rgb(0x58, 0x58, 0x58) });
-        p.rect_stroke(r, CornerRadius::same(5), Stroke::new(1.0, Color32::from_rgb(0x41, 0x41, 0x41)), StrokeKind::Outside);
-        icon(p, r.center(), if en { Color32::WHITE } else { Color32::from_gray(0x80) });
-        let resp = ui.interact(r, Id::new(id), if en { Sense::click() } else { Sense::hover() }).on_hover_text(tip);
+        p.rect_filled(r, CornerRadius::same(7), if on { on_col } else if en { PILL } else { PILL_OFF });
+        icon(p, r.center(), if en { Color32::WHITE } else { Color32::from_gray(0x6a) });
+        let resp = ui.interact(r, Id::unique(id), if en { Sense::click() } else { Sense::hover() }).on_hover_text(tip);
         en && resp.clicked()
     }
 
@@ -329,16 +336,14 @@ pub mod chrome {
     pub fn pair(ui: &mut Ui, r: [Rect; 2], on: [bool; 2], cols: [Color32; 2]) {
         let all = r[0].union(r[1]);
         let p = ui.painter();
-        p.rect_filled(all, CornerRadius::same(5), Color32::from_rgb(0x58, 0x58, 0x58));
-        p.rect_stroke(all, CornerRadius::same(5), Stroke::new(1.0, Color32::from_rgb(0x41, 0x41, 0x41)), StrokeKind::Outside);
+        p.rect_filled(all, CornerRadius::same(7), PILL);
         for k in 0..2 {
             if on[k] {
-                let cr = if k == 0 { CornerRadius { nw: 5, sw: 5, ne: 0, se: 0 } } else { CornerRadius { nw: 0, sw: 0, ne: 5, se: 5 } };
-                p.rect_filled(r[k], cr, cols[k]);
+                p.rect_filled(r[k], CornerRadius::same(7), cols[k]);
             }
         }
         if !on[0] && !on[1] {
-            p.line_segment([pos2(r[1].left() + 0.5, r[1].top() + 4.0), pos2(r[1].left() + 0.5, r[1].bottom() - 4.0)], Stroke::new(1.0, Color32::from_rgb(0x42, 0x42, 0x42)));
+            p.line_segment([pos2(r[1].left() + 0.5, r[1].top() + 5.0), pos2(r[1].left() + 0.5, r[1].bottom() - 5.0)], Stroke::new(1.0, Color32::from_rgb(0x4a, 0x4a, 0x4a)));
         }
     }
 
@@ -348,6 +353,8 @@ pub mod chrome {
         for (k, (rect, label)) in items.iter().enumerate() {
             let resp = crate::timeline::seg_menu_button(ui, *rect, label, 40 + k);
             egui::Popup::menu(&resp).show(|ui| {
+                // Logic 13: icone nel menu locale Modifica (il primo).
+                let _icons = crate::theme::MenuIconsOn::new(k == 0);
                 let mut m = Mb::ui(ui);
                 f(app, k, &mut m);
             });
@@ -452,10 +459,11 @@ pub mod chrome {
 
     /// Pulsante a comparsa (Allinea: Smart) 237×23: fondo #585858, testo 13 pt, frecce su/giù.
     pub fn popup_button(ui: &mut Ui, r: Rect, text: &str, id: &str) -> egui::Response {
-        let resp = ui.interact(r, Id::new(id), Sense::click());
+        let resp = ui.interact(r, Id::unique(id), Sense::click());
         let p = ui.painter();
-        p.rect_filled(r, CornerRadius::same(5), Color32::from_rgb(0x58, 0x58, 0x58));
-        p.text(pos2(r.left() + 10.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(13.0), Color32::WHITE);
+        // Logic 13: pillola #363636 raggio 7, testo a +12.
+        p.rect_filled(r, CornerRadius::same(7), PILL);
+        p.text(pos2(r.left() + 12.0, r.center().y), Align2::LEFT_CENTER, text, FontId::proportional(13.0), Color32::WHITE);
         let s = Stroke::new(1.2, Color32::from_gray(0xd0));
         let x = r.right() - 12.0;
         let cy = r.center().y;

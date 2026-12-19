@@ -139,15 +139,6 @@ impl EventObj {
         let body: Vec<String> = keys.iter().map(|k| format!("{k}:{}", self.fields[*k].display())).collect();
         format!("[{}{}]", self.class, if body.is_empty() { String::new() } else { format!(" {{{}}}", body.join(", ")) })
     }
-    fn number(&self) -> f64 {
-        self.fields.get("number").map(|v| v.number()).unwrap_or(0.0)
-    }
-    fn value(&self) -> f64 {
-        self.fields.get("value").or_else(|| self.fields.get("velocity")).map(|v| v.number()).unwrap_or(0.0)
-    }
-    fn pitch(&self) -> f64 {
-        self.fields.get("pitch").map(|v| v.number()).unwrap_or(60.0)
-    }
 }
 
 // ───────────────────────────── AST ─────────────────────────────

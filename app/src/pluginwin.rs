@@ -256,7 +256,7 @@ fn link_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
 /// Voci del menu preset (Impostazione), come in Logic.
 fn preset_menu(ui: &mut egui::Ui, st: &HeaderState, a: &mut HeaderActions) {
     ui.label(RichText::new(tx("Impostazione", "Setting")).size(10.0).color(theme::TEXT_DIM));
-    let mut item = |ui: &mut egui::Ui, on: bool, label: &str| -> bool {
+    let item = |ui: &mut egui::Ui, on: bool, label: &str| -> bool {
         let c = ui.add_enabled(on, crate::theme::btnw(ui, label)).clicked();
         if c {
             ui.close();
@@ -535,11 +535,6 @@ pub fn save_preset<T: serde::Serialize>(path: &std::path::Path, v: &T) -> bool {
     serde_json::to_string_pretty(v).ok().is_some_and(|s| std::fs::write(path, s).is_ok())
 }
 
-/// Impostazione di default dell'utente per un plug-in («Salva come default»), se esiste.
-pub fn user_default<T: serde::de::DeserializeOwned>(app: &SonoraApp, plugin: &str) -> Option<T> {
-    load_preset(&preset_dir(app, plugin).join(DEFAULT_FILE))
-}
-
 /// Applica le azioni dell'intestazione a un'impostazione. `same` dice se un preset letto da
 /// file è dello stesso tipo di plug-in. Restituisce un messaggio per la barra di stato.
 pub fn apply_actions<T: Clone + PartialEq + serde::Serialize + serde::de::DeserializeOwned>(
@@ -577,7 +572,7 @@ pub fn apply_actions<T: Clone + PartialEq + serde::Serialize + serde::de::Deseri
     }
     let Some(act) = &a.preset else { return None };
     // Carica un preset per nome: diventa anche l'impostazione salvata di Confronta.
-    let mut recall = |n: &str, hist: &mut Hist<T>, cur: &mut T, name: &mut Option<String>| -> bool {
+    let recall = |n: &str, hist: &mut Hist<T>, cur: &mut T, name: &mut Option<String>| -> bool {
         match load_preset::<T>(&dir.join(format!("{n}.json"))) {
             Some(v) if same(&v, cur) => {
                 hist.replace(v.clone(), cur);
@@ -1018,7 +1013,7 @@ fn eq_window(app: &mut SonoraApp, ctx: &egui::Context, tid: u64) {
             crate::plugui::controls::body(ui, engine::audiofx::K_CHANNEL_EQ, &mut afx, "Channel EQ", 0.0);
         } else {
             scale_body(ui, zoom);
-            crate::plugui::chaneq::body(ui, &mut afx, 127, MAX_FX_SLOTS_LAST, egui::Id::new(("ceq_strip", tid)));
+            crate::plugui::chaneq::body(ui, &mut afx, 127, MAX_FX_SLOTS_LAST, egui::Id::unique(("ceq_strip", tid)));
         }
         if let AudioFx::ChannelEq { eq: e, .. } = afx {
             eq = e;
@@ -1313,7 +1308,7 @@ mod tests {
     fn confronta_passa_tra_salvata_e_modificata() {
         let w = PluginWin::Eq(1);
         let mut h = Hist::new(w, 10i32);
-        let mut cur = 10;
+        let mut cur: i32;
         assert!(!h.dirty());
         cur = 25;
         h.track(w, &cur);

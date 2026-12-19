@@ -96,7 +96,7 @@ pub fn region_section(app: &mut SonoraApp, ui: &mut Ui) {
     let mut e = r.clone();
     let mut take_choice: Option<usize> = None;
     let mut locate: Option<u64> = None;
-    let more_id = egui::Id::new("region_inspector_more");
+    let more_id = egui::Id::unique("region_inspector_more");
     let mut more: bool = ui.data(|d| d.get_temp(more_id)).unwrap_or(false);
     let is_audio = r.audio.is_some();
     let mut make_groove = false;

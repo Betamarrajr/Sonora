@@ -299,7 +299,7 @@ impl SonoraApp {
 
     /// Passa a un'altra alternativa (chiede di salvare quella corrente se è cambiata).
     pub fn switch_alternative(&mut self, name: &str) {
-        let Some(path) = self.path.clone() else { return };
+        let Some(_path) = self.path.clone() else { return };
         if name == self.project.alternative {
             return;
         }
@@ -528,7 +528,7 @@ fn chooser_key_label(root: u8, minor: bool) -> String {
 /// Riquadro della raccolta (AX: gruppo 188 × 134, immagine 152 × 100 a +18,−1, nome a +109).
 fn ch_tile(ui: &mut egui::Ui, at: egui::Pos2, sel: bool, name: &str, kind: u8, seed: usize, pal: crate::newtrack::SheetPal) -> egui::Response {
     let group = egui::Rect::from_min_size(at, egui::vec2(188.0, 134.0));
-    let resp = ui.interact(group, egui::Id::new(("ch_tile", at.x as i32, at.y as i32, name)), egui::Sense::click());
+    let resp = ui.interact(group, egui::Id::unique(("ch_tile", at.x as i32, at.y as i32, name)), egui::Sense::click());
     let img = egui::Rect::from_min_size(at + egui::vec2(18.0, -1.0), egui::vec2(152.0, 100.0));
     let p = ui.painter();
     if kind == 3 {
@@ -628,7 +628,7 @@ fn ch_side_icon(p: &egui::Painter, ic: egui::Pos2, k: u8) {
 /// Restituisce il passo (−1, +1, o il trascinamento verticale).
 fn ch_stepper(ui: &mut egui::Ui, id: &str, val: egui::Rect, text: &str, pal: crate::newtrack::SheetPal) -> i32 {
     let full = egui::Rect::from_min_max(val.min - egui::vec2(20.0, 2.0), val.max + egui::vec2(20.0, 2.0));
-    let resp = ui.interact(full, egui::Id::new(("ch_step", id)), egui::Sense::click_and_drag());
+    let resp = ui.interact(full, egui::Id::unique(("ch_step", id)), egui::Sense::click_and_drag());
     let p = ui.painter();
     p.rect_filled(full, 5.0, pal.button);
     p.rect_stroke(full, 5.0, egui::Stroke::new(1.0, pal.field_border), egui::StrokeKind::Inside);
@@ -649,7 +649,7 @@ fn ch_stepper(ui: &mut egui::Ui, id: &str, val: egui::Rect, text: &str, pal: cra
     }
     if resp.dragged() {
         let acc = ui.data_mut(|d| {
-            let a = d.get_temp_mut_or(egui::Id::new(("ch_step_acc", id)), 0.0f32);
+            let a = d.get_temp_mut_or(egui::Id::unique(("ch_step_acc", id)), 0.0f32);
             *a -= resp.drag_delta().y;
             let n = (*a / 4.0).trunc();
             *a -= n * 4.0;
@@ -687,7 +687,7 @@ fn chooser_body(app: &mut SonoraApp, ui: &mut egui::Ui, c: &mut Chooser, pick: &
     // B-075: con i modelli di griglia, «Griglie Live Loop» compare tra Recenti e I miei modelli.
     for (i, (k, l)) in [(0u8, tx("Nuovo progetto", "New Project")), (1, tx("Recenti", "Recent")), (3, tx("Griglie Live Loop", "Live Loop Grids")), (2, tx("I miei modelli", "My Templates"))].into_iter().enumerate() {
         let r = rect(11.0, 32.0 + 28.0 * i as f32, 198.0, 28.0);
-        let resp = ui.interact(r, egui::Id::new(("ch_side", k)), egui::Sense::click());
+        let resp = ui.interact(r, egui::Id::unique(("ch_side", k)), egui::Sense::click());
         if c.tab == k {
             p.rect_filled(r, 6.0, if light { Color32::from_black_alpha(26) } else { Color32::from_white_alpha(28) });
         }
@@ -796,7 +796,7 @@ fn chooser_body(app: &mut SonoraApp, ui: &mut egui::Ui, c: &mut Chooser, pick: &
     // --- Riga Dettagli (AX: triangolo 230,536; «Dettagli» 253,534; riassunto centrato) -------
     if c.tab != 1 {
         let tri = rect(230.0, 536.0, 15.0, 15.0);
-        let dresp = ui.interact(rect(226.0, 532.0, 90.0, 22.0), egui::Id::new("ch_details"), egui::Sense::click());
+        let dresp = ui.interact(rect(226.0, 532.0, 90.0, 22.0), egui::Id::unique("ch_details"), egui::Sense::click());
         crate::widgets::paint_glyph(&p, tri.center(), if c.details { crate::widgets::Glyph::ChevronDown } else { crate::widgets::Glyph::ChevronRight }, pal.dim);
         crate::newtrack::label_at(&p, at(253.0, 534.0), tx("Dettagli", "Details"), pal.text);
         if dresp.clicked() {
@@ -959,37 +959,6 @@ fn ll_grid_index(p: &PathBuf) -> Option<usize> {
     p.to_str()?.strip_prefix("llgrid:")?.parse().ok()
 }
 
-/// Riquadro di un modello di griglia: copertina astratta disegnata (nessuna immagine esterna).
-fn grid_tile(ui: &mut egui::Ui, sel: bool, name: &str, seed: usize) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(egui::vec2(170.0, 140.0), egui::Sense::click());
-    let p = ui.painter();
-    let art = egui::Rect::from_min_size(rect.min + egui::vec2(4.0, 4.0), egui::vec2(162.0, 104.0));
-    if sel {
-        p.rect_stroke(art.expand(3.0), 6.0, egui::Stroke::new(2.0, theme::ACCENT), egui::StrokeKind::Middle);
-    }
-    let bg = if seed % 2 == 0 { Color32::from_gray(225) } else { Color32::from_gray(52) };
-    p.rect_filled(art, 4.0, bg);
-    // Motivo a celle colorate (come una griglia Live Loops vista dall'alto).
-    let cols = [Color32::from_rgb(0xd8, 0xa4, 0x1c), Color32::from_rgb(0x22, 0xc0, 0x5c), Color32::from_rgb(0x1e, 0x8c, 0xb4), Color32::from_rgb(0x78, 0x3c, 0xc4), Color32::from_rgb(0xc0, 0x28, 0xa0)];
-    for y in 0..5 {
-        for x in 0..8 {
-            if (x * 7 + y * 3 + seed * 5) % 4 == 0 {
-                continue;
-            }
-            let r = egui::Rect::from_min_size(art.min + egui::vec2(10.0 + x as f32 * 18.0, 9.0 + y as f32 * 18.0), egui::vec2(15.0, 15.0));
-            p.rect_filled(r, 2.0, cols[(y + seed) % cols.len()].gamma_multiply(0.85));
-        }
-    }
-    let label = egui::RichText::new(name).strong().size(12.0).color(if sel { Color32::WHITE } else { theme::TEXT });
-    let g = egui::WidgetText::from(label).into_galley(ui, Some(egui::TextWrapMode::Truncate), 160.0, egui::TextStyle::Body);
-    let tr = egui::Rect::from_center_size(egui::pos2(rect.center().x, art.bottom() + 16.0), g.size() + egui::vec2(10.0, 2.0));
-    if sel {
-        ui.painter().rect_filled(tr, 3.0, theme::ACCENT);
-    }
-    ui.painter().galley(tr.min + egui::vec2(5.0, 1.0), g, theme::TEXT);
-    resp
-}
-
 /// All'avvio: "Scegli un progetto" occupa tutta la finestra (una finestra sola, come in Logic).
 pub fn chooser_window(app: &mut SonoraApp, ui: &mut egui::Ui, ctx: &egui::Context) {
     let Some(mut c) = app.pm.chooser.take() else { return };
@@ -997,9 +966,9 @@ pub fn chooser_window(app: &mut SonoraApp, ui: &mut egui::Ui, ctx: &egui::Contex
     // La finestra di avvio prende la misura di "Scegli un progetto" (1042 × 626, 932 con i
     // Dettagli aperti): si ridimensiona quando i Dettagli si aprono o si chiudono.
     let want = egui::vec2(CH_W, chooser_height(&c));
-    let last = ctx.data(|d| d.get_temp::<egui::Vec2>(egui::Id::new("chooser_win_size")));
+    let last = ctx.data(|d| d.get_temp::<egui::Vec2>(egui::Id::unique("chooser_win_size")));
     if last != Some(want) && std::env::var("SONORA_NO_RESIZE").is_err() {
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("chooser_win_size"), want));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("chooser_win_size"), want));
         ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(want));
     }
     chooser_body(app, ui, &mut c, &mut pick, &mut open_file, &mut open);
@@ -1016,8 +985,8 @@ fn chooser(app: &mut SonoraApp, ctx: &egui::Context) {
     let h = chooser_height(&c);
     let screen = ctx.content_rect();
     let pos = egui::pos2((screen.center().x - CH_W / 2.0).round().max(screen.left()), (screen.center().y - h / 2.0).round().max(screen.top()));
-    let area = egui::Area::new(egui::Id::new("project_chooser_area")).fixed_pos(pos).order(egui::Order::Foreground);
-    egui::Modal::new(egui::Id::new("project_chooser")).area(area).frame(egui::Frame::NONE).backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
+    let area = egui::Area::new(egui::Id::unique("project_chooser_area")).fixed_pos(pos).order(egui::Order::Foreground);
+    egui::Modal::new(egui::Id::unique("project_chooser")).area(area).frame(egui::Frame::NONE).backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
         ui.allocate_ui(egui::vec2(CH_W, h), |ui| {
             ui.set_min_size(egui::vec2(CH_W, h));
             ui.set_max_size(egui::vec2(CH_W, h));
@@ -1339,7 +1308,7 @@ fn project_settings(app: &mut SonoraApp, ctx: &egui::Context) {
         3 => 1170.0,
         _ => 1100.0,
     };
-    egui::Window::new(title).id(egui::Id::new("proj_settings_win")).open(&mut open).collapsible(false).resizable(false).min_width(w).max_width(w).frame(egui::Frame::window(&style).inner_margin(egui::Margin::symmetric(14, 8))).show(ctx, |ui| {
+    egui::Window::new(title).id(egui::Id::unique("proj_settings_win")).open(&mut open).collapsible(false).resizable(false).min_width(w).max_width(w).frame(egui::Frame::window(&style).inner_margin(egui::Margin::symmetric(14, 8))).show(ctx, |ui| {
         if light {
             ui.style_mut().visuals = egui::Visuals::light();
         }
@@ -1828,138 +1797,13 @@ pub fn default_project() -> Project {
     p
 }
 
-/// Riquadro del Project Chooser (icona originale disegnata + nome sotto, evidenziato se scelto).
-fn tile(ui: &mut egui::Ui, selected: bool, name: &str, kind: u8, enabled: bool) -> egui::Response {
-    tile_ex(ui, selected, name, kind, enabled, enabled)
-}
-
-/// Come `tile`, con il clic gestito altrove (`clickable` falso) senza aspetto disattivato.
-fn tile_ex(ui: &mut egui::Ui, selected: bool, name: &str, kind: u8, enabled: bool, clickable: bool) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(egui::vec2(170.0, 140.0), if clickable { egui::Sense::click() } else { egui::Sense::hover() });
-    let p = ui.painter();
-    let img = egui::Rect::from_min_size(rect.min + egui::vec2(10.0, 4.0), egui::vec2(150.0, 98.0));
-    p.rect_filled(img, 6.0, Color32::from_gray(if enabled { 110 } else { 80 }));
-    if selected {
-        p.rect_stroke(img.expand(2.0), 7.0, egui::Stroke::new(2.5, theme::ACCENT), egui::StrokeKind::Outside);
-    }
-    let w = Color32::from_gray(245);
-    let c = img.center();
-    match kind {
-        0 => {
-            // Tracce stilizzate (rettangoli) con il segno +.
-            for (i, row) in [[34.0, 54.0], [54.0, 30.0], [70.0, 0.0]].iter().enumerate() {
-                let y = img.top() + 22.0 + i as f32 * 20.0;
-                let mut x = img.left() + 28.0;
-                for wdt in row.iter().filter(|w| **w > 0.0) {
-                    p.rect_filled(egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(*wdt, 14.0)), 3.0, w);
-                    x += wdt + 6.0;
-                }
-            }
-        }
-        1 => {
-            for i in 0..4 {
-                for j in 0..3 {
-                    p.rect_filled(egui::Rect::from_center_size(c + egui::vec2((i as f32 - 1.5) * 20.0, (j as f32 - 1.0) * 20.0), egui::vec2(15.0, 15.0)), 3.0, w);
-                }
-            }
-        }
-        _ => {
-            p.rect_stroke(egui::Rect::from_center_size(c, egui::vec2(60.0, 44.0)), 4.0, egui::Stroke::new(2.0, w), egui::StrokeKind::Middle);
-            p.line_segment([c + egui::vec2(-22.0, -8.0), c + egui::vec2(22.0, -8.0)], egui::Stroke::new(2.0, w));
-            p.line_segment([c + egui::vec2(-22.0, 4.0), c + egui::vec2(12.0, 4.0)], egui::Stroke::new(2.0, w));
-        }
-    }
-    if kind <= 1 {
-        let pc = img.right_bottom() - egui::vec2(24.0, 24.0);
-        p.circle_filled(pc, 14.0, Color32::from_gray(150));
-        p.line_segment([pc + egui::vec2(-7.0, 0.0), pc + egui::vec2(7.0, 0.0)], egui::Stroke::new(2.2, w));
-        p.line_segment([pc + egui::vec2(0.0, -7.0), pc + egui::vec2(0.0, 7.0)], egui::Stroke::new(2.2, w));
-    }
-    let label_c = egui::pos2(rect.center().x, rect.bottom() - 22.0);
-    let font = egui::FontId::proportional(13.0);
-    if selected {
-        let g = ui.fonts_mut(|f| f.layout_no_wrap(name.to_string(), font.clone(), Color32::WHITE));
-        ui.painter().rect_filled(egui::Rect::from_center_size(label_c, g.size() + egui::vec2(12.0, 4.0)), 4.0, theme::ACCENT);
-    }
-    ui.painter().text(label_c, egui::Align2::CENTER_CENTER, name, font, if enabled { theme::TEXT } else { theme::TEXT_DIM });
-    resp
-}
-
 /// Frequenze fotogrammi SMPTE di Logic (Impostazioni progetto > Sincronizzazione).
 pub const FRAME_RATES: [f32; 8] = [23.976, 24.0, 25.0, 29.97, 30.0, 50.0, 59.94, 60.0];
-
-/// Campo con le frecce ∨ valore ∧ di Logic (Ritmo, Metro): clic sulle frecce o trascinamento verticale.
-fn stepper(ui: &mut egui::Ui, id: &str, text: &str, mut step: impl FnMut(i32)) {
-    let (r, resp) = ui.allocate_exact_size(egui::vec2(78.0, 20.0), egui::Sense::click_and_drag());
-        let p = ui.painter();
-    p.rect_filled(r, 4.0, Color32::from_gray(52));
-    p.text(r.center(), egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(12.5), theme::TEXT);
-    let l = egui::Rect::from_min_size(r.min, egui::vec2(18.0, r.height()));
-    let rr = egui::Rect::from_min_size(egui::pos2(r.right() - 18.0, r.top()), egui::vec2(18.0, r.height()));
-    let st = egui::Stroke::new(1.2, theme::TEXT_DIM);
-    let (a, b) = (l.center(), rr.center());
-    p.line_segment([a + egui::vec2(-3.0, -1.5), a + egui::vec2(0.0, 1.5)], st);
-    p.line_segment([a + egui::vec2(0.0, 1.5), a + egui::vec2(3.0, -1.5)], st);
-    p.line_segment([b + egui::vec2(-3.0, 1.5), b + egui::vec2(0.0, -1.5)], st);
-    p.line_segment([b + egui::vec2(0.0, -1.5), b + egui::vec2(3.0, 1.5)], st);
-    if resp.clicked() {
-        if let Some(pos) = resp.interact_pointer_pos() {
-            if l.contains(pos) {
-                step(-1);
-            } else if rr.contains(pos) {
-                step(1);
-            }
-        }
-    }
-    if resp.dragged() {
-        let acc = ui.data_mut(|d| {
-            let a = d.get_temp_mut_or(egui::Id::new(id), 0.0f32);
-            *a -= resp.drag_delta().y;
-            let n = (*a / 4.0).trunc();
-            *a -= n * 4.0;
-            n as i32
-        });
-        if acc != 0 {
-            step(acc);
-        }
-    }
-}
 
 /// "48", "44,1": frequenza in kHz come nel menu di Logic.
 fn khz(sr: u32) -> String {
     let k = sr as f32 / 1000.0;
     if (k - k.round()).abs() < 0.01 { format!("{}", k as u32) } else { format!("{k:.1}").replace('.', if !engine::lang::english() { "," } else { "." }) }
-}
-
-/// "Do Maggiore", "La minore" (EN "C Major").
-pub fn key_label(root: u8, minor: bool) -> String {
-    const IT: [&str; 12] = ["Do", "Do#", "Re", "Mib", "Mi", "Fa", "Fa#", "Sol", "Lab", "La", "Sib", "Si"];
-    const EN: [&str; 12] = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
-    let n = if !engine::lang::english() { IT[(root % 12) as usize] } else { EN[(root % 12) as usize] };
-    format!("{n} {}", if minor { tx("minore", "Minor") } else { tx("Maggiore", "Major") })
-}
-
-/// Menu Dispositivo di ingresso/uscita (B-060): Impostazione di sistema, separatore, dispositivi
-/// presenti; il dispositivo scelto ma assente compare tra parentesi con la spunta. Restituisce la scelta.
-pub fn device_menu(ui: &mut egui::Ui, id: &str, devices: &[String], cur: &Option<String>, available: bool) -> Option<Option<String>> {
-    let name = cur.clone().unwrap_or_else(|| tx("Impostazione di sistema", "System Setting").into());
-    let missing = !available || cur.as_ref().is_some_and(|c| !devices.contains(c));
-    let shown = if missing { format!("({name})") } else { name };
-    let mut out = None;
-    egui::ComboBox::from_id_salt(id).width(190.0).selected_text(shown.clone()).show_ui(ui, |ui| {
-        if crate::theme::sel_label(ui, cur.is_none() && !missing, tx("Impostazione di sistema", "System Setting")).clicked() {
-            out = Some(None);
-        }
-        for d in devices {
-            if crate::theme::sel_label(ui, cur.as_ref() == Some(d), d).clicked() {
-                out = Some(Some(d.clone()));
-            }
-        }
-        if missing {
-            let _ = crate::theme::sel_label(ui, true, &shown);
-        }
-    });
-    out
 }
 
 /// Etichetta del dispositivo di uscita: tra parentesi se non disponibile (B-060).
@@ -2013,12 +1857,12 @@ mod chooser_tests {
         let ctx = egui::Context::default();
         let raw = || egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1440.0, 900.0))), ..Default::default() };
         ctx.run_ui(raw(), |ui| chooser(&mut app, ui.ctx())).textures_delta.clear();
-        let r = ctx.memory(|m| m.area_rect(egui::Id::new("project_chooser_area"))).unwrap();
+        let r = ctx.memory(|m| m.area_rect(egui::Id::unique("project_chooser_area"))).unwrap();
         assert_eq!((r.left(), r.top(), r.width(), r.height()), (199.0, 137.0, CH_W, CH_H));
         app.pm.chooser.as_mut().unwrap().details = true;
         ctx.run_ui(raw(), |ui| chooser(&mut app, ui.ctx())).textures_delta.clear();
         ctx.run_ui(raw(), |ui| chooser(&mut app, ui.ctx())).textures_delta.clear();
-        let r = ctx.memory(|m| m.area_rect(egui::Id::new("project_chooser_area"))).unwrap();
+        let r = ctx.memory(|m| m.area_rect(egui::Id::unique("project_chooser_area"))).unwrap();
         assert_eq!(r.height(), CH_H_DETAILS);
         let mut ev = raw();
         ev.events.push(egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() });

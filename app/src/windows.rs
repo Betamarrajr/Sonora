@@ -7,7 +7,7 @@ use crate::keys::Action;
 use crate::theme;
 use eframe::egui::{self, Color32, RichText, Ui};
 use engine::lang::tx;
-use engine::{NOTE_NAMES, PPQ, Project};
+use engine::{PPQ, Project};
 
 #[derive(Default)]
 pub struct WindowState {
@@ -39,7 +39,6 @@ pub struct WindowState {
     pub selected_marker_row: Option<u64>,
     /// Impostazioni → Generali.
     pub general: bool,
-    pub general_tab: u8,
     /// Elenco eventi: posizione relativa, colonne nascoste e filtri (bit), tipo e quantizzazione
     /// dell'evento da inserire.
     pub ev_relative: bool,

@@ -25,12 +25,11 @@ pub struct Sbp {
     /// 0 = nessuna modifica, 1 = compensazione del volume percepito, 2 = protezione dai sovraccarichi, 3 = normalizza.
     pub gain: u8,
     pub preview_vol: f32,
-    pub preview_solo: bool,
 }
 
 impl Default for Sbp {
     fn default() -> Self {
-        Sbp { sets: [FxSet::default(), FxSet::default()], active: 0, split: true, new_take: false, tail: false, gain: 0, preview_vol: 0.8, preview_solo: true }
+        Sbp { sets: [FxSet::default(), FxSet::default()], active: 0, split: true, new_take: false, tail: false, gain: 0, preview_vol: 0.8 }
     }
 }
 

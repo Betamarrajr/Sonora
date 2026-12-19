@@ -30,7 +30,6 @@ pub enum Range {
 }
 
 impl Range {
-    pub const MENU: [Range; 5] = [Range::Auto, Range::All, Range::Cycle, Range::Marquee, Range::Regions];
 
     pub fn label(self) -> &'static str {
         match self {

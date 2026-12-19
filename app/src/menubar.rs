@@ -38,6 +38,7 @@ pub enum Focus {
     LiveLoops,
 }
 
+#[cfg(test)]
 /// Voci di Logic escluse (percorso «Menu > Voce», titoli di Logic).
 pub const EXCLUDED: &[&str] = &[
     "Logic Pro > Scopri di più su Apple Creator Studio…",
@@ -116,6 +117,7 @@ pub fn menu_bar(app: &mut SonoraApp, ui: &mut egui::Ui) {
     });
 }
 
+#[cfg(test)]
 /// Albero della barra dei menu senza interfaccia (test di parità).
 pub fn describe(app: &mut SonoraApp) -> Vec<crate::menumodel::Node> {
     let mut m = Mb::rec();
@@ -424,6 +426,12 @@ pub fn step_name(before: &engine::Project, after: &engine::Project) -> Option<&'
 }
 
 pub(crate) fn undo_items(app: &mut SonoraApp, m: &mut Mb, named: bool) {
+    undo_items_ex(app, m, named, false);
+}
+
+/// Come `undo_items`; `local` = menu locale della 13 (mixer, Step sequencer): Cronologia
+/// annullamenti non mostra ⌃⌥⌘Z (dump `*_aperto` del 18/12), che resta un comando da tastiera.
+pub(crate) fn undo_items_ex(app: &mut SonoraApp, m: &mut Mb, named: bool, local: bool) {
     let u = if !app.can_undo() {
         tx("Impossibile annullare", "Can’t Undo").to_string()
     } else {
@@ -446,7 +454,11 @@ pub(crate) fn undo_items(app: &mut SonoraApp, m: &mut Mb, named: bool) {
     if m.cmd(app, app.can_redo(), &r, A::Redo) {
         app.redo();
     }
-    if m.cmd(app, true, tx("Cronologia annullamenti…", "Undo History…"), A::UndoHistory) {
+    if local {
+        if m.item(true, tx("Cronologia annullamenti…", "Undo History…"), "") {
+            app.win.undo_history = true;
+        }
+    } else if m.cmd(app, true, tx("Cronologia annullamenti…", "Undo History…"), A::UndoHistory) {
         app.win.undo_history = true;
     }
     if m.item(app.can_undo() || app.can_redo(), tx("Elimina cronologia annullamenti", "Delete Undo History"), "") {
@@ -455,7 +467,7 @@ pub(crate) fn undo_items(app: &mut SonoraApp, m: &mut Mb, named: bool) {
     }
 }
 
-/// Modifica con il fuoco su area tracce (o Live Loops).
+// Modifica con il fuoco su area tracce (o Live Loops).
 thread_local! {
     /// Vero mentre si costruisce il menu locale Modifica della griglia Live Loops
     /// (locale_IT_liveloops_Modifica.json): stesse voci del menu Modifica della barra con i nomi
@@ -1720,11 +1732,6 @@ impl SonoraApp {
         }
     }
 
-    /// Almeno una finestra di plug-in aperta (Finestra ▸ tutte le finestre dei plugin).
-    pub fn any_plugin_window_open(&self) -> bool {
-        self.plugin_win.is_some() || self.project.tracks.iter().flat_map(|t| crate::automation::track_plugins(t).into_iter().map(|(u, _)| u)).any(|u| self.plugins.editor_open(u))
-    }
-
     pub fn show_all_plugin_windows(&mut self) {
         let Some(t) = self.selected_track.and_then(|t| self.project.track(t)).cloned() else { return };
         // In Logic c'è una sola finestra di plug-in alla volta (B-062): si apre la prima.
@@ -2073,17 +2080,9 @@ pub fn mixer_keys(app: &mut SonoraApp, ctx: &egui::Context) {
         return;
     }
     // Tasti dei menu locali Opzioni e Vista (⌃N, ⇧⌥I, ⌃⇧L, ⌃⇧G…, ⌥X).
-    if crate::menumodel::key_fired(app, ctx, &[crate::mixmenus::options_mb, crate::mixmenus::view_mb]) {
-        return;
-    }
-    for (k, _, sc) in crate::mixer::SELECT_STRIPS {
-        let Some(key) = sc.strip_prefix("Shift+").and_then(egui::Key::from_name) else { continue };
-        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::SHIFT, key)) {
-            if crate::mixer::select_strips_enabled(app, k) {
-                crate::mixer::select_strips(app, k);
-            }
-        }
-    }
+    // Modifica: ⇧+lettera delle voci «Seleziona channel strip …» e i tasti che la 13 non mostra
+    // più nel menu (⇧D, ⇧I; ⇧G in Opzioni).
+    crate::menumodel::key_fired(app, ctx, &[crate::mixmenus::options_mb, crate::mixmenus::view_mb, crate::mixmenus::edit_mb]);
 }
 
 /// Voce «Mostra …»/«Nascondi …» di Logic 13 secondo lo stato.

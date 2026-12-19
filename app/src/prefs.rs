@@ -380,6 +380,7 @@ impl Prefs {
     pub fn recent_count(&self) -> usize {
         if self.recent_items == 0 { 10 } else { self.recent_items as usize }
     }
+    #[cfg(test)]
     /// Tempo di tenuta del picco (s; infinito = f32::INFINITY).
     pub fn peak_hold_secs(&self) -> f32 {
         match self.peak_hold {
@@ -389,14 +390,17 @@ impl Prefs {
             _ => f32::INFINITY,
         }
     }
+    #[cfg(test)]
     /// Velocità di ritorno dei misuratori in dB/s.
     pub fn return_db_s(&self) -> f32 {
         RETURN_TIMES[(self.return_time as usize).min(6)].0
     }
+    #[cfg(test)]
     /// Il dialogo `key` è stato silenziato con «Non mostrare più»? Restituisce il pulsante scelto.
     pub fn notice_choice(&self, key: &str) -> Option<usize> {
         self.notices.iter().find(|n| n.key == key).map(|n| n.chosen)
     }
+    #[cfg(test)]
     pub fn remember_notice(&mut self, key: &str, text: &str, buttons: &[&str], chosen: usize) {
         self.notices.retain(|n| n.key != key);
         self.notices.push(Notice { key: key.into(), text: text.into(), buttons: buttons.iter().map(|s| s.to_string()).collect(), chosen });
@@ -485,11 +489,7 @@ pub fn shaded_loops() -> bool {
     SHADED_LOOPS.load(Ordering::Relaxed)
 }
 
-/// Valore MIDI a 7 bit mostrato secondo «Mostra i dati MIDI come».
-pub fn midi_value(v: i32) -> String {
-    midi_value_with(v, MIDI_DISPLAY.load(Ordering::Relaxed))
-}
-
+#[cfg(test)]
 pub fn midi_value_with(v: i32, mode: u8) -> String {
     match mode {
         1 => format!("{v}.0"),
@@ -498,11 +498,7 @@ pub fn midi_value_with(v: i32, mode: u8) -> String {
     }
 }
 
-/// Zeri iniziali di un campo numerico mostrati come spazi («Zeri come spazi»).
-pub fn zeros(s: String) -> String {
-    zeros_with(s, ZEROS_SPACES.load(Ordering::Relaxed))
-}
-
+#[cfg(test)]
 fn zeros_with(s: String, on: bool) -> String {
     if !on {
         return s;
@@ -521,12 +517,7 @@ fn zeros_with(s: String, on: bool) -> String {
     out
 }
 
-/// Tempo assoluto (secondi) secondo «Mostra il tempo come»; `smpte` è il testo SMPTE completo
-/// con i sottofotogrammi (hh:mm:ss:ff.sf).
-pub fn time_text(secs: f64, smpte: &str) -> String {
-    time_text_with(secs, smpte, TIME_FORMAT.load(Ordering::Relaxed), ZEROS_SPACES.load(Ordering::Relaxed))
-}
-
+#[cfg(test)]
 pub fn time_text_with(secs: f64, smpte: &str, fmt: u8, zs: bool) -> String {
     let t = match fmt {
         1 => smpte.split('.').next().unwrap_or(smpte).to_string(),
@@ -540,11 +531,7 @@ pub fn time_text_with(secs: f64, smpte: &str, fmt: u8, zs: bool) -> String {
     zeros_with(t, zs)
 }
 
-/// Posizione musicale secondo «Formato orologio» (battuta, battito, divisione, tick 1-based).
-pub fn clock_text(bar: i64, beat: u32, div: u32, tick: u32, divs: u32, ticks_per_div: u32) -> String {
-    clock_text_with(bar, beat, div, tick, divs, ticks_per_div, CLOCK_FORMAT.load(Ordering::Relaxed), ZEROS_SPACES.load(Ordering::Relaxed))
-}
-
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub fn clock_text_with(bar: i64, beat: u32, div: u32, tick: u32, divs: u32, ticks_per_div: u32, fmt: u8, zs: bool) -> String {
     let t = match fmt {
@@ -555,11 +542,7 @@ pub fn clock_text_with(bar: i64, beat: u32, div: u32, tick: u32, divs: u32, tick
     zeros_with(t, zs)
 }
 
-/// Ritmo secondo «Mostra il ritmo come» (fotogrammi per clic a 24 fps come riferimento musicale).
-pub fn tempo_text(bpm: f64, fps: f64) -> String {
-    tempo_text_with(bpm, fps, TEMPO_FORMAT.load(Ordering::Relaxed))
-}
-
+#[cfg(test)]
 pub fn tempo_text_with(bpm: f64, fps: f64, fmt: u8) -> String {
     match fmt {
         1 => {

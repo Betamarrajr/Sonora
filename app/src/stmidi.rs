@@ -156,7 +156,7 @@ pub fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     for (k, rr, lab) in [(0, x2, "×2"), (1, h2, "÷2")] {
         crate::timeline::seg_group(ui, &[rr], &[false]);
         ui.painter().text(rr.center(), Align2::CENTER_CENTER, lab, FontId::proportional(12.0), Color32::WHITE);
-        if ui.interact(rr, Id::new(("st_x2", k)), Sense::click()).on_hover_text(if k == 0 { tx("Raddoppia il ritmo", "Double Tempo") } else { tx("Dimezza il ritmo", "Half Tempo") }).clicked() {
+        if ui.interact(rr, Id::unique(("st_x2", k)), Sense::click()).on_hover_text(if k == 0 { tx("Raddoppia il ritmo", "Double Tempo") } else { tx("Dimezza il ritmo", "Half Tempo") }).clicked() {
             let mut s2 = s.clone();
             if k == 0 { s2.double() } else { s2.half() }
             set_st(app, rid, s2);
@@ -165,7 +165,7 @@ pub fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     let sr = at(l + 678.0, 52.0);
     crate::timeline::seg_group(ui, &[sr], &[false]);
     ui.painter().text(sr.center(), Align2::CENTER_CENTER, format!("{}/4", s.bpb), FontId::proportional(12.0), Color32::WHITE);
-    let sresp = ui.interact(sr, Id::new("st_sig"), Sense::click());
+    let sresp = ui.interact(sr, Id::unique("st_sig"), Sense::click());
     egui::Popup::menu(&sresp).show(|ui| {
         for b in 2..=7u32 {
             if crate::theme::sel_label(ui, s.bpb == b, format!("{b}/4")).clicked() {
@@ -254,7 +254,7 @@ pub fn editor(app: &mut SonoraApp, ui: &mut Ui) {
     }
     let vis = Rect::from_min_max(pos2(ox((scroll / ppt) as f64), ov.top()), pos2(ox(((scroll + main.width()) / ppt) as f64).min(ov.right()), ov.bottom()));
     p.rect_stroke(vis, CornerRadius::same(2), Stroke::new(1.5, Color32::WHITE), egui::StrokeKind::Inside);
-    let oresp = ui.interact(ov, Id::new("st_overview"), Sense::click_and_drag());
+    let oresp = ui.interact(ov, Id::unique("st_overview"), Sense::click_and_drag());
     if let Some(pp) = oresp.interact_pointer_pos() {
         let t = ((pp.x - ov.left()) / ov.width()).clamp(0.0, 1.0) as f64 * len as f64;
         if oresp.double_clicked() {
@@ -302,7 +302,7 @@ pub fn editor(app: &mut SonoraApp, ui: &mut Ui) {
         let x = mx(pos_rel);
         p.line_segment([pos2(x, main.top()), pos2(x, main.bottom())], Stroke::new(1.0, Color32::WHITE));
     }
-    let resp = ui.interact(main, Id::new("st_main"), Sense::click_and_drag());
+    let resp = ui.interact(main, Id::unique("st_main"), Sense::click_and_drag());
     let tick_at = |x: f32| (((x - main.left() + scroll) / ppt).max(0.0) as u64).min(len);
     let mut changed_hints = false;
     if app.ed.st_hint_mode {

@@ -15,7 +15,11 @@ use engine::logicpar::{self, LParam};
 
 /// Misure dell'Editor di Logic (punti, senza la barra del titolo e l'intestazione: 90 pt).
 pub const W: f32 = 1028.0;
-pub const H: f32 = 706.0;
+pub const H: f32 = PANEL_BOTTOM + NAME_H - Y0;
+/// Fondo del pannello (coordinate della 12.3: Logic 13 ha il pannello 2 pt più alto) e barra del
+/// nome alta 41 (12.3: 38). Finestra di Logic 13: 1028 × 813 con 102 pt d'intestazione.
+const PANEL_BOTTOM: f32 = 760.0;
+const NAME_H: f32 = 41.0;
 /// y del PNG da cui inizia il contenuto.
 const Y0: f32 = 90.0;
 
@@ -59,6 +63,43 @@ pub const CIRCUITS: [(&str, u8); 7] = [
     ("Vintage\nOpto", 2),
 ];
 
+/// Forma delle manopole per circuito (PNG `circuito_*.png` della 13, disegnate da zero).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum KnobStyle {
+    /// Platinum Digital, Classic VCA: cono d'argento spazzolato, indice nero.
+    Silver,
+    /// Studio VCA: anello rosso scuro, cromo a bande diagonali parallele all'indice.
+    Striped,
+    /// Studio FET: gonna nera, cappuccio d'argento, indice bianco sulla gonna.
+    BlackSkirt,
+    /// Vintage VCA: anello d'argento, cappuccio blu, indice bianco.
+    Blue,
+    /// Vintage FET: gonna chiara, anello zigrinato nero, cappuccio d'argento, indice nero.
+    Knurled,
+    /// Vintage Opto: base nera con la coda a punta («chicken head») e indice bianco.
+    ChickenHead,
+}
+
+/// Tacche delle scale delle manopole.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum TickStyle {
+    Lines,
+    Dots,
+    /// Vintage Opto: corona fitta di tacche sottili oltre a quelle dei valori.
+    Dense,
+}
+
+/// Pulsanti di Auto Gain, AUTO e Limiter ON.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum LampStyle {
+    /// Pulsante rettangolare come quelli dei circuiti.
+    Button,
+    /// Lampada rotonda (Studio VCA rossa, Classic VCA ambra) con l'etichetta a destra.
+    Round(Color32, Color32),
+    /// Vintage VCA: tasto quadrato con il LED rosso a destra e l'etichetta sotto.
+    SquareLed,
+}
+
 /// Aspetto di un circuito (colori campionati sui PNG `circuito_*.png`).
 #[derive(Clone, Copy)]
 struct Skin {
@@ -72,6 +113,22 @@ struct Skin {
     knob: Color32,
     knob_ink: Color32,
     btn_on_txt: Color32,
+    /// Pulsanti spenti e accesi (alto, basso), testo spento, cornice del gruppo.
+    btn_off: [Color32; 2],
+    btn_on: [Color32; 2],
+    btn_off_txt: Color32,
+    btn_frame: Color32,
+    /// Side Chain | Output quando hanno colori propri (Studio VCA: oro): spento, acceso, testo.
+    view: Option<([Color32; 2], [Color32; 2], Color32)>,
+    /// Testo acceso di Side Chain | Output se diverso da quello dei circuiti.
+    view_on_txt: Color32,
+    knob_style: KnobStyle,
+    ticks: TickStyle,
+    lamp: LampStyle,
+    /// Etichette con le iniziali maiuscole («Threshold») invece che in maiuscolo (Studio VCA).
+    title_case: bool,
+    /// Riquadri chiari con il bordo attorno alle sezioni (Vintage VCA).
+    boxes: bool,
 }
 
 const fn g(v: u8) -> Color32 {
@@ -82,21 +139,158 @@ const fn rgb(r: u8, gg: u8, b: u8) -> Color32 {
 }
 
 fn skin(mode: u8) -> Skin {
+    // Colori della 13 campionati sui PNG `screenshot/editor/Compressor/circuito_*.png`
+    // (sessione 28): pulsanti spenti/accesi, testi, cornici, stile di manopole e lampade.
+    let dark = ([rgb(0x2c, 0x2c, 0x2c), rgb(0x21, 0x21, 0x21)], [rgb(0x2e, 0x2e, 0x2e), rgb(0x1e, 0x1e, 0x1e)], g(0x6b));
+    let light = ([g(0xed), g(0xde)], [g(0x82), g(0x8a)], g(0x5a));
+    let base = Skin {
+        pan: [rgb(0x2e, 0x47, 0x60), rgb(0x2b, 0x40, 0x56), rgb(0x1e, 0x2d, 0x40), rgb(0x22, 0x34, 0x48)],
+        lcd: [g(0xc0), g(0xae), g(0x7d)],
+        lcd_ink: g(0x33),
+        bezel: g(0x27),
+        label: rgb(0xce, 0xd2, 0xd6),
+        scale: rgb(0xc4, 0xcb, 0xd2),
+        knob: g(0xc0),
+        knob_ink: g(0x18),
+        btn_on_txt: rgb(0x4e, 0xc8, 0xff),
+        btn_off: [g(0xaa), g(0x9c)],
+        btn_on: [rgb(0x53, 0x58, 0x5e), rgb(0x4e, 0x53, 0x59)],
+        btn_off_txt: g(0x42),
+        btn_frame: Color32::BLACK,
+        view: None,
+        view_on_txt: rgb(0x4e, 0xc8, 0xff),
+        knob_style: KnobStyle::Silver,
+        ticks: TickStyle::Lines,
+        lamp: LampStyle::Button,
+        title_case: false,
+        boxes: false,
+    };
     match mode {
-        // Studio VCA: pannello rosso, meter crema.
-        4 => Skin { pan: [rgb(0xd4, 0x4e, 0x4e), rgb(0x92, 0x28, 0x31), rgb(0x5c, 0x12, 0x1b), rgb(0x7a, 0x1e, 0x25)], lcd: [rgb(0xe8, 0xda, 0x97), rgb(0xa0, 0x93, 0x51), rgb(0x90, 0x82, 0x3d)], lcd_ink: g(0x2a), bezel: rgb(0x79, 0x23, 0x28), label: rgb(0xf0, 0xd8, 0xcc), scale: rgb(0xe8, 0xc8, 0xc0), knob: rgb(0xb8, 0xb0, 0xa0), knob_ink: g(0x20), btn_on_txt: rgb(0xff, 0x40, 0x40) },
-        // Studio FET: nero, meter arancio.
-        5 => Skin { pan: [rgb(0x22, 0x22, 0x21), rgb(0x15, 0x15, 0x15), rgb(0x0e, 0x0e, 0x10), rgb(0x17, 0x17, 0x17)], lcd: [rgb(0xdc, 0xbe, 0x8d), rgb(0xb5, 0x86, 0x48), rgb(0xb2, 0x7c, 0x3c)], lcd_ink: g(0x20), bezel: g(0x19), label: g(0xc8), scale: g(0xa8), knob: g(0xe8), knob_ink: g(0x20), btn_on_txt: rgb(0xff, 0xa0, 0x20) },
-        // Classic VCA: nero opaco, meter bianco con scala blu.
-        6 => Skin { pan: [rgb(0x2a, 0x2a, 0x2a), rgb(0x15, 0x14, 0x15), rgb(0x0d, 0x0d, 0x0e), rgb(0x12, 0x12, 0x12)], lcd: [rgb(0xca, 0xca, 0xc4), rgb(0xad, 0xb0, 0xae), rgb(0x99, 0x99, 0x91)], lcd_ink: rgb(0x30, 0x60, 0xc0), bezel: g(0x19), label: g(0xd0), scale: g(0xa8), knob: g(0xc2), knob_ink: g(0x20), btn_on_txt: rgb(0xff, 0x90, 0x20) },
-        // Vintage VCA: grigio chiaro, manopole blu, meter nero con scala bianca.
-        3 => Skin { pan: [rgb(0xf2, 0xf2, 0xf1), rgb(0xd9, 0xd9, 0xd9), rgb(0x88, 0x88, 0x8b), rgb(0xc4, 0xc4, 0xc4)], lcd: [g(0x28), g(0x28), g(0x1c)], lcd_ink: g(0xe0), bezel: rgb(0x2b, 0x2a, 0x2a), label: g(0x40), scale: g(0x50), knob: rgb(0x20, 0x60, 0x9a), knob_ink: g(0xf0), btn_on_txt: rgb(0xe0, 0x20, 0x20) },
-        // Vintage FET: alluminio spazzolato, meter arancio.
-        1 => Skin { pan: [rgb(0xd1, 0xcf, 0xcb), rgb(0xd4, 0xd3, 0xd4), rgb(0x95, 0x96, 0x9b), rgb(0xc3, 0xc1, 0xc3)], lcd: [rgb(0xdb, 0xb9, 0x94), rgb(0xb2, 0x82, 0x56), rgb(0xb2, 0x72, 0x43)], lcd_ink: g(0x20), bezel: g(0x1f), label: g(0x40), scale: g(0x50), knob: g(0xe8), knob_ink: g(0x20), btn_on_txt: rgb(0xff, 0x90, 0x20) },
-        // Vintage Opto: argento, manopole nere, meter crema.
-        2 => Skin { pan: [rgb(0xe2, 0xe2, 0xe2), rgb(0xda, 0xda, 0xda), rgb(0xbe, 0xbe, 0xbe), rgb(0xbd, 0xbd, 0xbd)], lcd: [rgb(0xec, 0xde, 0xc1), rgb(0xcd, 0xb8, 0x8c), rgb(0xd5, 0xb8, 0x7b)], lcd_ink: g(0x20), bezel: rgb(0x6d, 0x77, 0x7a), label: g(0x40), scale: g(0x50), knob: g(0x2a), knob_ink: g(0xf0), btn_on_txt: rgb(0xff, 0x90, 0x20) },
+        // Studio VCA: pannello rosso, meter crema, pulsanti rossi, Side Chain/Output oro.
+        4 => Skin {
+            pan: [rgb(0xd4, 0x4e, 0x4e), rgb(0x92, 0x28, 0x31), rgb(0x5c, 0x12, 0x1b), rgb(0x7a, 0x1e, 0x25)],
+            lcd: [rgb(0xe8, 0xda, 0x97), rgb(0xa0, 0x93, 0x51), rgb(0x90, 0x82, 0x3d)],
+            lcd_ink: g(0x2a),
+            bezel: rgb(0x79, 0x23, 0x28),
+            label: rgb(0xf0, 0xd8, 0xcc),
+            scale: rgb(0xe8, 0xc8, 0xc0),
+            knob: rgb(0xc8, 0xc4, 0xbc),
+            knob_ink: g(0x20),
+            btn_on_txt: rgb(0x16, 0x00, 0x00),
+            btn_off: [rgb(0xb5, 0x00, 0x00), rgb(0x97, 0x00, 0x00)],
+            btn_on: [rgb(0xef, 0x20, 0x20), rgb(0xe0, 0x1c, 0x1c)],
+            btn_off_txt: rgb(0x0f, 0x00, 0x00),
+            btn_frame: rgb(0x34, 0x00, 0x00),
+            view: Some(([rgb(0x96, 0x68, 0x00), rgb(0x8a, 0x60, 0x00)], [rgb(0xe7, 0xaf, 0x00), rgb(0xd9, 0xa0, 0x00)], rgb(0x0d, 0x08, 0x00))),
+            view_on_txt: rgb(0x15, 0x0c, 0x00),
+            knob_style: KnobStyle::Striped,
+            ticks: TickStyle::Dots,
+            lamp: LampStyle::Round(rgb(0xff, 0x22, 0x1e), rgb(0x5e, 0x06, 0x06)),
+            title_case: true,
+            ..base
+        },
+        // Studio FET: nero, meter arancio, pulsanti scuri con testo arancio.
+        5 => Skin {
+            pan: [rgb(0x22, 0x22, 0x21), rgb(0x15, 0x15, 0x15), rgb(0x0e, 0x0e, 0x10), rgb(0x17, 0x17, 0x17)],
+            lcd: [rgb(0xdc, 0xbe, 0x8d), rgb(0xb5, 0x86, 0x48), rgb(0xb2, 0x7c, 0x3c)],
+            lcd_ink: g(0x20),
+            bezel: g(0x19),
+            label: g(0xc8),
+            scale: g(0xa8),
+            knob: g(0xd0),
+            knob_ink: g(0xf0),
+            btn_on_txt: rgb(0xff, 0xbf, 0x00),
+            btn_off: dark.0,
+            btn_on: dark.1,
+            btn_off_txt: dark.2,
+            view_on_txt: g(0xba),
+            knob_style: KnobStyle::BlackSkirt,
+            ticks: TickStyle::Dots,
+            ..base
+        },
+        // Classic VCA: nero opaco, meter bianco con scala blu, lampade ambra.
+        6 => Skin {
+            pan: [rgb(0x2a, 0x2a, 0x2a), rgb(0x15, 0x14, 0x15), rgb(0x0d, 0x0d, 0x0e), rgb(0x12, 0x12, 0x12)],
+            lcd: [rgb(0xca, 0xca, 0xc4), rgb(0xad, 0xb0, 0xae), rgb(0x99, 0x99, 0x91)],
+            lcd_ink: rgb(0x30, 0x60, 0xc0),
+            bezel: g(0x19),
+            label: g(0xd0),
+            scale: g(0xa8),
+            knob: g(0xc2),
+            knob_ink: g(0x20),
+            btn_on_txt: g(0xd2),
+            btn_off: dark.0,
+            btn_on: dark.1,
+            btn_off_txt: dark.2,
+            view_on_txt: g(0xd2),
+            lamp: LampStyle::Round(rgb(0xff, 0x9a, 0x1e), rgb(0x3a, 0x2a, 0x10)),
+            ..base
+        },
+        // Vintage VCA: grigio chiaro, riquadri, manopole blu, meter nero con scala bianca.
+        3 => Skin {
+            // Sessione 28: sfumatura campionata sul PNG della 13 (in alto #efeeed al centro e
+            // #cdcccb ai lati, in basso #b9b9bd); i riquadri hanno solo il bordo.
+            pan: [rgb(0xef, 0xee, 0xed), rgb(0xd6, 0xd6, 0xd6), rgb(0xbd, 0xbd, 0xc1), rgb(0xc6, 0xc5, 0xc4)],
+            lcd: [g(0x28), g(0x28), g(0x1c)],
+            lcd_ink: g(0xe0),
+            bezel: rgb(0x2b, 0x2a, 0x2a),
+            label: g(0x40),
+            scale: g(0x50),
+            knob: rgb(0x20, 0x60, 0x9a),
+            knob_ink: g(0xf0),
+            btn_on_txt: g(0x25),
+            btn_off: light.0,
+            btn_on: light.1,
+            btn_off_txt: light.2,
+            btn_frame: g(0x41),
+            view_on_txt: g(0x25),
+            knob_style: KnobStyle::Blue,
+            ticks: TickStyle::Dots,
+            lamp: LampStyle::SquareLed,
+            boxes: true,
+            ..base
+        },
+        // Vintage FET: alluminio spazzolato, meter arancio, pulsanti scuri con testo arancio.
+        1 => Skin {
+            pan: [rgb(0xd1, 0xcf, 0xcb), rgb(0xd4, 0xd3, 0xd4), rgb(0x95, 0x96, 0x9b), rgb(0xc3, 0xc1, 0xc3)],
+            lcd: [rgb(0xdb, 0xb9, 0x94), rgb(0xb2, 0x82, 0x56), rgb(0xb2, 0x72, 0x43)],
+            lcd_ink: g(0x20),
+            bezel: g(0x1f),
+            label: g(0x40),
+            scale: g(0x50),
+            knob: g(0xe0),
+            knob_ink: g(0x20),
+            btn_on_txt: rgb(0xff, 0x80, 0x00),
+            btn_off: dark.0,
+            btn_on: dark.1,
+            btn_off_txt: g(0x6c),
+            view_on_txt: g(0xd2),
+            knob_style: KnobStyle::Knurled,
+            ticks: TickStyle::Dots,
+            ..base
+        },
+        // Vintage Opto: argento, manopole nere a punta, meter crema, testo acceso arancio.
+        2 => Skin {
+            pan: [rgb(0xe2, 0xe2, 0xe2), rgb(0xda, 0xda, 0xda), rgb(0xbe, 0xbe, 0xbe), rgb(0xbd, 0xbd, 0xbd)],
+            lcd: [rgb(0xec, 0xde, 0xc1), rgb(0xcd, 0xb8, 0x8c), rgb(0xd5, 0xb8, 0x7b)],
+            lcd_ink: g(0x20),
+            bezel: rgb(0x6d, 0x77, 0x7a),
+            label: g(0x40),
+            scale: g(0x50),
+            knob: g(0x2a),
+            knob_ink: g(0xf0),
+            btn_on_txt: rgb(0xff, 0xbb, 0x33),
+            btn_off: light.0,
+            btn_on: light.1,
+            btn_off_txt: light.2,
+            btn_frame: g(0x41),
+            view_on_txt: rgb(0xff, 0xbb, 0x33),
+            knob_style: KnobStyle::ChickenHead,
+            ticks: TickStyle::Dense,
+            ..base
+        },
         // Platinum Digital (PNG di default).
-        _ => Skin { pan: [rgb(0x2e, 0x47, 0x60), rgb(0x2b, 0x40, 0x56), rgb(0x1e, 0x2d, 0x40), rgb(0x22, 0x34, 0x48)], lcd: [g(0xc0), g(0xae), g(0x7d)], lcd_ink: g(0x33), bezel: g(0x27), label: rgb(0xce, 0xd2, 0xd6), scale: rgb(0xc4, 0xcb, 0xd2), knob: g(0xc0), knob_ink: g(0x18), btn_on_txt: rgb(0x4e, 0xc8, 0xff) },
+        _ => base,
     }
 }
 
@@ -107,6 +301,33 @@ pub fn has_knee(mode: u8) -> bool {
 }
 pub fn has_times(mode: u8) -> bool {
     mode != 6
+}
+
+/// Vero se il circuito (codice del motore) usa il parametro di Logic `name`: gli altri sono
+/// disattivati nella vista Controlli (Logic 13, plugin_params/Compressor_circuiti.json).
+pub fn circuit_uses(mode: u8, name: &str) -> bool {
+    match name {
+        "Peak/RMS" => mode == 0,
+        "Knee" => has_knee(mode),
+        "Attack" | "Release" | "Auto Release" => has_times(mode),
+        _ => true,
+    }
+}
+
+/// Diametro delle manopole grandi (Threshold, Ratio, Make Up) e piccole per circuito (AX 13
+/// `manopola_size`: Platinum 84/60, Studio VCA 96/74, Studio FET 92/60, Classic VCA 84/60,
+/// Vintage VCA 74/58, Vintage FET 92/60, Vintage Opto 82/66). Il centro e la scala non cambiano.
+pub fn knob_diameter(mode: u8, big: bool) -> f32 {
+    let (b, s) = match mode {
+        4 => (96.0, 74.0),
+        5 => (92.0, 60.0),
+        6 => (84.0, 60.0),
+        3 => (74.0, 58.0),
+        1 => (92.0, 60.0),
+        2 => (82.0, 66.0),
+        _ => (84.0, 60.0),
+    };
+    if big { b } else { s }
 }
 
 fn lp(i: u8) -> &'static LParam {
@@ -176,20 +397,106 @@ fn knob_body(pt: &Painter, c: Pos2, r: f32, base: Color32, dim: f32) {
     pt.add(m);
 }
 
+/// Corda di un cerchio parallela alla direzione `u` a distanza `d` dal centro, come quadrilatero
+/// largo `w` (bande delle manopole del Studio VCA).
+fn band(pt: &Painter, c: Pos2, r: f32, u: egui::Vec2, d: f32, w: f32, col: Color32) {
+    let n = vec2(-u.y, u.x);
+    let half = |dd: f32| (r * r - dd * dd).max(0.0).sqrt();
+    let (d0, d1) = (d - w * 0.5, d + w * 0.5);
+    let (h0, h1) = (half(d0), half(d1));
+    let pts = vec![c + n * d0 - u * h0, c + n * d0 + u * h0, c + n * d1 + u * h1, c + n * d1 - u * h1];
+    pt.add(egui::Shape::convex_polygon(pts, col, Stroke::NONE));
+}
+
+/// Faccia della manopola nello stile del circuito, con l'indice all'angolo `a` (radianti da ore
+/// 12, senso orario). Disegnata da zero sui PNG della 13, senza texture.
+#[allow(clippy::too_many_arguments)]
+fn knob_face(pt: &Painter, cc: Pos2, rr: f32, sk: &Skin, a: f32, dim: f32, big: bool, s: f32) {
+    let u = vec2(a.sin(), -a.cos());
+    let ink = if dim < 1.0 { sk.knob_ink.gamma_multiply(0.5) } else { sk.knob_ink };
+    let w = (if big { 2.8 } else { 2.2 }) * s;
+    match sk.knob_style {
+        KnobStyle::Silver => {
+            knob_body(pt, cc, rr, sk.knob, dim);
+            pt.line_segment([polar(cc, rr * 0.60, a), polar(cc, rr * 0.92, a)], Stroke::new(w, ink));
+        }
+        KnobStyle::Striped => {
+            // Anello rosso scuro, cromo chiaro, due bande scure e una riga bianca parallele
+            // all'indice; indice = cerchietto vicino al bordo.
+            pt.circle_filled(cc + vec2(0.0, 2.0 * s), rr * 1.06, Color32::from_black_alpha(110));
+            pt.circle_filled(cc, rr * 1.04, rgb(0x4a, 0x08, 0x0c));
+            knob_body(pt, cc, rr * 0.94, sk.knob, dim);
+            let r2 = rr * 0.94;
+            band(pt, cc, r2, u, rr * 0.30, rr * 0.34, rgb(0x6e, 0x64, 0x5c).gamma_multiply(dim));
+            band(pt, cc, r2, u, -rr * 0.50, rr * 0.16, rgb(0x80, 0x78, 0x70).gamma_multiply(dim));
+            band(pt, cc, r2, u, -rr * 0.08, 1.6 * s, Color32::from_white_alpha((230.0 * dim) as u8));
+            pt.circle_stroke(polar(cc, rr * 0.72, a), rr * 0.08, Stroke::new(1.2 * s, g(0x30)));
+        }
+        KnobStyle::BlackSkirt => {
+            pt.circle_filled(cc + vec2(0.0, 2.5 * s), rr + 1.0, Color32::from_black_alpha(140));
+            knob_body(pt, cc, rr, g(0x3a), dim);
+            pt.circle_stroke(cc, rr - 0.5, Stroke::new(1.0 * s, g(0x0a)));
+            knob_body(pt, cc, rr * 0.56, g(0xc8), dim);
+            pt.line_segment([polar(cc, rr * 0.64, a), polar(cc, rr * 0.97, a)], Stroke::new(w * 0.8, ink));
+        }
+        KnobStyle::Blue => {
+            knob_body(pt, cc, rr, g(0xd8), dim);
+            knob_body(pt, cc, rr * 0.80, sk.knob, dim);
+            pt.line_segment([polar(cc, rr * 0.82, a), polar(cc, rr * 0.99, a)], Stroke::new(w, g(0x30)));
+            pt.line_segment([polar(cc, rr * 0.05, a), polar(cc, rr * 0.74, a)], Stroke::new(w, ink));
+        }
+        KnobStyle::Knurled => {
+            knob_body(pt, cc, rr, g(0xe4), dim);
+            pt.circle_filled(cc, rr * 0.64, g(0x14));
+            for k in 0..48 {
+                let b = k as f32 / 48.0 * std::f32::consts::TAU;
+                pt.line_segment([polar(cc, rr * 0.58, b), polar(cc, rr * 0.64, b)], Stroke::new(1.0 * s, g(0x48)));
+            }
+            knob_body(pt, cc, rr * 0.50, g(0xc8), dim);
+            pt.line_segment([polar(cc, rr * 0.66, a), polar(cc, rr * 0.98, a)], Stroke::new(w * 0.7, g(0x18)));
+        }
+        KnobStyle::ChickenHead => {
+            // Base nera scanalata e coda a punta dalla parte opposta all'indice.
+            pt.circle_filled(cc + vec2(0.0, 2.5 * s), rr + 1.0, Color32::from_black_alpha(120));
+            knob_body(pt, cc, rr * 0.92, g(0x34), dim);
+            for k in 0..10 {
+                let b = k as f32 / 10.0 * std::f32::consts::TAU + a;
+                pt.circle_filled(polar(cc, rr * 0.86, b), rr * 0.13, g(0x1c));
+            }
+            let n = vec2(-u.y, u.x);
+            let tail = vec![cc + n * rr * 0.30, cc - u * rr * 1.18 + n * rr * 0.20, cc - u * rr * 1.22 - n * rr * 0.20, cc - n * rr * 0.30];
+            pt.add(egui::Shape::convex_polygon(tail, g(0x16), Stroke::new(1.0 * s, g(0x3a))));
+            pt.circle_filled(cc, rr * 0.34, g(0x1e));
+            pt.line_segment([polar(cc, rr * 0.10, a), polar(cc, rr * 0.98, a)], Stroke::new(w * 1.1, ink));
+        }
+    }
+}
+
 /// Manopola del Compressor legata a un parametro di Logic. `ticks`/`labels`: valori del
 /// motore delle tacche e delle etichette (posizionati sull'angolo del loro passo).
 #[allow(clippy::too_many_arguments)]
 fn knob(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, salt: Id, fx: &mut AudioFx, i: u8, c: (f32, f32), big: bool, ticks: &[f32], labels: &[(f32, &str)], unit: &str, enabled: bool) {
     let p = lp(i);
-    let r = if big { 41.5 } else { 29.0 };
+    let r = knob_diameter(fx.get_param(P_MODE).unwrap_or(0.0).round() as u8, big) / 2.0;
     let cc = cx.p(c.0, c.1 - Y0);
     let rr = r * cx.s;
     let dim = if enabled { 1.0 } else { 0.45 };
     let scale_col = if enabled { sk.scale } else { sk.scale.gamma_multiply(0.45) };
     let (t0, t1, lr) = if big { (44.5, 51.5, 65.0) } else { (33.0, 39.0, 54.0) };
+    if sk.ticks == TickStyle::Dense {
+        // Vintage Opto: corona di tacche sottili ogni 3° fra le due estremità.
+        for k in 0..=100 {
+            let a = (-KNOB_DEG + 2.0 * KNOB_DEG * k as f32 / 100.0).to_radians();
+            pt.line_segment([polar(cc, (t0 - 2.0) * cx.s, a), polar(cc, (t0 + 2.5) * cx.s, a)], Stroke::new(0.8 * cx.s, scale_col.gamma_multiply(0.8)));
+        }
+    }
     for v in ticks {
         let a = knob_angle(frac_of_value(i, *v));
-        pt.line_segment([polar(cc, t0 * cx.s, a), polar(cc, t1 * cx.s, a)], Stroke::new(1.5 * cx.s, scale_col.gamma_multiply(0.85)));
+        if sk.ticks == TickStyle::Dots {
+            pt.circle_filled(polar(cc, (t0 + t1) * 0.5 * cx.s, a), 1.9 * cx.s, scale_col);
+        } else {
+            pt.line_segment([polar(cc, t0 * cx.s, a), polar(cc, t1 * cx.s, a)], Stroke::new(1.5 * cx.s, scale_col.gamma_multiply(0.85)));
+        }
     }
     for (v, t) in labels {
         let a = knob_angle(frac_of_value(i, *v));
@@ -198,10 +505,9 @@ fn knob(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, salt: Id, fx: &mut AudioFx
     if !unit.is_empty() {
         pt.text(cc + vec2(0.0, (if big { 61.5 } else { 51.0 }) * cx.s), Align2::CENTER_CENTER, unit, font(cx, 11.5), scale_col);
     }
-    knob_body(pt, cc, rr, sk.knob, dim);
     let cur = logicpar::step(fx, p);
     let a = knob_angle(p.frac(cur));
-    pt.line_segment([polar(cc, rr * 0.60, a), polar(cc, rr * 0.92, a)], Stroke::new((if big { 2.8 } else { 2.2 }) * cx.s, if enabled { sk.knob_ink } else { sk.knob_ink.gamma_multiply(0.5) }));
+    knob_face(pt, cc, rr, sk, a, dim, big, cx.s);
     let rect = Rect::from_center_size(cc, vec2(2.0 * rr, 2.0 * rr));
     let id = salt.with(("knob", i));
     let resp = ui.interact(rect, id, if enabled { Sense::click_and_drag() } else { Sense::hover() });
@@ -245,7 +551,7 @@ pub(crate) fn value_entry(ui: &mut Ui, resp: &egui::Response, id: Id, p: &LParam
     let Some(mut s) = ui.data(|d| d.get_temp::<String>(eid)) else { return };
     let r = Rect::from_center_size(rect.center(), vec2(84.0, 20.0));
     ui.painter().rect_filled(r, 4.0, Color32::from_gray(0x20));
-    let te = ui.put(r.shrink(2.0), egui::TextEdit::singleline(&mut s).id(eid.with("te")).font(super::controls::bold(12.0)).horizontal_align(egui::Align::Center).frame(egui::Frame::NONE).text_color(Color32::WHITE));
+    let te = ui.put(r.shrink(2.0), egui::TextEdit::singleline(&mut s).id(eid.with("te")).font(super::controls::bold(12.0)).align(egui::Align2::CENTER_TOP).frame(egui::Frame::NONE).text_color(Color32::WHITE));
     te.request_focus();
     if fresh {
         select_all(ui, eid.with("te"), &s);
@@ -270,29 +576,38 @@ pub(crate) fn select_all(ui: &Ui, te_id: Id, s: &str) {
     st.store(ui.ctx(), te_id);
 }
 
-/// Pulsante del Compressor: bordo nero di 2 pt; spento grigio chiaro con testo scuro, acceso
-/// scuro con testo azzurro (Platinum). Coordinate del PNG (bordo esterno).
+/// Pulsante del Compressor: bordo della cornice di 2 pt (nero, Studio VCA #340000, Vintage
+/// #414141); sfumatura e testo spento/acceso del circuito (PNG della 13). `view`: Side Chain e
+/// Output, che nello Studio VCA sono oro. Coordinate del PNG della 12.3 (bordo esterno).
 #[allow(clippy::too_many_arguments)]
 fn button(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, id: Id, x0: f32, y0: f32, x1: f32, y1: f32, label: &str, on: bool, size: f32) -> egui::Response {
-    let outer = Rect::from_min_max(cx.p(x0, y0 - Y0), cx.p(x1, y1 - Y0));
+    button_v(ui, pt, cx, sk, id, (x0, y0, x1, y1), label, on, size, false)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn button_v(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, id: Id, r: (f32, f32, f32, f32), label: &str, on: bool, size: f32, view: bool) -> egui::Response {
+    let outer = Rect::from_min_max(cx.p(r.0, r.1 - Y0), cx.p(r.2, r.3 - Y0));
     let resp = ui.interact(outer, id, Sense::click());
-    pt.rect_filled(outer, 3.0 * cx.s, Color32::BLACK);
+    pt.rect_filled(outer, 3.0 * cx.s, sk.btn_frame);
     let inner = outer.shrink(2.0 * cx.s);
-    if on {
-        pt.rect_filled(inner, 2.0 * cx.s, rgb(0x3a, 0x3e, 0x42));
-    } else {
-        let mut m = egui::Mesh::default();
-        let (top, bot) = (g(0xa6), g(0x92));
-        m.colored_vertex(inner.left_top(), top);
-        m.colored_vertex(inner.right_top(), top);
-        m.colored_vertex(inner.right_bottom(), bot);
-        m.colored_vertex(inner.left_bottom(), bot);
-        m.add_triangle(0, 1, 2);
-        m.add_triangle(0, 2, 3);
-        pt.add(m);
-        pt.line_segment([inner.left_top() + vec2(1.0, 0.5), inner.right_top() + vec2(-1.0, 0.5)], Stroke::new(1.0, g(0xee)));
+    let (off_c, on_c, off_txt) = match (view, sk.view) {
+        (true, Some(v)) => v,
+        _ => (sk.btn_off, sk.btn_on, sk.btn_off_txt),
+    };
+    let [top, bot] = if on { on_c } else { off_c };
+    let mut m = egui::Mesh::default();
+    m.colored_vertex(inner.left_top(), top);
+    m.colored_vertex(inner.right_top(), top);
+    m.colored_vertex(inner.right_bottom(), bot);
+    m.colored_vertex(inner.left_bottom(), bot);
+    m.add_triangle(0, 1, 2);
+    m.add_triangle(0, 2, 3);
+    pt.add(m);
+    if !on {
+        pt.line_segment([inner.left_top() + vec2(1.0, 0.5), inner.right_top() + vec2(-1.0, 0.5)], Stroke::new(1.0, lerp(top, Color32::WHITE, 0.35)));
     }
-    let fg = if on { sk.btn_on_txt } else { g(0x42) };
+    let on_txt = if view { sk.view_on_txt } else { sk.btn_on_txt };
+    let fg = if on { on_txt } else { off_txt };
     let lines: Vec<&str> = label.split('\n').collect();
     let lh = size * 1.3 * cx.s;
     let y = inner.center().y - lh * (lines.len() as f32 - 1.0) * 0.5;
@@ -302,8 +617,76 @@ fn button(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, id: Id, x0: f32, y0: f32
     resp
 }
 
+/// Pulsante di Auto Gain, AUTO e Limiter ON nello stile del circuito (`LampStyle`): stesso
+/// rettangolo cliccabile del pulsante rettangolare (coordinate del PNG della 12.3).
+#[allow(clippy::too_many_arguments)]
+fn lamp(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, id: Id, x0: f32, y0: f32, x1: f32, y1: f32, label: &str, on: bool) -> egui::Response {
+    match sk.lamp {
+        LampStyle::Button => button(ui, pt, cx, sk, id, x0, y0, x1, y1, label, on, 13.0),
+        LampStyle::Round(lit, off) => {
+            // Lampada di 38 pt centrata 13 pt sotto il bordo alto, etichetta a destra (PNG 13).
+            let c = cx.p((x0 + x1) * 0.5, y0 + 13.5 - Y0);
+            let r = 19.0 * cx.s;
+            let resp = ui.interact(Rect::from_center_size(c, vec2(2.0 * r, 2.0 * r)), id, Sense::click());
+            pt.circle_filled(c + vec2(0.0, 1.5 * cx.s), r + 1.0, Color32::from_black_alpha(110));
+            pt.circle_filled(c, r, g(0x14));
+            let body = if on { lit } else { off };
+            pt.circle_filled(c, r - 2.5 * cx.s, body);
+            pt.circle_filled(c - vec2(0.0, 4.0 * cx.s), r * 0.55, lerp(body, Color32::WHITE, if on { 0.30 } else { 0.06 }));
+            pt.circle_filled(c, r * 0.35, lerp(body, Color32::WHITE, if on { 0.18 } else { 0.03 }));
+            if !label.is_empty() {
+                pt.text(pos2(c.x + r + 3.0 * cx.s, c.y), Align2::LEFT_CENTER, title(sk, label), font(cx, 13.0), sk.label);
+            }
+            resp
+        }
+        LampStyle::SquareLed => {
+            // Tasto 26×26 e LED rosso a destra; etichetta sotto (PNG Vintage VCA della 13).
+            let sq = Rect::from_min_size(cx.p(x0 + 2.0, y0 + 5.0 - Y0), vec2(26.0 * cx.s, 26.0 * cx.s));
+            let led = cx.p(x0 + 47.0, y0 + 18.0 - Y0);
+            let resp = ui.interact(sq.union(Rect::from_center_size(led, vec2(14.0, 14.0) * cx.s)), id, Sense::click());
+            pt.rect_filled(sq.expand(1.0 * cx.s), 3.0 * cx.s, g(0x3a));
+            let (t, b) = if on { (g(0xc8), g(0xb8)) } else { (g(0xf2), g(0xd6)) };
+            let mut m = egui::Mesh::default();
+            m.colored_vertex(sq.left_top(), t);
+            m.colored_vertex(sq.right_top(), t);
+            m.colored_vertex(sq.right_bottom(), b);
+            m.colored_vertex(sq.left_bottom(), b);
+            m.add_triangle(0, 1, 2);
+            m.add_triangle(0, 2, 3);
+            pt.add(m);
+            pt.circle_filled(led, 7.0 * cx.s, g(0x2a));
+            pt.circle_filled(led, 5.5 * cx.s, if on { rgb(0xff, 0x24, 0x1c) } else { rgb(0x5a, 0x10, 0x10) });
+            if on {
+                pt.circle_filled(led - vec2(1.0, 1.5) * cx.s, 2.2 * cx.s, rgb(0xff, 0x90, 0x80));
+            }
+            if !label.is_empty() {
+                cx.text(pt, x0 + 15.0, y0 + 43.0 - Y0, Align2::CENTER_CENTER, label, 12.5, sk.label);
+            }
+            resp
+        }
+    }
+}
+
+/// Etichetta nello stile del circuito: maiuscole, o iniziali maiuscole nello Studio VCA
+/// («Make Up», «Auto Gain»: plugin_params/Compressor_circuiti.json).
+fn title(sk: &Skin, t: &str) -> String {
+    if !sk.title_case {
+        return t.to_string();
+    }
+    t.split(' ')
+        .map(|w| {
+            let mut c = w.chars();
+            match c.next() {
+                Some(f) if w.chars().all(|x| !x.is_lowercase()) && w.len() > 1 && !w.starts_with('-') && !w.chars().any(|x| x.is_ascii_digit()) => f.to_string() + &c.as_str().to_lowercase(),
+                _ => w.to_string(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn label(pt: &Painter, cx: Cx, sk: &Skin, x: f32, y: f32, t: &str) {
-    cx.text(pt, x, y - Y0, Align2::CENTER_CENTER, t, 15.0, sk.label);
+    cx.text(pt, x, y - Y0, Align2::CENTER_CENTER, &title(sk, t), 15.0, sk.label);
 }
 
 /// Etichette della scala dei misuratori laterali: equidistanti (36 pt) da +3 a −60.
@@ -336,10 +719,18 @@ fn side_meter(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, id: Id, dx: f32, ti:
     }
     ui.data_mut(|d| d.insert_temp(hold_id, hold));
     // Campo di picco: fondo più scuro del pannello con il bordo basso chiaro (Platinum: #203042).
-    pt.rect_filled(f, 0.0, lerp(sk.pan[3], Color32::WHITE, 0.12));
-    pt.rect_filled(Rect::from_min_max(f.min, f.max - vec2(0.0, 1.0 * cx.s)), 0.0, lerp(sk.pan[3], Color32::BLACK, 0.06));
+    // Pannelli chiari (Vintage VCA/FET/Opto, PNG della 13): campo chiaro con bordo e testo scuri.
+    let light = sk.pan[1].r() > 0x90;
+    if light {
+        pt.rect_filled(f, 0.0, g(0x80));
+        pt.rect_filled(f.shrink(1.0 * cx.s), 0.0, g(0xe8));
+    } else {
+        pt.rect_filled(f, 0.0, lerp(sk.pan[3], Color32::WHITE, 0.12));
+        pt.rect_filled(Rect::from_min_max(f.min, f.max - vec2(0.0, 1.0 * cx.s)), 0.0, lerp(sk.pan[3], Color32::BLACK, 0.06));
+    }
     let txt = if hold < -100.0 { "-∞ dB".to_string() } else { format!("{:.1} dB", (hold * 10.0).round() / 10.0) };
-    pt.text(f.center(), Align2::CENTER_CENTER, txt, super::controls::bold(13.0 * cx.s), if hold > 0.0 { rgb(0xff, 0x50, 0x40) } else { g(0xd2) });
+    let fg = if hold > 0.0 { rgb(0xff, 0x50, 0x40) } else if light { g(0x20) } else { g(0xd2) };
+    pt.text(f.center(), Align2::CENTER_CENTER, txt, super::controls::bold(13.0 * cx.s), fg);
     // Barra (9 pt) da +3 a −60.
     let bar = Rect::from_min_max(cx.p(62.0 + dx, 226.0 - Y0), cx.p(71.0 + dx, 591.0 - Y0));
     pt.rect_filled(bar, 0.0, rgb(0x19, 0x19, 0x16));
@@ -418,15 +809,22 @@ fn display(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, salt: Id, fx: &mut Audi
     let c = cx.p(VU_C.0, VU_C.1 - Y0);
     let r = VU_R * cx.s;
     let a = |db: f32| vu_deg(db).to_radians();
-    pt.add(egui::Shape::line(
-        (0..=60).map(|k| polar(c, r, a(-50.0) + (a(0.0) - a(-50.0)) * k as f32 / 60.0)).collect(),
-        Stroke::new(2.4 * cx.s, ink),
-    ));
+    // Vintage VCA (PNG della 13): niente arco, tutte le tacche lunghe 26 pt fuori dal raggio
+    // dell'arco, grigie.
+    let vca = sk.boxes;
+    if !vca {
+        pt.add(egui::Shape::line(
+            (0..=60).map(|k| polar(c, r, a(-50.0) + (a(0.0) - a(-50.0)) * k as f32 / 60.0)).collect(),
+            Stroke::new(2.4 * cx.s, ink),
+        ));
+    }
     // Tacche: lunghe a −50, −10, −5, 0; medie a −30, −20; corte ogni dB fra −10 e 0.
     let mut ticks: Vec<(f32, f32)> = vec![(-50.0, 23.0), (-30.0, 12.0), (-20.0, 12.0), (-10.0, 23.0), (-5.0, 23.0), (0.0, 23.0)];
     ticks.extend([-9.0, -8.0, -7.0, -6.0, -4.0, -3.0, -2.0, -1.0].iter().map(|d| (*d, 9.0)));
+    let tick_ink = if vca { g(0xb4) } else { ink };
     for (db, len) in ticks {
-        pt.line_segment([polar(c, r, a(db)), polar(c, r + len * cx.s, a(db))], Stroke::new(2.0 * cx.s, ink));
+        let len = if vca { 26.0 } else { len };
+        pt.line_segment([polar(c, r, a(db)), polar(c, r + len * cx.s, a(db))], Stroke::new(2.0 * cx.s, tick_ink));
     }
     for (db, x, y) in [(-50.0, 233.0, 331.0), (-30.0, 304.0, 301.0), (-20.0, 373.0, 287.0), (-10.0, 440.0, 281.0), (-5.0, 541.0, 291.0), (0.0, 648.0, 333.0)] {
         cx.text(pt, x, y - Y0, Align2::CENTER_CENTER, &format!("{}", db as i32), 19.0, ink);
@@ -554,15 +952,25 @@ pub fn body(ui: &mut Ui, fx: &mut AudioFx, ti: usize, si: usize, salt: Id) {
     let pt = ui.painter_at(rect);
     let mode = fx.get_param(P_MODE).unwrap_or(0.0).round() as u8;
     let sk = skin(mode);
-    let body_r = Rect::from_min_max(rect.min, cx.p(W, 758.0 - Y0));
+    let body_r = Rect::from_min_max(rect.min, cx.p(W, PANEL_BOTTOM - Y0));
     background(&pt, body_r, &sk);
+    // Riga nera fra l'intestazione e il pannello (PNG della 13: y 102).
+    pt.line_segment([body_r.left_top() + vec2(0.0, 0.5), body_r.right_top() + vec2(0.0, 0.5)], Stroke::new(1.0, Color32::BLACK));
+    if sk.boxes {
+        // Vintage VCA: riquadri con il bordo grigio (#727272…#797878) attorno alle tre sezioni (PNG 13:
+        // 10…125, 138…752, 766…1017 × 186…757, raggio 12).
+        for (x0, x1) in [(10.0, 125.0), (138.0, 752.0), (766.0, 1017.0)] {
+            let r = Rect::from_min_max(cx.p(x0, 174.0 - Y0), cx.p(x1, 745.0 - Y0));
+            pt.rect_stroke(r, 12.0 * cx.s, Stroke::new(2.0 * cx.s, rgb(0x76, 0x75, 0x75)), egui::StrokeKind::Inside);
+        }
+    }
     // Divisori verticali delle sezioni.
-    for x in [130.0, 758.0] {
+    for x in if sk.boxes { vec![] } else { vec![130.0, 758.0] } {
         pt.line_segment([cx.p(x + 0.5, 187.0 - Y0), cx.p(x + 0.5, 740.0 - Y0)], Stroke::new(1.0 * cx.s, lerp(sk.pan[1], Color32::WHITE, 0.10)));
     }
 
     // Tipi di circuito: cornice 151…741 × 110…164, pulsanti di 82 pt ogni 84.
-    pt.rect_filled(Rect::from_min_max(cx.p(151.0, 110.0 - Y0), cx.p(741.0, 164.0 - Y0)), 4.0 * cx.s, Color32::BLACK);
+    pt.rect_filled(Rect::from_min_max(cx.p(151.0, 110.0 - Y0), cx.p(741.0, 164.0 - Y0)), 4.0 * cx.s, sk.btn_frame);
     let ct = lp(P_MODE);
     let cur_ct = logicpar::step(fx, ct);
     for (k, (name, _)) in CIRCUITS.iter().enumerate() {
@@ -574,9 +982,9 @@ pub fn body(ui: &mut Ui, fx: &mut AudioFx, ti: usize, si: usize, salt: Id) {
     }
     // Side Chain | Output (View Select).
     let view_sc = step(fx, P_VIEW) == 0;
-    pt.rect_filled(Rect::from_min_max(cx.p(806.0, 117.0 - Y0), cx.p(976.0, 154.0 - Y0)), 4.0 * cx.s, Color32::BLACK);
+    pt.rect_filled(Rect::from_min_max(cx.p(806.0, 117.0 - Y0), cx.p(976.0, 154.0 - Y0)), 4.0 * cx.s, sk.btn_frame);
     for (k, (t, x)) in [("Side Chain", 806.0), ("Output", 890.0)].iter().enumerate() {
-        let r = button(ui, &pt, cx, &sk, salt.with(("view", k)), *x, 117.0, x + 86.0, 154.0, t, view_sc == (k == 0), 13.0);
+        let r = button_v(ui, &pt, cx, &sk, salt.with(("view", k)), (*x, 117.0, x + 86.0, 154.0), t, view_sc == (k == 0), 13.0, true);
         if r.clicked() {
             set(fx, P_VIEW, if ui.input(|i| i.modifiers.alt) { lp(P_VIEW).def } else { k as u32 });
         }
@@ -603,7 +1011,7 @@ pub fn body(ui: &mut Ui, fx: &mut AudioFx, ti: usize, si: usize, salt: Id) {
     let ag_cur = logicpar::step(fx, ag);
     for (k, t) in ["OFF", "0 dB", "-12 dB"].iter().enumerate() {
         let y = 466.0 + 50.0 * k as f32;
-        let r = button(ui, &pt, cx, &sk, salt.with(("ag", k)), 660.0, y, 712.0, y + 37.0, t, ag_cur == k as u32, 13.0);
+        let r = lamp(ui, &pt, cx, &sk, salt.with(("ag", k)), 660.0, y, 712.0, y + 37.0, t, ag_cur == k as u32);
         if r.clicked() {
             logicpar::set_step(fx, ag, if ui.input(|i| i.modifiers.alt) { ag.def } else { k as u32 });
         }
@@ -626,15 +1034,15 @@ pub fn body(ui: &mut Ui, fx: &mut AudioFx, ti: usize, si: usize, salt: Id) {
         let rl = [(5.0, "5"), (10.0, "10"), (20.0, "20"), (50.0, "50"), (100.0, "100"), (200.0, "200"), (500.0, "500"), (1000.0, "1k"), (2000.0, "2k"), (5000.0, "5k")];
         knob(ui, &pt, cx, &sk, salt, fx, P_REL, (564.5, 683.5), false, &rl.map(|x| x.0), &rl, "ms", true);
         let ar = step(fx, P_AUTO_REL) == 1;
-        let r = button(ui, &pt, cx, &sk, salt.with("autorel"), 660.0, 670.0, 712.0, 707.0, "AUTO", ar, 13.0);
+        let r = lamp(ui, &pt, cx, &sk, salt.with("autorel"), 660.0, 670.0, 712.0, 707.0, "AUTO", ar);
         if r.clicked() {
             set(fx, P_AUTO_REL, if ui.input(|i| i.modifiers.alt) { lp(P_AUTO_REL).def } else { (!ar) as u32 });
         }
     }
 
-    // Barra del nome.
-    pt.rect_filled(Rect::from_min_max(cx.p(0.0, 758.0 - Y0), cx.p(W, 796.0 - Y0)), 0.0, g(0x26));
-    cx.text(&pt, 514.0, 776.0 - Y0, Align2::CENTER_CENTER, "Compressor", 19.0, g(0xf2));
+    // Barra del nome: Logic 13 alta 41 (12.3: 38) e pannello 2 pt più alto in fondo.
+    pt.rect_filled(Rect::from_min_max(cx.p(0.0, PANEL_BOTTOM - Y0), cx.p(W, PANEL_BOTTOM + NAME_H - Y0)), 0.0, g(0x1f));
+    cx.text(&pt, 514.0, PANEL_BOTTOM + NAME_H * 0.5 - Y0, Align2::CENTER_CENTER, "Compressor", 19.0, g(0xf2));
 
     if view_sc {
         sidechain(ui, &pt, cx, &sk, salt, fx);
@@ -651,7 +1059,7 @@ fn output(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, salt: Id, fx: &mut Audio
     pt.circle_filled(led, 7.0 * cx.s, rgb(0x0b, 0x10, 0x15));
     pt.circle_filled(led, 5.5 * cx.s, if lim { rgb(0xff, 0x30, 0x28) } else { rgb(0x50, 0x18, 0x18) });
     pt.circle_filled(led + vec2(0.0, 1.5 * cx.s), 3.0 * cx.s, if lim { rgb(0xff, 0x70, 0x60) } else { rgb(0x2f, 0x00, 0x00) });
-    let r = button(ui, pt, cx, sk, salt.with("limon"), 808.0, 221.0, 860.0, 258.0, "ON", lim, 13.0);
+    let r = lamp(ui, pt, cx, sk, salt.with("limon"), 808.0, 221.0, 860.0, 258.0, if sk.lamp == LampStyle::Button { "ON" } else { "" }, lim);
     if r.clicked() {
         set(fx, P_LIM_ON, if ui.input(|i| i.modifiers.alt) { lp(P_LIM_ON).def } else { (!lim) as u32 });
     }
@@ -679,13 +1087,16 @@ fn stepped(ui: &mut Ui, pt: &Painter, cx: Cx, sk: &Skin, salt: Id, fx: &mut Audi
     let rr = 29.0 * cx.s;
     for (deg, t, x, y) in pos {
         let a = deg.to_radians();
-        pt.line_segment([polar(cc, 33.0 * cx.s, a), polar(cc, 39.0 * cx.s, a)], Stroke::new(1.6 * cx.s, sk.scale));
+        if sk.ticks == TickStyle::Lines {
+            pt.line_segment([polar(cc, 33.0 * cx.s, a), polar(cc, 39.0 * cx.s, a)], Stroke::new(1.6 * cx.s, sk.scale));
+        } else {
+            pt.circle_filled(polar(cc, 36.0 * cx.s, a), 1.9 * cx.s, sk.scale);
+        }
         cx.text(pt, *x, y - Y0, Align2::CENTER_CENTER, t, 11.5, sk.scale);
     }
-    knob_body(pt, cc, rr, sk.knob, 1.0);
     let cur = logicpar::step(fx, p) as usize;
     let a = pos[cur.min(pos.len() - 1)].0.to_radians();
-    pt.line_segment([polar(cc, rr * 0.60, a), polar(cc, rr * 0.92, a)], Stroke::new(2.2 * cx.s, sk.knob_ink));
+    knob_face(pt, cc, rr, sk, a, 1.0, false, cx.s);
     let rect = Rect::from_center_size(cc, vec2(2.0 * rr, 2.0 * rr));
     let id = salt.with(("step", i));
     let resp = ui.interact(rect, id, if enabled { Sense::click_and_drag() } else { Sense::hover() });
@@ -763,6 +1174,76 @@ mod tests {
         }
         assert!(!has_knee(4) && !has_knee(5) && !has_knee(6) && has_knee(0) && has_knee(3));
         assert!(!has_times(6) && has_times(4));
+    }
+
+    /// Logic 13 (plugin_params/Compressor_circuito_*.json): cambiare circuito non cambia nessun
+    /// Sessione 28: aspetto dei circuiti della 13 (colori campionati sui PNG
+    /// `screenshot/editor/Compressor/circuito_*.png`): pulsanti, lampade, manopole, etichette.
+    #[test]
+    fn aspetto_dei_circuiti_della_13() {
+        use super::*;
+        // Studio VCA: pulsanti rossi, Side Chain/Output oro, lampade rosse, etichette «Make Up».
+        let s = skin(4);
+        assert_eq!(s.btn_off[0], rgb(0xb5, 0x00, 0x00));
+        assert!(s.view.is_some() && s.title_case && s.knob_style == KnobStyle::Striped);
+        assert!(matches!(s.lamp, LampStyle::Round(..)));
+        assert_eq!(title(&s, "MAKE UP"), "Make Up");
+        assert_eq!(title(&s, "-12 dB"), "-12 dB");
+        assert_eq!(title(&skin(0), "MAKE UP"), "MAKE UP");
+        // Vintage VCA: riquadri, manopole blu, tasti quadrati con LED; Classic VCA: lampade ambra.
+        assert!(skin(3).boxes && skin(3).lamp == LampStyle::SquareLed && skin(3).knob_style == KnobStyle::Blue);
+        assert!(matches!(skin(6).lamp, LampStyle::Round(..)));
+        assert_eq!(skin(2).knob_style, KnobStyle::ChickenHead);
+        assert_eq!(skin(2).btn_on_txt, rgb(0xff, 0xbb, 0x33));
+        // Finestra: pannello 2 pt più alto e barra del nome 41 (Logic 13: 1028 × 813).
+        assert_eq!(H, 711.0);
+    }
+
+    /// altro valore; i parametri che il circuito non usa sono disattivati nella vista Controlli.
+    #[test]
+    fn circuiti_della_13_senza_cambiare_valori() {
+        use crate::plugui::controls::disabled;
+        let dir = "/home/claude/audit13/plugin_params";
+        let sheet: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(format!("{dir}/Compressor_circuiti.json")).unwrap()).unwrap();
+        let ct = lp(P_MODE);
+        let mut fx = AudioFx::default_of(K_COMPRESSOR);
+        // Valori non di default su tutti i parametri, poi giro di tutti i circuiti.
+        for p in logicpar::COMPRESSOR.iter().filter(|p| p.name != "Circuit Type" && p.steps() > 1) {
+            logicpar::set_step(&mut fx, p, (p.def + 1) % p.steps());
+        }
+        let before: Vec<u32> = logicpar::COMPRESSOR.iter().filter(|p| p.name != "Circuit Type").map(|p| logicpar::step(&fx, p)).collect();
+        for (k, name) in ct.texts.iter().enumerate() {
+            logicpar::set_step(&mut fx, ct, k as u32);
+            let after: Vec<u32> = logicpar::COMPRESSOR.iter().filter(|p| p.name != "Circuit Type").map(|p| logicpar::step(&fx, p)).collect();
+            assert_eq!(before, after, "{name}: valori cambiati");
+            // Disattivati come nella vista Controlli di Logic (Gain e Gain Reduction lo sono sempre
+            // con il filtro spento).
+            let c = &sheet["circuiti"][name];
+            let want: Vec<String> = c["disattivati_in_Controlli"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+            let mut d = AudioFx::default_of(K_COMPRESSOR);
+            logicpar::set_step(&mut d, ct, k as u32);
+            let got: Vec<String> = logicpar::COMPRESSOR.iter().filter(|p| disabled(K_COMPRESSOR, &d, p)).map(|p| p.name.to_string()).collect();
+            let mut w = want.clone();
+            w.sort();
+            let mut g = got.clone();
+            g.sort();
+            assert_eq!(g, w, "{name}: parametri disattivati");
+            // Valori dei 25 parametri di Logic in quel circuito: uguali ai default di Sonora.
+            let vals: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(format!("{dir}/Compressor_circuito_{}.json", name.replace(' ', ""))).unwrap()).unwrap();
+            for v in vals["parametri"].as_array().unwrap() {
+                let n = v["nome"].as_str().unwrap();
+                if let (Some(p), Some(val)) = (logicpar::COMPRESSOR.iter().find(|p| p.name == n), v["valore"].as_u64()) {
+                    if p.kind != logicpar::LKind::Menu && n != "Circuit Type" {
+                        assert_eq!(logicpar::step(&d, p) as u64, val, "{name}: {n}");
+                    }
+                }
+            }
+            // Manopole dell'editor: diametro per circuito dall'AX.
+            for m in c["cursori_editor"].as_array().unwrap() {
+                let big = matches!(m["parametro"].as_str().unwrap(), "Threshold" | "Ratio" | "Make Up");
+                assert_eq!(knob_diameter(CIRCUITS[k].1, big), m["manopola_size"][0].as_f64().unwrap() as f32, "{name}: {}", m["parametro"]);
+            }
+        }
     }
 
     #[test]

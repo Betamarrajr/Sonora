@@ -133,7 +133,7 @@ impl SonoraApp {
             }
         };
         let mut choice = None;
-        egui::Modal::new(egui::Id::new("free_tempo")).show(ctx, |ui| {
+        egui::Modal::new(egui::Id::unique("free_tempo")).show(ctx, |ui| {
             ui.set_width(440.0);
             ui.label(RichText::new(tx("Registrazione ritmo libera", "Free Tempo Recording")).strong().size(14.0));
             ui.add_space(4.0);

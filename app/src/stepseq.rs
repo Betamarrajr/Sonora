@@ -109,7 +109,6 @@ pub fn step_box(x0: f32, k: usize, n: usize, cell: f32, top: f32, h: f32) -> Rec
 #[derive(Clone, Debug)]
 pub struct Drag {
     pub row: usize,
-    pub mode: u8,
     pub sub: bool,
     pub anchor: usize,
     pub last: usize,
@@ -317,15 +316,6 @@ pub fn toggle_step_selection(app: &mut SonoraApp, ri: usize, s: usize) {
 /// Step selezionati (la selezione multipla, oppure lo step singolo).
 pub fn selected_steps(app: &SonoraApp) -> Vec<(usize, usize)> {
     if app.ss.sel_steps.is_empty() { app.ss.sel_step.into_iter().collect() } else { app.ss.sel_steps.clone() }
-}
-
-/// Descrizione AX dello step (Logic 13): «Step n di N, selezionato» o «Passaggio n di N».
-pub fn step_ax_label(app: &SonoraApp, ri: usize, s: usize, n: usize) -> String {
-    if selected_steps(app).contains(&(ri, s)) {
-        engine::tf!("Step {} di {}, selezionato", "Step {} of {}, selected", s + 1, n)
-    } else {
-        engine::tf!("Passaggio {} di {}", "Step {} of {}", s + 1, n)
-    }
 }
 
 /// Maiusc+freccia (Logic 13, «Estendi selezione a destra/sinistra», «Estendi la selezione in
@@ -721,10 +711,10 @@ fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     ch::pair(ui, bi, [app.seq_browser, app.ss.inspector], [ch::SEG_ON, ch::SEG_ON]);
     ic_browser(ui.painter(), bi[0].center(), Color32::WHITE);
     ic_inspector(ui.painter(), bi[1].center(), Color32::WHITE);
-    if ui.interact(bi[0], Id::new("ss_browser"), Sense::click()).on_hover_text(tx("Mostra/nascondi browser motivi   Alt+Maiusc+B", "Show/Hide Pattern Browser")).clicked() {
+    if ui.interact(bi[0], Id::unique("ss_browser"), Sense::click()).on_hover_text(tx("Mostra/nascondi browser motivi   Alt+Maiusc+B", "Show/Hide Pattern Browser")).clicked() {
         app.seq_browser = !app.seq_browser;
     }
-    if ui.interact(bi[1], Id::new("ss_insp"), Sense::click()).on_hover_text(tx("Mostra/nascondi inspector locale   Alt+Maiusc+I", "Show/Hide Local Inspector")).clicked() {
+    if ui.interact(bi[1], Id::unique("ss_insp"), Sense::click()).on_hover_text(tx("Mostra/nascondi inspector locale   Alt+Maiusc+I", "Show/Hide Local Inspector")).clicked() {
         app.ss.inspector = !app.ss.inspector;
     }
     // MIDI In (registrazione step, ⌥I) · MIDI Out (anteprima nota, ⌥O): Out acceso di default.
@@ -732,10 +722,10 @@ fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     ch::pair(ui, io, [app.ss.midi_in, app.ss.midi_out], [ch::SEG_ON, OUT_ON]);
     ch::ic_midi(ui.painter(), io[0].center(), Color32::WHITE, false);
     ch::ic_midi(ui.painter(), io[1].center(), Color32::WHITE, true);
-    if ui.interact(io[0], Id::new("ss_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (registrazione step)   Alt+I", "MIDI In (Step Recording)")).clicked() {
+    if ui.interact(io[0], Id::unique("ss_midi_in"), Sense::click()).on_hover_text(tx("Ingresso MIDI (registrazione step)   Alt+I", "MIDI In (Step Recording)")).clicked() {
         app.ss.midi_in = !app.ss.midi_in;
     }
-    if ui.interact(io[1], Id::new("ss_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (anteprima nota)   Alt+O", "MIDI Out (Note Preview)")).clicked() {
+    if ui.interact(io[1], Id::unique("ss_midi_out"), Sense::click()).on_hover_text(tx("Uscita MIDI (anteprima nota)   Alt+O", "MIDI Out (Note Preview)")).clicked() {
         app.ss.midi_out = !app.ss.midi_out;
     }
     if ch::toggle(ui, at(l + 402.0, 37.0), app.ss.mono, ch::SEG_ON, true, "ss_mono", tx("Modalità mono", "Mono Mode"), ic_mono) {
@@ -782,7 +772,7 @@ fn toolbar(app: &mut SonoraApp, ui: &mut Ui, bar: Rect) {
     p.rect_stroke(Rect::from_center_size(sw[0].center(), vec2(9.0, 14.0)), 2.0, Stroke::new(1.2, ic), StrokeKind::Inside);
     p.rect_stroke(Rect::from_center_size(sw[1].center(), vec2(17.0, 12.0)), 2.0, Stroke::new(1.2, ic), StrokeKind::Inside);
     for (k, tip) in [(0usize, tx("Riduci ampiezza dello step", "Decrease Step Width")), (1, tx("Aumenta ampiezza dello step", "Increase Step Width"))] {
-        let resp = ui.interact(sw[k], Id::new(("ss_sw", k)), if can { Sense::click() } else { Sense::hover() }).on_hover_text(tip);
+        let resp = ui.interact(sw[k], Id::unique(("ss_sw", k)), if can { Sense::click() } else { Sense::hover() }).on_hover_text(tip);
         if can && resp.clicked() {
             app.ss.wide = k == 1;
             app.ss.page = 0;
@@ -836,10 +826,10 @@ fn edit_mode_selector(app: &mut SonoraApp, ui: &mut Ui, r: Rect) {
     p.text(left.center(), Align2::CENTER_CENTER, mode_name(em::ONOFF), font(12.0), Color32::WHITE);
     p.text(pos2(right.left() + 10.0, right.center().y), Align2::LEFT_CENTER, mode_name(pat.edit_param.min(em::SKIP)), font(12.0), Color32::WHITE);
     updown(p, pos2(right.right() - 12.0, right.center().y), Color32::from_gray(0xd0), 1.0);
-    if ui.interact(left, Id::new("ss_em_onoff"), Sense::click()).clicked() {
+    if ui.interact(left, Id::unique("ss_em_onoff"), Sense::click()).clicked() {
         with_pat(app, |p| p.onoff = true);
     }
-    let resp = ui.interact(right, Id::new("ss_em_menu"), Sense::click()).on_hover_text(tx("Modalità di modifica", "Edit Mode"));
+    let resp = ui.interact(right, Id::unique("ss_em_menu"), Sense::click()).on_hover_text(tx("Modalità di modifica", "Edit Mode"));
     egui::Popup::menu(&resp).show(|ui| {
         let mut m = Mb::ui(ui);
         for k in 0..=em::SKIP {
@@ -977,7 +967,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui, body: Rect) {
         let ty = rows_top + 2.0 + (rows_rect.height() - 3.0 - th) * (app.ss.scroll / max_scroll.max(1.0));
         let thumb = Rect::from_min_size(pos2(track.left() + 4.0, ty), vec2(8.0, th));
         p.rect_filled(thumb, CornerRadius::same(4), THUMB);
-        let resp = ui.interact(track, Id::new("ss_scroll"), Sense::drag());
+        let resp = ui.interact(track, Id::unique("ss_scroll"), Sense::drag());
         if resp.dragged() {
             app.ss.scroll += resp.drag_delta().y * total / rows_rect.height();
         }
@@ -989,7 +979,7 @@ fn body(app: &mut SonoraApp, ui: &mut Ui, body: Rect) {
             if ri == r && (sub.is_none() || pat.rows[ri].subrows.get(sub.unwrap()) == Some(&m)) && s >= first && s < first + visible {
                 let bx = step_box(x0 + GRID_X, s - first, visible, cell, yy, hh);
                 let txt = value_text(&pat, r, s, m);
-                let lp = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, Id::new("ss_tip")));
+                let lp = ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, Id::unique("ss_tip")));
                 let g = lp.layout_no_wrap(txt, font(11.0), Color32::WHITE);
                 let tr = Rect::from_center_size(pos2(bx.center().x, bx.top() - 10.0), g.size() + vec2(8.0, 4.0));
                 lp.rect(tr, 3.0, Color32::from_rgb(0x20, 0x20, 0x20), Stroke::new(1.0, Color32::from_gray(0x60)), StrokeKind::Inside);
@@ -1048,7 +1038,7 @@ fn pattern_controls(app: &mut SonoraApp, ui: &mut Ui, pat: &StepPattern, x0: f32
         let col = if app.ss.learn == 1 { LEARN_ADD } else { LEARN_ASSIGN };
         p.rect(add, CornerRadius::same(4), col, Stroke::new(1.0, CTL_PAT_EDGE), StrokeKind::Inside);
         p.text(add.center(), Align2::CENTER_CENTER, tx("Apprendi", "Learn"), font(11.0), Color32::WHITE);
-        if ui.interact(add, Id::new("ss_learn"), Sense::click()).clicked() {
+        if ui.interact(add, Id::unique("ss_learn"), Sense::click()).clicked() {
             app.ss.learn = 0;
         }
     } else {
@@ -1058,7 +1048,7 @@ fn pattern_controls(app: &mut SonoraApp, ui: &mut Ui, pat: &StepPattern, x0: f32
         p.line_segment([pc + vec2(-5.0, 0.0), pc + vec2(5.0, 0.0)], st);
         p.line_segment([pc + vec2(0.0, -5.0), pc + vec2(0.0, 5.0)], st);
         chevron(&p, pos2(add.left() + 32.0, add.center().y), Color32::from_gray(0xad), false, 3.0);
-        let resp = ui.interact(add, Id::new("ss_addrow"), Sense::click()).on_hover_text(tx("Nuove righe", "Add Row"));
+        let resp = ui.interact(add, Id::unique("ss_addrow"), Sense::click()).on_hover_text(tx("Nuove righe", "Add Row"));
         egui::Popup::menu(&resp).show(|ui| add_row_menu(app, ui, None));
     }
     let mode = pat.mode();
@@ -1071,7 +1061,7 @@ fn common_controls(app: &mut SonoraApp, ui: &mut Ui, c: &Ctl, pat: &StepPattern,
     let p = ui.painter().clone();
     let txt = Color32::WHITE;
     let dim = Color32::from_gray(0x91);
-    let id = |s: &str| Id::new(("ss_ctl", s.to_string(), row.map(|r| r.0), row.and_then(|r| r.1)));
+    let id = |s: &str| Id::unique(("ss_ctl", s.to_string(), row.map(|r| r.0), row.and_then(|r| r.1)));
     let is_sub = row.is_some_and(|r| r.1.is_some());
     if !is_sub {
         // Frequenza step.
@@ -1137,7 +1127,7 @@ fn common_controls(app: &mut SonoraApp, ui: &mut Ui, c: &Ctl, pat: &StepPattern,
             delta = if k == 0 { -1 } else { 1 };
         } else if resp.dragged() {
             let acc = ui.data_mut(|d| {
-                let a = d.get_temp_mut_or(Id::new("ss_inc_acc"), 0.0f32);
+                let a = d.get_temp_mut_or(Id::unique("ss_inc_acc"), 0.0f32);
                 *a -= resp.drag_delta().y;
                 let steps = (*a / 4.0).trunc();
                 *a -= steps * 4.0;
@@ -1261,7 +1251,7 @@ fn grid_header(app: &mut SonoraApp, ui: &mut Ui, pat: &StepPattern, region: &eng
     p.rect(lr, CornerRadius::same(5), LEN_BG, Stroke::new(1.0, LEN_EDGE), StrokeKind::Inside);
     p.text(pos2(lr.left() + 11.0, lr.center().y), Align2::LEFT_CENTER, engine::tf!("{} step", "{} Steps", pat.step_count), font(13.5), Color32::WHITE);
     updown(&p, pos2(lr.right() - 12.0, lr.center().y), Color32::from_gray(0xd6), 1.0);
-    let resp = ui.interact(lr, Id::new("ss_len"), Sense::click()).on_hover_text(tx("Lunghezza motivo", "Pattern Length"));
+    let resp = ui.interact(lr, Id::unique("ss_len"), Sense::click()).on_hover_text(tx("Lunghezza motivo", "Pattern Length"));
     egui::Popup::menu(&resp).show(|ui| {
         if let Some(n) = length_popup(ui, pat.step_count) {
             with_pat(app, |p| p.set_length(n));
@@ -1283,7 +1273,7 @@ fn grid_header(app: &mut SonoraApp, ui: &mut Ui, pat: &StepPattern, region: &eng
                     }
                 }
             }
-            let resp = ui.interact(r, Id::new(("ss_page", k)), Sense::click()).on_hover_text(engine::tf!("Pagina {}", "Page {}", k + 1));
+            let resp = ui.interact(r, Id::unique(("ss_page", k)), Sense::click()).on_hover_text(engine::tf!("Pagina {}", "Page {}", k + 1));
             if resp.clicked() {
                 app.ss.page = k;
             }
@@ -1465,7 +1455,7 @@ fn grid_input(app: &mut SonoraApp, ui: &mut Ui, rows_rect: Rect, lane: Rect, pat
     if area.height() < 2.0 {
         return;
     }
-    let resp = ui.interact(area, Id::new(("ss_grid", ri, sub)), Sense::click_and_drag());
+    let resp = ui.interact(area, Id::unique(("ss_grid", ri, sub)), Sense::click_and_drag());
     let row = &pat.rows[ri];
     let n_row = row.len(pat.step_count);
     let step_at = |x: f32| -> Option<usize> {
@@ -1534,7 +1524,7 @@ fn grid_input(app: &mut SonoraApp, ui: &mut Ui, rows_rect: Rect, lane: Rect, pat
             DragKind::Loop => with_pat(app, |p| p.loop_click(ri, s)),
             _ => {}
         }
-        app.ss.drag = Some(Drag { row: ri, mode, sub: sub.is_some(), anchor: s, last: s, kind, y0: pos.y, v0 });
+        app.ss.drag = Some(Drag { row: ri, sub: sub.is_some(), anchor: s, last: s, kind, y0: pos.y, v0 });
         if matches!(kind, DragKind::Value | DragKind::Ramp) {
             app.ss.value_tip = Some((ri, s, mode, sub.is_some()));
         }
@@ -1646,7 +1636,7 @@ fn row_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect, p
     let ic = Rect::from_min_size(pos2(x0 + 15.0, y + 7.0), vec2(34.0, 34.0));
     kit_icon(p, ic.center(), row.kit, if row.muted { Color32::from_gray(0x80) } else { row_color(row, pat) }, row.auto.is_some());
     // Intestazione: clic seleziona, trascinamento riordina, clic destro = menu della riga.
-    let hresp = ui.interact(Rect::from_min_max(pos2(x0 + 15.0, head.top()), pos2(x0 + 55.0, head.bottom())).union(Rect::from_min_max(pos2(x0 + 55.0, y + 21.0), pos2(head.right(), y + ROW_CTL_Y))), Id::new(("ss_head", ri)), Sense::click_and_drag());
+    let hresp = ui.interact(Rect::from_min_max(pos2(x0 + 15.0, head.top()), pos2(x0 + 55.0, head.bottom())).union(Rect::from_min_max(pos2(x0 + 55.0, y + 21.0), pos2(head.right(), y + ROW_CTL_Y))), Id::unique(("ss_head", ri)), Sense::click_and_drag());
     if hresp.clicked() || hresp.drag_started() {
         app.ss.sel_row = ri;
         if hresp.clicked() {
@@ -1674,7 +1664,7 @@ fn row_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect, p
         app.ss.sel_row = ri;
         row_menu(app, ui, ri);
     });
-    if ui.interact(tri, Id::new(("ss_open", ri)), Sense::click()).on_hover_text(tx("Mostra/nascondi sotto-righe", "Show/Hide Subrows")).clicked() {
+    if ui.interact(tri, Id::unique(("ss_open", ri)), Sense::click()).on_hover_text(tx("Mostra/nascondi sotto-righe", "Show/Hide Subrows")).clicked() {
         with_pat(app, |p| toggle_subrows(p, ri));
     }
     // Assegnazione della riga (nome con le frecce su/giù).
@@ -1683,7 +1673,7 @@ fn row_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect, p
     let nr = Rect::from_min_size(pos2(x0 + 55.0, y + 2.0), vec2(g.size().x + 26.0, 23.0));
     p.galley(pos2(nr.left() + 1.0, y + 13.0 - g.size().y / 2.0), g, Color32::WHITE);
     updown(p, pos2(nr.right() - 9.0, y + 13.0), Color32::from_gray(0xb8), 0.9);
-    let resp = ui.interact(nr, Id::new(("ss_assign", ri)), Sense::click()).on_hover_text(tx("Assegnazione riga", "Row Assignment"));
+    let resp = ui.interact(nr, Id::unique(("ss_assign", ri)), Sense::click()).on_hover_text(tx("Assegnazione riga", "Row Assignment"));
     egui::Popup::menu(&resp).show(|ui| add_row_menu(app, ui, Some(ri)));
     // Modalità della riga (disattivata: le righe seguono il selettore).
     p.text(pos2(x0 + 357.0, y + 13.0), Align2::RIGHT_CENTER, row_mode_name(mode, row.auto.is_some()), font(12.0), MODE_TXT);
@@ -1700,10 +1690,10 @@ fn row_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect, p
     seg_div(p, c.ms[1].left(), ms);
     p.text(c.ms[0].center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, "M", font_b(12.0), Color32::from_gray(0xfe));
     p.text(c.ms[1].center() + vec2(0.0, 0.5), Align2::CENTER_CENTER, "S", font_b(12.0), Color32::from_gray(0xc5));
-    if ui.interact(c.ms[0], Id::new(("ss_mute", ri)), Sense::click()).on_hover_text(tx("Muto riga", "Mute Row")).clicked() {
+    if ui.interact(c.ms[0], Id::unique(("ss_mute", ri)), Sense::click()).on_hover_text(tx("Muto riga", "Mute Row")).clicked() {
         with_pat(app, |p| p.rows[ri].muted = !p.rows[ri].muted);
     }
-    if ui.interact(c.ms[1], Id::new(("ss_solo", ri)), Sense::click()).on_hover_text(tx("Assolo riga", "Solo Row")).clicked() {
+    if ui.interact(c.ms[1], Id::unique(("ss_solo", ri)), Sense::click()).on_hover_text(tx("Assolo riga", "Solo Row")).clicked() {
         with_pat(app, |p| p.rows[ri].solo = !p.rows[ri].solo);
     }
     common_controls(app, ui, &c, pat, Some((ri, None)), mode, false);
@@ -1723,10 +1713,10 @@ fn subrow_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect
                 p.line_segment([r.center() + vec2(0.0, -3.5), r.center() + vec2(0.0, 3.5)], Stroke::new(1.4, Color32::WHITE));
             }
         }
-        if ui.interact(add, Id::new(("ss_subadd", ri, si)), Sense::click()).on_hover_text(tx("Aggiungi sotto-riga", "Add Subrow")).clicked() {
+        if ui.interact(add, Id::unique(("ss_subadd", ri, si)), Sense::click()).on_hover_text(tx("Aggiungi sotto-riga", "Add Subrow")).clicked() {
             with_pat(app, |p| add_subrow(p, ri, si));
         }
-        if ui.interact(del, Id::new(("ss_subdel", ri, si)), Sense::click()).on_hover_text(tx("Elimina sotto-riga", "Delete Subrow")).clicked() {
+        if ui.interact(del, Id::unique(("ss_subdel", ri, si)), Sense::click()).on_hover_text(tx("Elimina sotto-riga", "Delete Subrow")).clicked() {
             with_pat(app, |p| {
                 if si < p.rows[ri].subrows.len() {
                     p.rows[ri].subrows.remove(si);
@@ -1744,7 +1734,7 @@ fn subrow_header(app: &mut SonoraApp, ui: &mut Ui, p: &egui::Painter, head: Rect
     let mr = Rect::from_min_max(pos2(x0 + 357.0 - g.size().x - 16.0, y + 4.0), pos2(x0 + 357.0, y + 22.0));
     p.galley(pos2(mr.left(), y + 13.0 - g.size().y / 2.0), g, Color32::WHITE);
     updown(p, pos2(mr.right() - 5.0, y + 13.0), Color32::from_gray(0xb8), 0.8);
-    let resp = ui.interact(mr, Id::new(("ss_submode", ri, si)), Sense::click()).on_hover_text(tx("Modalità di modifica", "Edit Mode"));
+    let resp = ui.interact(mr, Id::unique(("ss_submode", ri, si)), Sense::click()).on_hover_text(tx("Modalità di modifica", "Edit Mode"));
     let used: Vec<u8> = pat.rows[ri].subrows.clone();
     egui::Popup::menu(&resp).show(|ui| {
         let mut m = Mb::ui(ui);
@@ -1961,7 +1951,7 @@ fn paste_step(app: &mut SonoraApp) {
 
 /// Modifica (locale_IT_stepsequencer_Modifica.json).
 pub fn edit_mb(app: &mut SonoraApp, m: &mut Mb) {
-    crate::menubar::undo_items(app, m, true);
+    crate::menubar::undo_items_ex(app, m, true, true);
     m.sep();
     let pat = pattern(app);
     let step = app.ss.sel_step.is_some() && pat.is_some();
@@ -2009,8 +1999,8 @@ pub fn edit_mb(app: &mut SonoraApp, m: &mut Mb) {
     if m.item(has_row, tx("Duplica riga", "Duplicate Row"), "") {
         with_pat(app, |p| p.duplicate_row(ri));
     }
-    // ⌘⌫ nei comandi da tastiera; il dump AX non riporta il tasto (glifo mancante).
-    if m.item(has_row, tx("Elimina riga", "Delete Row"), "") {
+    // Logic 13: ⌘⌫ non è mostrato nel menu ma resta fra i comandi da tastiera (key_commands_IT.txt).
+    if m.item_hidden_sc(has_row, tx("Elimina riga", "Delete Row"), &sc(Key::Backspace, true, false, false, false)) {
         delete_row(app, ri);
     }
     let unused = pat.as_ref().is_some_and(|p| p.rows.iter().any(|r| !r.is_used()));
@@ -2058,17 +2048,19 @@ pub fn functions_mb(app: &mut SonoraApp, m: &mut Mb) {
     }
     m.sep();
     let step = app.ss.sel_step;
-    if m.item(step.is_some(), tx("Cancella step", "Clear Step"), &sc(Key::Backspace, false, false, false, true)) {
+    // Logic 13 (locale_IT_stepsequencer_Funzioni_aperto): ⌃⌫, ⌃⌘⌫ e ⌃⇧⌘⌫ non sono più mostrati
+    // ma restano fra i comandi da tastiera (key_commands_IT.txt).
+    if m.item_hidden_sc(step.is_some(), tx("Cancella step", "Clear Step"), &sc(Key::Backspace, false, false, false, true)) {
         if let Some((r, s)) = step {
             with_pat(app, |p| p.clear_step(r, s));
         }
     }
     let has_row = pat.as_ref().is_some_and(|p| !p.rows.is_empty());
     let ri = pat.as_ref().map(|p| sel_row(app, p)).unwrap_or(0);
-    if m.item(has_row, tx("Cancella riga", "Clear Row"), &sc(Key::Backspace, true, false, false, true)) {
+    if m.item_hidden_sc(has_row, tx("Cancella riga", "Clear Row"), &sc(Key::Backspace, true, false, false, true)) {
         with_pat(app, |p| p.clear_row(ri));
     }
-    if m.item(pat.is_some(), tx("Cancella motivo", "Clear Pattern"), &sc(Key::Backspace, true, true, false, true)) {
+    if m.item_hidden_sc(pat.is_some(), tx("Cancella motivo", "Clear Pattern"), &sc(Key::Backspace, true, true, false, true)) {
         with_pat(app, |p| p.clear_pattern());
     }
     m.sep();
@@ -2118,7 +2110,8 @@ pub fn view_mb(app: &mut SonoraApp, m: &mut Mb) {
     });
     m.sep();
     let col_label = if app.ss.colors { tx("Nascondi Colori righe", "Hide Row Colors") } else { tx("Mostra Colori righe", "Show Row Colors") };
-    if m.item(true, col_label, &sc(Key::C, false, false, true, false)) {
+    // Logic 13: senza ⌥C (nei comandi da tastiera della 13 ⌥C è «Mostra/nascondi colori», globale).
+    if m.item(true, col_label, "") {
         app.ss.colors = !app.ss.colors;
     }
     let custom = pat.rows.iter().any(|r| r.color.is_some());
@@ -2198,7 +2191,7 @@ fn randomize_dialog(app: &mut SonoraApp, ui: &mut Ui, row: Option<usize>, mode: 
         s.hi = hi0;
     }
     let before = s;
-    let resp = egui::Area::new(Id::new("ss_rnd_dlg")).fixed_pos(at + vec2(0.0, 4.0)).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
+    let resp = egui::Area::new(Id::unique("ss_rnd_dlg")).fixed_pos(at + vec2(0.0, 4.0)).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.label(egui::RichText::new(mode_name(mode)).strong());
             if em::is_toggle(mode) {
@@ -2954,7 +2947,7 @@ impl SonoraApp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use engine::stepseq::Randomize;
+    
     use crate::menumodel::parity::{diff_local, none};
     use crate::menumodel::Node;
 
@@ -2994,17 +2987,30 @@ mod tests {
         let p = pattern(&app).unwrap();
         assert_eq!(p.rows.len(), 23, "kit come il PNG");
         assert_eq!(p.rows[3].name, "Snare 2");
-        check("Modifica", diff_local("stepsequencer_Modifica", &rec(&mut app, edit_mb), &none()));
-        // Dump della 13: nessuno step selezionato (Cancella step/riga/motivo disattivate) e i tasti
-        // ⌃⌫, ⌃⌘⌫, ⌃⇧⌘⌫ non mostrati nel menu, anche se i comandi da tastiera della 13 li hanno
-        // ancora (key_commands_IT.txt): Sonora li tiene.
+        // Sessione 27: letture della 13 a menu aperto (18/12). La cronologia del progetto dell'audit
+        // ha passi da annullare e ripristinare (Annulla/Ripristina attivi).
+        let mut exm = none();
+        exm.en.extend([" > Annulla …", " > Ripristina …", " > Elimina cronologia annullamenti"]);
+        check("Modifica", diff_local("stepsequencer_Modifica_aperto", &rec(&mut app, edit_mb), &exm));
+        // Nessuno step selezionato: Logic disattiva Cancella riga/motivo, Sonora agisce sulla riga
+        // scelta. I tasti ⌃⌫, ⌃⌘⌫, ⌃⇧⌘⌫ (e ⌘⌫ di Elimina riga) non sono più mostrati ma restano
+        // fra i comandi da tastiera (key_commands_IT.txt): `item_hidden_sc`.
         let mut exf = none();
-        exf.sc.extend([" > Cancella step", " > Cancella riga", " > Cancella motivo"]);
         exf.en.extend([" > Cancella step", " > Cancella riga", " > Cancella motivo"]);
-        check("Funzioni", diff_local("stepsequencer_Funzioni", &rec(&mut app, functions_mb), &exf));
+        check("Funzioni", diff_local("stepsequencer_Funzioni_aperto", &rec(&mut app, functions_mb), &exf));
         // Nome dello strumento di Logic sostituito (niente nomi Apple): vedi parity::rename.
         let ex = none();
-        check("Vista", diff_local("stepsequencer_Vista", &rec(&mut app, view_mb), &ex));
+        check("Vista", diff_local("stepsequencer_Vista_aperto", &rec(&mut app, view_mb), &ex));
+        // I tasti nascosti funzionano: ⌘⌫ elimina la riga scelta, ⌃⌘⌫ la cancella.
+        let ctx = egui::Context::default();
+        let n = pattern(&app).unwrap().rows.len();
+        let mut m = Mb::key(sc(Key::Backspace, true, false, false, false), ctx.clone());
+        edit_mb(&mut app, &mut m);
+        assert!(m.hit);
+        assert_eq!(pattern(&app).unwrap().rows.len(), n - 1);
+        let mut m = Mb::key(sc(Key::Backspace, true, false, false, true), ctx);
+        functions_mb(&mut app, &mut m);
+        assert!(m.hit);
     }
 
     /// Popup Frequenza step e Direzione della riga: voci, separatori, spunte e scorciatoie del dump.

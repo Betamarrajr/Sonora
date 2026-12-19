@@ -326,7 +326,7 @@ pub(crate) fn label_at(p: &egui::Painter, at: Pos2, s: &str, col: Color32) {
 pub(crate) fn chk(ui: &mut egui::Ui, id: &str, at: Pos2, v: &mut bool, text: &str, enabled: bool, pal: SheetPal) -> bool {
     let tw = ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), FontId::proportional(13.0), Color32::WHITE).size().x);
     let r = Rect::from_min_size(at, vec2(20.0 + tw, 18.0));
-    let resp = ui.interact(r, egui::Id::new(("nt_chk", id)), if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(r, egui::Id::unique(("nt_chk", id)), if enabled { Sense::click() } else { Sense::hover() });
     let fade = |c: Color32| if enabled { c } else { c.gamma_multiply(0.45) };
     let b = Rect::from_min_size(at + vec2(0.0, 2.0), vec2(14.0, 14.0));
     let p = ui.painter();
@@ -348,7 +348,7 @@ pub(crate) fn chk(ui: &mut egui::Ui, id: &str, at: Pos2, v: &mut bool, text: &st
 /// Menu a comparsa largo dei Dettagli (AX: 432 × 30): capsula grigia con il testo e il
 /// riquadro blu con le due frecce a destra.
 pub(crate) fn popup_field(ui: &mut egui::Ui, id: &str, r: Rect, text: &str, enabled: bool, pal: SheetPal) -> egui::Response {
-    let resp = ui.interact(r, egui::Id::new(("nt_pop", id)), if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(r, egui::Id::unique(("nt_pop", id)), if enabled { Sense::click() } else { Sense::hover() });
     let body = if r.height() > 24.0 { r.shrink2(vec2(0.0, 3.0)) } else { r };
     let p = ui.painter();
     let fade = |c: Color32| if enabled { c } else { c.gamma_multiply(0.5) };
@@ -368,7 +368,7 @@ pub(crate) fn popup_field(ui: &mut egui::Ui, id: &str, r: Rect, text: &str, enab
 
 /// Pulsante di macOS 74 × 22 (Annulla, Crea): il pulsante predefinito è blu.
 pub(crate) fn push_btn(ui: &mut egui::Ui, id: &str, r: Rect, text: &str, default: bool, enabled: bool, pal: SheetPal) -> egui::Response {
-    let resp = ui.interact(r, egui::Id::new(("nt_btn", id)), if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(r, egui::Id::unique(("nt_btn", id)), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
     let (fill, fg) = match (default, enabled) {
         (true, true) => (pal.accent, Color32::WHITE),
@@ -389,7 +389,7 @@ fn device_link(ui: &mut egui::Ui, id: &str, at: Pos2, text: &str, pal: SheetPal)
     let font = bold(13.0);
     let tw = ui.fonts_mut(|f| f.layout_no_wrap(text.to_string(), font.clone(), Color32::WHITE).size().x);
     let r = Rect::from_min_size(at, vec2(tw + 18.0, 18.0));
-    let resp = ui.interact(r, egui::Id::new(("nt_link", id)), Sense::click()).on_hover_text(tx("Impostazioni audio", "Audio Settings"));
+    let resp = ui.interact(r, egui::Id::unique(("nt_link", id)), Sense::click()).on_hover_text(tx("Impostazioni audio", "Audio Settings"));
     let p = ui.painter();
     p.text(at + vec2(0.0, 9.0), Align2::LEFT_CENTER, text, font, pal.text);
     let c = pos2(at.x + tw + 9.0, at.y + 9.0);
@@ -417,8 +417,8 @@ impl SonoraApp {
         let screen = ctx.content_rect();
         // Il foglio è centrato nella finestra (AX: 815,373 in una finestra 2560 × 1320 a y 30).
         let origin = pos2((screen.center().x - SHEET_W / 2.0).round(), (screen.center().y - h / 2.0).round().max(screen.top()));
-        let area = egui::Area::new(egui::Id::new("new_tracks_sheet")).fixed_pos(origin).order(egui::Order::Foreground);
-        egui::Modal::new(egui::Id::new("new_tracks_modal")).area(area).frame(egui::Frame::NONE).backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
+        let area = egui::Area::new(egui::Id::unique("new_tracks_sheet")).fixed_pos(origin).order(egui::Order::Foreground);
+        egui::Modal::new(egui::Id::unique("new_tracks_modal")).area(area).frame(egui::Frame::NONE).backdrop_color(Color32::TRANSPARENT).show(ctx, |ui| {
             let (sheet, _) = ui.allocate_exact_size(vec2(SHEET_W, h), Sense::hover());
             let o = sheet.min;
             let p = ui.painter().clone();
@@ -431,7 +431,7 @@ impl SonoraApp {
             for k in [MIDI, PATTERN, SESSION, AUDIO] {
                 let rect = tile_rect(o, k);
                 let sel = d.kind == k;
-                let resp = ui.interact(rect, egui::Id::new(("nt_tile", k)), Sense::click());
+                let resp = ui.interact(rect, egui::Id::unique(("nt_tile", k)), Sense::click());
                 p.rect_filled(rect, CornerRadius::same(10), if sel { pal.tile.lerp_to_gamma(card_color(k), 0.05) } else { pal.tile });
                 p.rect_stroke(rect, CornerRadius::same(10), if sel { Stroke::new(1.5, card_color(k)) } else { Stroke::new(1.0, pal.tile_border) }, StrokeKind::Inside);
                 paint_card_icon(&p, pos2(rect.center().x, o.y + 89.5), k, d.sub[k as usize]);
@@ -445,7 +445,7 @@ impl SonoraApp {
                 }
                 for (i, s) in card_subs(k).iter().enumerate() {
                     let br = sub_rect(o, k, i);
-                    let r = ui.interact(br, egui::Id::new(("nt_sub", k, i)), Sense::click());
+                    let r = ui.interact(br, egui::Id::unique(("nt_sub", k, i)), Sense::click());
                     let chosen = d.sub[k as usize] == i as u8;
                     let on = sel && chosen;
                     if on {
@@ -470,7 +470,7 @@ impl SonoraApp {
 
             // --- Dettagli (AX: triangolo 19,304 15 × 15, testo 37,303) ----------------------
             let tri = Rect::from_min_size(o + vec2(19.0, 304.0), vec2(15.0, 15.0));
-            let dresp = ui.interact(Rect::from_min_size(tri.min, vec2(90.0, 18.0)), egui::Id::new("nt_details"), Sense::click());
+            let dresp = ui.interact(Rect::from_min_size(tri.min, vec2(90.0, 18.0)), egui::Id::unique("nt_details"), Sense::click());
             crate::widgets::paint_glyph(&p, tri.center(), if d.details { crate::widgets::Glyph::ChevronDown } else { crate::widgets::Glyph::ChevronRight }, pal.dim);
             label_at(&p, o + vec2(37.0, 303.0), tx("Dettagli", "Details"), pal.text);
             if dresp.clicked() {
@@ -526,11 +526,11 @@ impl SonoraApp {
                         p.text(pr.center(), Align2::CENTER_CENTER, d.parts.to_string(), FontId::proportional(13.0), fade(pal.text));
                         label_at(&p, l + vec2(158.0, 58.0), tx("parti", "parts"), fade(pal.text));
                         if en {
-                            let pr_resp = ui.interact(pr, egui::Id::new("nt_parts"), Sense::click_and_drag());
+                            let pr_resp = ui.interact(pr, egui::Id::unique("nt_parts"), Sense::click_and_drag());
                             if pr_resp.dragged() {
                                 let dy = -pr_resp.drag_delta().y;
                                 ui.data_mut(|m| {
-                                    let acc: &mut f32 = m.get_temp_mut_or_default(egui::Id::new("nt_parts_acc"));
+                                    let acc: &mut f32 = m.get_temp_mut_or_default(egui::Id::unique("nt_parts_acc"));
                                     *acc += dy / 6.0;
                                     while *acc >= 1.0 {
                                         d.parts = (d.parts + 1).min(16);
@@ -649,7 +649,7 @@ impl SonoraApp {
             // --- Piede (AX: Aiuto 19,592; campo 443,591 45 × 23; Annulla 755,592; Crea 837,592) ---
             let fy = h - SHEET_H;
             let help_r = Rect::from_min_size(o + vec2(19.0, 592.0 + fy), vec2(22.0, 22.0));
-            let hr = ui.interact(help_r, egui::Id::new("nt_help"), Sense::click()).on_hover_text(tx("Aiuto", "Help"));
+            let hr = ui.interact(help_r, egui::Id::unique("nt_help"), Sense::click()).on_hover_text(tx("Aiuto", "Help"));
             p.circle_filled(help_r.center(), 11.0, pal.button);
             p.circle_stroke(help_r.center(), 10.5, Stroke::new(1.0, pal.field_border));
             p.text(help_r.center(), Align2::CENTER_CENTER, "?", bold(13.0), pal.text);
@@ -664,7 +664,7 @@ impl SonoraApp {
             p.rect_filled(fr, CornerRadius::same(3), pal.button);
             let te = ui.put(
                 fr.shrink2(vec2(4.0, 3.0)),
-                egui::TextEdit::singleline(&mut d.count_text).id(egui::Id::new("nt_count")).frame(egui::Frame::NONE).horizontal_align(egui::Align::Center).text_color(pal.text).font(FontId::proportional(13.0)).interactive(!no_out),
+                egui::TextEdit::singleline(&mut d.count_text).id(egui::Id::unique("nt_count")).frame(egui::Frame::NONE).align(egui::Align2::CENTER_TOP).text_color(pal.text).font(FontId::proportional(13.0)).interactive(!no_out),
             );
             p.rect_stroke(fr.expand(if te.has_focus() { 1.5 } else { 0.0 }), CornerRadius::same(4), if te.has_focus() { Stroke::new(3.0, pal.accent.gamma_multiply(0.7)) } else { Stroke::new(1.0, pal.field_border) }, StrokeKind::Outside);
             if te.changed() {
@@ -1058,7 +1058,7 @@ mod tests {
         let ctx = egui::Context::default();
         let raw = || egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 900.0))), ..Default::default() };
         ctx.run_ui(raw(), |ui| a.new_tracks_ui(ui.ctx())).textures_delta.clear();
-        let r = ctx.memory(|m| m.area_rect(egui::Id::new("new_tracks_sheet"))).unwrap();
+        let r = ctx.memory(|m| m.area_rect(egui::Id::unique("new_tracks_sheet"))).unwrap();
         assert_eq!((r.left(), r.top(), r.width(), r.height()), (255.0, 134.0, 930.0, 633.0));
         let mut ev = raw();
         ev.events.push(egui::Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() });

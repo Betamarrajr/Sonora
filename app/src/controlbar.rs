@@ -5,7 +5,7 @@
 
 use crate::app::{BottomTab, SonoraApp};
 use crate::theme;
-use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Response, RichText, Sense, Shape, Stroke, Ui, Vec2, pos2, vec2};
+use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, Vec2, pos2, vec2};
 use engine::lang::tx;
 use serde::{Deserialize, Serialize};
 
@@ -438,7 +438,7 @@ pub fn group_width(list: &[Ctl]) -> f32 {
 }
 
 fn bar_button_at(ui: &mut Ui, rect: Rect, c: Ctl, lit: Lit, enabled: bool, tip: &str) -> Response {
-    let resp = ui.interact(rect, ui.id().with(("cb_btn", c)), if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(rect, ui.scope_id().with(("cb_btn", c)), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
     let (bg, fg) = match lit {
         Lit::View => (VIEW_ON_BG, Color32::WHITE),
@@ -1276,7 +1276,7 @@ fn master(app: &mut SonoraApp, ui: &mut Ui, show: MasterShow) {
             // 44…64) senza cursore; il livello d'uscita scorre dentro. Si trascina in
             // orizzontale; Alt+clic riporta a 0 dB.
             let rect = ui.max_rect();
-            let resp = ui.interact(rect, ui.id().with("master_pill"), Sense::click_and_drag());
+            let resp = ui.interact(rect, ui.scope_id().with("master_pill"), Sense::click_and_drag());
             let alt = ui.input(|i| i.modifiers.alt);
             let pressed = resp.clicked() || resp.drag_started() || resp.dragged();
             let f = resp.interact_pointer_pos().map(|p| ((p.x - rect.left()) / rect.width()).clamp(0.0, 1.0));
@@ -1373,7 +1373,7 @@ fn cust_button(ui: &mut Ui, id: egui::Id, x: f32, y: f32, w: f32, text: &str) ->
 /// Riga del popover per gli elementi della barra (casella che aggiunge/toglie i controlli).
 fn cust_items(ui: &mut Ui, p: &mut BarPrefs, x: f32, y: f32, ctls: &[Ctl], label: &str) {
     let on = ctls.iter().all(|c| p.has(*c));
-    if cust_check(ui, ui.id().with(("cust", ctls.first().copied())), x, y, on, true, label) {
+    if cust_check(ui, ui.scope_id().with(("cust", ctls.first().copied())), x, y, on, true, label) {
         for &c in ctls {
             p.items.retain(|x| *x != c);
             if !on {
@@ -1398,7 +1398,7 @@ pub fn customize_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let screen = ctx.content_rect();
     let origin = pos2((screen.center().x - CUST_W / 2.0).round().max(screen.left()), screen.top() + crate::app::MENU_BAR_H + crate::app::CONTROL_BAR_H);
     let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-    let area = egui::Area::new(egui::Id::new("cb_customize")).order(egui::Order::Foreground).fixed_pos(origin).show(ctx, |ui| {
+    let area = egui::Area::new(egui::Id::unique("cb_customize")).order(egui::Order::Foreground).fixed_pos(origin).show(ctx, |ui| {
         let full = Rect::from_min_size(origin, vec2(CUST_W, CUST_H));
         ui.allocate_rect(full, Sense::click());
         let pt = ui.painter().clone();
@@ -1438,7 +1438,7 @@ pub fn customize_window(app: &mut SonoraApp, ctx: &egui::Context) {
         // (attivi solo con «Personalizzato», come nel PNG).
         let modes = [tx("Battute e progetto", "Beats & Project"), tx("Battute e progetto (grande)", "Beats & Project (Large)"), tx("Battute e tempo", "Beats & Time"), tx("Battute e tempo (grande)", "Beats & Time (Large)"), tx("Battiti", "Beats"), tx("Tempo", "Time"), tx("Personalizzato", "Custom")];
         let pr = Rect::from_min_size(origin + vec2(641.0, 41.0), vec2(300.0, 24.0));
-        let r = cust_popup(ui, ui.id().with("cust_lcd"), pr, modes[(app.lcd_mode as usize).min(6)]);
+        let r = cust_popup(ui, ui.scope_id().with("cust_lcd"), pr, modes[(app.lcd_mode as usize).min(6)]);
         egui::Popup::menu(&r).show(|ui| {
             for (k, m) in modes.iter().enumerate() {
                 crate::theme::sel_value(ui, &mut app.lcd_mode, k as u8, *m);
@@ -1447,7 +1447,7 @@ pub fn customize_window(app: &mut SonoraApp, ctx: &egui::Context) {
         let p = &mut app.bar_prefs;
         let en = app.lcd_mode == 6;
         let x2 = colx(2);
-        let id = ui.id();
+        let id = ui.scope_id();
         let l = &mut p.lcd;
         if cust_check(ui, id.with("lc0"), x2, row(1), l.positions, en, tx("Posizioni (tempo/battiti)", "Positions (Time/Beats)")) {
             l.positions = !l.positions;
@@ -1535,17 +1535,17 @@ pub fn customize_window(app: &mut SonoraApp, ctx: &egui::Context) {
     });
     // Clic fuori dal popover (e fuori dai menu che apre): si chiude.
     if ctx.input(|i| i.pointer.any_pressed()) && !area.response.contains_pointer() && !egui::Popup::is_any_open(ctx) && ctx.input(|i| i.time) > 0.0 {
-        let id = egui::Id::new("cb_customize_opened");
+        let id = egui::Id::unique("cb_customize_opened");
         let opened_now = ctx.data(|d| d.get_temp::<bool>(id)).is_none();
         if !opened_now {
             close = true;
         }
     }
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("cb_customize_opened"), true));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("cb_customize_opened"), true));
     if close {
         app.bar_prefs.open = false;
         app.bar_prefs.revert = None;
-        ctx.data_mut(|d| d.remove::<bool>(egui::Id::new("cb_customize_opened")));
+        ctx.data_mut(|d| d.remove::<bool>(egui::Id::unique("cb_customize_opened")));
     }
     if app.bar_prefs.items != before.items || app.bar_prefs.master != before.master || app.bar_prefs.lcd != before.lcd || app.bar_prefs.varispeed != before.varispeed {
         app.bar_prefs.save();

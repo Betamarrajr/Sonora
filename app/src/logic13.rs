@@ -19,6 +19,41 @@ mod tests {
         crate::projmgmt::write_project(std::path::Path::new(&out), &app.project).unwrap();
     }
 
+    /// Progetto della sessione 27 (condizione `pianoroll_regione_vuota_focus_editor_2560x1396.png`):
+    /// Audio 1, «Deluxe Classic» con una regione motivo di 4 battute, «Deluxe Classic» con una
+    /// regione MIDI vuota di 1 battuta a 1 1 1 1, ciclo 1…5 acceso:
+    /// `SP_OUT=… cargo test -p sonora scrivi_progetto_pianoroll13 -- --ignored`.
+    #[test]
+    #[ignore]
+    fn scrivi_progetto_pianoroll13() {
+        let mut app = crate::menumodel::parity::base_app();
+        app.project.loop_enabled = true;
+        let tpb = app.project.ticks_per_bar();
+        app.project.loop_start = 0;
+        app.project.loop_end = tpb * 4;
+        app.new_track_below(engine::InstrumentKind::Synth);
+        crate::stepeditor::create_pattern_region(&mut app);
+        let t2 = app.selected_track.unwrap();
+        if let Some(tr) = app.project.tracks.iter_mut().find(|t| t.id == t2) {
+            tr.name = "Deluxe Classic".into();
+            if let Some(r) = tr.regions.first_mut() {
+                r.name = "Deluxe Classic".into();
+                r.length = tpb * 4;
+            }
+        }
+        app.new_track_below(engine::InstrumentKind::Synth);
+        let t3 = app.selected_track.unwrap();
+        if let Some(tr) = app.project.tracks.iter_mut().find(|t| t.id == t3) {
+            tr.name = "Deluxe Classic".into();
+        }
+        app.create_region(t3, 0, tpb);
+        if let Some(r) = app.project.tracks.iter_mut().find(|t| t.id == t3).and_then(|t| t.regions.first_mut()) {
+            r.name = "Deluxe Classic".into();
+        }
+        let out = std::env::var("SP_OUT").unwrap();
+        crate::projmgmt::write_project(std::path::Path::new(&out), &app.project).unwrap();
+    }
+
     /// Progetto base delle prove a schermo (1 traccia Audio 1, come `base_finestra_principale_2560x1396.png`):
     /// `SP_OUT=percorso cargo test -p sonora scrivi_progetto_base13 -- --ignored`.
     #[test]

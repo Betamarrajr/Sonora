@@ -51,19 +51,9 @@ pub fn param_label(p: AreaParam) -> String {
     }
 }
 
-/// Pulsante della barra del piano roll.
-pub fn toggle(app: &mut SonoraApp, ui: &mut Ui) {
-    if crate::theme::sel_label(ui, app.pr_auto_area, "╱").on_hover_text(tx("Mostra/nascondi l'area Automazione/MIDI", "Show/Hide Automation/MIDI area")).clicked() {
-        app.pr_auto_area = !app.pr_auto_area;
-        if app.pr_auto_area && app.pr_auto_param == AreaParam::Off {
-            app.pr_auto_param = AreaParam::Velocity;
-        }
-    }
-}
-
 fn param_menu(app: &mut SonoraApp, ui: &mut Ui, region: &Region) {
     let cur = app.pr_auto_param;
-    let mut pick = |app: &mut SonoraApp, ui: &mut Ui, p: AreaParam, label: String| {
+    let pick = |app: &mut SonoraApp, ui: &mut Ui, p: AreaParam, label: String| {
         if crate::theme::sel_label(ui, cur == p, label).clicked() {
             app.pr_auto_param = p;
             ui.close();
@@ -146,39 +136,114 @@ fn cycle(cur: AreaParam, region: &Region) -> AreaParam {
 }
 
 /// Disegna l'area sotto la griglia delle note.
+/// Area Automazione/MIDI. L'audit (12.3 e 13) non ha un PNG di quest'area: misure e colori sono
+/// quelli della 13 del resto del Piano roll (sessione 28): colonna di sinistra come l'inspector
+/// locale (#262626, etichette #9d9d9d, divisori #404040), controlli a pillola #363636 raggio 7
+/// alti 24/26, scelta blu #0667b4; corsia con i colori della griglia (nella regione #232323,
+/// fuori #161616; linee #363636/#404040 nella regione, #232323/#2d2d2d fuori) e la stessa x della
+/// griglia delle note (10 pt di margine dopo la tastiera); linea nera fra colonna e corsia.
 pub fn show(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, grid_left: f32, ppt: f32, scroll: f32, region: &Region) {
+    use crate::editorparity::chrome as ch;
+    use egui::CornerRadius;
     let p = ui.painter_at(rect);
-    p.rect_filled(rect, 0.0, theme::PANEL_DARK);
-    p.line_segment([rect.left_top(), rect.right_top()], Stroke::new(1.0, theme::GRID_BAR));
     let head = Rect::from_min_max(rect.min, pos2(grid_left, rect.bottom()));
-    let mut hu = ui.new_child(egui::UiBuilder::new().max_rect(head.shrink(4.0)).layout(egui::Layout::top_down(egui::Align::Min)));
-    hu.horizontal(|ui| {
-        if crate::theme::sel_label(ui, app.pr_auto_param != AreaParam::Off, "●").on_hover_text(tx("Attiva/disattiva", "On/Off")).clicked() {
-            app.pr_auto_param = if app.pr_auto_param == AreaParam::Off { AreaParam::Velocity } else { AreaParam::Off };
-        }
-        if crate::theme::sel_label(ui, !app.pr_auto_track, tx("Regione", "Region")).clicked() {
-            app.pr_auto_track = false;
-        }
-        if crate::theme::sel_label(ui, app.pr_auto_track, tx("Traccia", "Track")).clicked() {
-            app.pr_auto_track = true;
-        }
-    });
-    hu.menu_button(param_label(app.pr_auto_param), |ui| param_menu(app, ui, region));
-    let lane = Rect::from_min_max(pos2(grid_left, rect.top() + 2.0), pos2(rect.right(), rect.bottom() - 2.0));
-    let x_of = |t: u64| lane.left() + t as f32 * ppt - scroll;
-    let mut x = 0u64;
-    while x <= region.length {
-        let px = x_of(x);
-        if px >= lane.left() && px <= lane.right() {
-            p.line_segment([pos2(px, lane.top()), pos2(px, lane.bottom())], Stroke::new(1.0, if x % (PPQ * 4) == 0 { Color32::from_gray(70) } else { Color32::from_gray(45) }));
-        }
-        x += PPQ;
+    let lane_bg = Rect::from_min_max(pos2(grid_left, rect.top()), rect.max);
+    p.rect_filled(head, 0.0, ch::BAR);
+    // Corsia: fuori dalla regione #161616, nella regione #232323 (tasti bianchi della griglia 13).
+    let x_of = |t: u64| grid_left + 10.0 + t as f32 * ppt - scroll;
+    p.rect_filled(lane_bg, 0.0, Color32::from_rgb(0x16, 0x16, 0x16));
+    let (rx0, rx1) = (x_of(0).max(lane_bg.left()), x_of(region.length).min(lane_bg.right()));
+    if rx1 > rx0 {
+        p.rect_filled(Rect::from_min_max(pos2(rx0, lane_bg.top()), pos2(rx1, lane_bg.bottom())), 0.0, Color32::from_rgb(0x23, 0x23, 0x23));
     }
+    // Linee verticali: battiti e misure della griglia (posizioni del progetto, come piano.rs).
+    let tpb = app.project.ticks_per_bar().max(1);
+    let t_left = ((lane_bg.left() - grid_left - 10.0 + scroll) / ppt).max(0.0) as u64;
+    let t_right = ((lane_bg.right() - grid_left - 10.0 + scroll) / ppt).max(0.0) as u64 + tpb;
+    for bar in app.project.bars_between(region.start + t_left.saturating_sub(tpb), region.start + t_right) {
+        let mut t = 0u64;
+        while t < bar.len {
+            let rel = (bar.start + t) as i64 - region.start as i64;
+            let x = (grid_left + 10.0 + rel as f32 * ppt - scroll).round() + 0.5;
+            if x >= lane_bg.left() && x <= lane_bg.right() {
+                let inside = x > rx0 && x < rx1;
+                let c = match (t == 0, inside) {
+                    (true, true) => Color32::from_rgb(0x40, 0x40, 0x40),
+                    (true, false) => Color32::from_rgb(0x2d, 0x2d, 0x2d),
+                    (false, true) => Color32::from_rgb(0x36, 0x36, 0x36),
+                    (false, false) => Color32::from_rgb(0x23, 0x23, 0x23),
+                };
+                p.line_segment([pos2(x, lane_bg.top()), pos2(x, lane_bg.bottom())], Stroke::new(1.0, c));
+            }
+            t += PPQ;
+        }
+    }
+    // Bordo superiore (divisore #404040) e linea nera fra colonna e corsia (come tastiera/griglia).
+    p.line_segment([pos2(rect.left(), rect.top() + 0.5), pos2(rect.right(), rect.top() + 0.5)], Stroke::new(1.0, Color32::from_rgb(0x40, 0x40, 0x40)));
+    p.line_segment([pos2(grid_left - 0.5, rect.top() + 1.0), pos2(grid_left - 0.5, rect.bottom())], Stroke::new(1.0, Color32::BLACK));
+
+    // Colonna di sinistra: interruttore, Regione | Traccia, menu del parametro.
+    let lab = Color32::from_gray(0x9d);
+    let font = FontId::proportional(13.0);
+    let x0 = rect.left() + 8.0;
+    let wmax = (head.width() - 16.0).max(60.0);
+    // Interruttore (pillola 26×24, accesa blu come i pulsanti della barra).
+    let on = app.pr_auto_param != AreaParam::Off;
+    let pw_r = Rect::from_min_size(pos2(x0, rect.top() + 8.0), vec2(26.0, 24.0));
+    p.rect_filled(pw_r, CornerRadius::same(7), if on { ch::SEG_ON } else { ch::PILL });
+    // Simbolo di accensione disegnato: arco aperto in alto e trattino.
+    {
+        let c = pw_r.center();
+        let pts: Vec<egui::Pos2> = (0..=20).map(|i| {
+            // Apertura di 60° in alto (−90° con l'asse y verso il basso).
+            let a = (-60.0f32 + 300.0 * i as f32 / 20.0).to_radians();
+            pos2(c.x + 5.5 * a.cos(), c.y + 1.0 + 5.5 * a.sin())
+        }).collect();
+        let col = if on { Color32::WHITE } else { Color32::from_gray(0xd0) };
+        p.add(egui::Shape::line(pts, Stroke::new(1.4, col)));
+        p.line_segment([pos2(c.x, c.y - 6.0), pos2(c.x, c.y)], Stroke::new(1.4, col));
+    }
+    if ui.interact(pw_r, ui.scope_id().with("pr_auto_pw"), Sense::click()).on_hover_text(tx("Attiva/disattiva", "On/Off")).clicked() {
+        app.pr_auto_param = if on { AreaParam::Off } else { AreaParam::Velocity };
+    }
+    // Regione | Traccia: gruppo a pillola come le schede (#363636), scelto blu.
+    let seg_w = (wmax - 26.0 - 6.0).min(170.0);
+    let seg = Rect::from_min_size(pos2(pw_r.right() + 6.0, pw_r.top()), vec2(seg_w, 24.0));
+    p.rect_filled(seg, CornerRadius::same(7), ch::PILL);
+    for (k, (name, track)) in [(tx("Regione", "Region"), false), (tx("Traccia", "Track"), true)].into_iter().enumerate() {
+        let r = Rect::from_min_size(pos2(seg.left() + 1.0 + k as f32 * (seg_w - 2.0) / 2.0, seg.top() + 1.0), vec2((seg_w - 2.0) / 2.0, 22.0));
+        let sel = app.pr_auto_track == track;
+        if sel {
+            p.rect_filled(r, CornerRadius::same(6), ch::SEG_ON);
+        }
+        p.with_clip_rect(r).text(r.center(), Align2::CENTER_CENTER, name, font.clone(), if sel { Color32::WHITE } else { lab });
+        if ui.interact(r, ui.scope_id().with(("pr_auto_seg", k)), Sense::click()).clicked() {
+            app.pr_auto_track = track;
+        }
+    }
+    // Menu del parametro: pillola alta 26 con le frecce ⌃⌄ disegnate, come i menu dell'inspector.
+    let mr = Rect::from_min_size(pos2(x0, pw_r.bottom() + 8.0), vec2(wmax.min(26.0 + 6.0 + 170.0), 26.0));
+    p.rect_filled(mr, CornerRadius::same(7), ch::PILL);
+    p.with_clip_rect(mr.shrink2(vec2(22.0, 0.0)).translate(vec2(-12.0, 0.0))).text(pos2(mr.left() + 10.0, mr.center().y), Align2::LEFT_CENTER, param_label(app.pr_auto_param), font.clone(), Color32::WHITE);
+    let ax = mr.right() - 11.0;
+    for d in [-1.0f32, 1.0] {
+        p.line_segment([pos2(ax - 3.0, mr.center().y + 1.5 * d), pos2(ax, mr.center().y + 4.5 * d)], Stroke::new(1.2, Color32::WHITE));
+        p.line_segment([pos2(ax + 3.0, mr.center().y + 1.5 * d), pos2(ax, mr.center().y + 4.5 * d)], Stroke::new(1.2, Color32::WHITE));
+    }
+    let mresp = ui.interact(mr, ui.scope_id().with("pr_auto_menu"), Sense::click());
+    egui::Popup::menu(&mresp).show(|ui| param_menu(app, ui, region));
+    // Scala del valore (etichette #9d9d9d a destra della colonna).
+    if matches!(app.pr_auto_param, AreaParam::Velocity | AreaParam::Ctrl(..)) {
+        let small = FontId::proportional(11.0);
+        p.text(pos2(head.right() - 6.0, rect.top() + 8.0), Align2::RIGHT_TOP, "127", small.clone(), lab);
+        p.text(pos2(head.right() - 6.0, rect.bottom() - 4.0), Align2::RIGHT_BOTTOM, "0", small, lab);
+    }
+    let lane = Rect::from_min_max(pos2(grid_left, rect.top() + 6.0), pos2(rect.right(), rect.bottom() - 4.0));
     let resp = ui.interact(lane, ui.scope_id().with("pr_auto_lane"), Sense::click_and_drag());
     let y_of = |v: f32| lane.bottom() - v.clamp(0.0, 1.0) * lane.height();
     match app.pr_auto_param {
         AreaParam::Off => {
-            p.text(lane.center(), Align2::CENTER_CENTER, tx("Visualizzazione disattivata", "Display off"), FontId::proportional(11.0), theme::TEXT_DIM);
+            p.text(lane.center(), Align2::CENTER_CENTER, tx("Visualizzazione disattivata", "Display off"), FontId::proportional(11.0), Color32::from_gray(0x9d));
         }
         AreaParam::Velocity => {
             // Velocity: linee orizzontali lunghe quanto la nota con un pallino a sinistra.
@@ -191,7 +256,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, grid_left: f32, ppt: f
             }
             if let Some(pt) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
                 let v = ((lane.bottom() - pt.y) / lane.height()).clamp(0.0, 1.0);
-                let t = ((pt.x - lane.left() + scroll) / ppt).max(0.0) as u64;
+                let t = ((pt.x - lane.left() - 10.0 + scroll) / ppt).max(0.0) as u64;
                 let sel = app.selected_notes.clone();
                 if let Some(r) = app.selected_region_mut() {
                     // La nota più vicina al puntatore (o le note selezionate).
@@ -224,7 +289,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, grid_left: f32, ppt: f
             if let Some(pt) = resp.interact_pointer_pos().filter(|_| resp.dragged() || resp.clicked()) {
                 let v = ((lane.bottom() - pt.y) / lane.height()).clamp(0.0, 1.0);
                 let g = app.pr_grid.ticks(app.project.ticks_per_bar()).max(PPQ / 16);
-                let t = ((((pt.x - lane.left() + scroll) / ppt).max(0.0) as u64) / g * g).min(region.length.saturating_sub(1));
+                let t = ((((pt.x - lane.left() - 10.0 + scroll) / ppt).max(0.0) as u64) / g * g).min(region.length.saturating_sub(1));
                 let erase = ui.input(|i| i.modifiers.shift);
                 if let Some(r) = app.selected_region_mut() {
                     r.ctrl.retain(|e| !(e.kind == k && (k != CtrlKind::Control || e.num == num) && e.tick >= t && e.tick < t + g));
@@ -255,7 +320,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, grid_left: f32, ppt: f
             if resp.clicked() {
                 if let Some(pt) = resp.interact_pointer_pos() {
                     let v = ((lane.bottom() - pt.y) / lane.height()).clamp(0.0, 1.0);
-                    let t = ((pt.x - lane.left() + scroll) / ppt).max(0.0) as u64;
+                    let t = ((pt.x - lane.left() - 10.0 + scroll) / ppt).max(0.0) as u64;
                     let point = engine::AutoPoint { tick: t + base, value: v, curve: 0.0, step: false };
                     let lanes = if app.pr_auto_track {
                         track.and_then(|t| app.project.track_mut(t)).map(|t| &mut t.automation)
@@ -275,5 +340,4 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui, rect: Rect, grid_left: f32, ppt: f
             }
         }
     }
-    let _ = vec2(0.0, 0.0);
 }

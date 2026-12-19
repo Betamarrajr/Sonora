@@ -4,12 +4,11 @@
 //! gruppo, VCA, modo di automazione, pan, fader con meter, pulsanti e nome.
 
 use crate::app::SonoraApp;
-use crate::piano::tabs;
 use crate::theme;
-use crate::widgets::{gain_to_db, knob, stereo_meter};
+use crate::widgets::{gain_to_db, knob};
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use engine::lang::tx;
-use engine::{AutoMode, BusSend, Instrument, MidiFx, Output};
+use engine::{AutoMode, BusSend, Instrument, Output};
 
 // Misure da Audit_S4 (px dello screenshot) × 1,41 = pt di Sonora (SCALA.md).
 /// Larghezza del channel strip largo (mixer largo): 67 px × 1,41.
@@ -18,10 +17,24 @@ pub const STRIP_W: f32 = 94.0;
 // strip dell'Inspector 118 pt con slot da 69 a +23; colonna etichette 119 pt (237…356).
 /// Strip dell'Inspector: le due occupano i 190 pt del pannello (135 px × 1,41) meno i margini.
 pub const STRIP_W_INSPECTOR: f32 = 118.0;
-/// Larghezza del channel strip stretto del mixer: passo 38 px × 1,41.
-pub const STRIP_W_NARROW: f32 = 67.0;
-/// Altezza di slot e pulsanti: 11 px × 1,41.
-const SLOT_H: f32 = 18.0;
+/// Larghezza del channel strip stretto del mixer. Logic 13 (ax/misure/mixer_confronto_12.3_13.0.json,
+/// area editor e finestra Mixer): 73 pt (12.3: 67).
+pub const STRIP_W_NARROW: f32 = 73.0;
+/// Altezza di slot e pulsanti: Logic 13 22 pt (12.3: 18), nel mixer e nell'Inspector.
+pub const SLOT_H: f32 = 22.0;
+/// Campi del valore e del picco e popup Gruppo: 20 pt (12.3: 18).
+pub const FIELD_H: f32 = 20.0;
+/// Slot di un plug-in nel mixer: 20 pt sotto la «barra di inserimento» di 1 pt (passo 21).
+pub const FILLED_H: f32 = 20.0;
+/// Slot vuoti degli effetti audio: 22 pt a passo 21 (1 pt di sovrapposizione) e lo slot sottile di
+/// 11 pt in fondo.
+pub const SLOT_STEP: f32 = 21.0;
+pub const THIN_SLOT_H: f32 = 11.0;
+/// Pan: manopola 36×36 (12.3: 37×37).
+pub const PAN_KNOB: f32 = 36.0;
+/// Distanza fra la cima del fader (slider di 180) e la riga M/S: 187 (12.3: 182), cioè 7 pt sotto
+/// il fondo dello slider; R/I e Bnc stanno subito sopra M/S.
+pub const FADER_MS_GAP: f32 = 7.0;
 
 /// Larghezza della colonna etichette condivisa fra tutte le strip: 68 px × 1,41.
 pub const LABEL_W: f32 = 119.0;
@@ -56,14 +69,15 @@ pub fn strip_w() -> f32 {
 }
 fn pad() -> f32 {
     let st = style();
-    if st.narrow { 4.0 } else if st.flat { 23.0 } else { 8.0 }
+    // Logic 13: pulsanti a x 3 nella strip del mixer (12.3: 4) e a x 22 nell'Inspector (12.3: 23).
+    if st.narrow { 3.0 } else if st.flat { 22.0 } else { 8.0 }
 }
-/// Margine destro (AX: 5 pt nella strip stretta, 26 nell'Inspector).
+/// Margine destro (Logic 13: 4 pt nella strip stretta, 24 nell'Inspector; 12.3: 5 e 26).
 fn pad_r() -> f32 {
     let st = style();
-    if st.narrow { 5.0 } else if st.flat { 26.0 } else { 8.0 }
+    if st.narrow { 4.0 } else if st.flat { 24.0 } else { 8.0 }
 }
-/// Larghezza utile (slot, pulsanti) della strip corrente: 58 stretta, 69 Inspector.
+/// Larghezza utile (slot, pulsanti) della strip corrente: 66 stretta, 72 Inspector (12.3: 58, 69).
 pub fn inner_w() -> f32 {
     strip_w() - pad() - pad_r()
 }
@@ -98,15 +112,32 @@ fn btn_fill() -> Color32 {
     // Logic 13: pulsanti (Read, M, S, Gruppo) #4f4f4f sulla strip #404040.
     shade(style().bg, 15)
 }
-/// Altezza del fader, dato lo spazio usato sopra: sotto restano i pulsanti e il nome.
+// Altezza del fader, dato lo spazio usato sopra: sotto restano i pulsanti e il nome.
+thread_local! {
+    /// Mixer ▸ Vista ▸ Fader lunghi (manuale): i fader del mixer occupano tutta l'altezza; senza,
+    /// restano lunghi 180 pt come in Logic (AX 13: cursore volume 20×180 con il mixer alto 669).
+    static TALL: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+pub fn set_tall_faders(on: bool) {
+    TALL.with(|c| c.set(on));
+}
+/// Altezza del fader con Fader lunghi acceso o spento (`room` = spazio disponibile).
+pub fn fader_len(room: f32, tall: bool) -> f32 {
+    if tall { room.max(crate::faderlaw::SLIDER_H) } else { crate::faderlaw::SLIDER_H }
+}
+
 pub fn fader_h(height: f32, used: f32) -> f32 {
     // Sotto lo slider: 2 pt, riga M/S (18), 5 pt, nome (24) e il margine della strip (AX:
     // slider 656…836, M/S 838, nome 861…885).
     // Inspector: 2 + 18 + 10 + 24 = 54 (fader fino a 845, M/S 847, nome 875…899).
     // `used` arriva alla riga dB (18 pt sopra lo slider).
-    let below = 18.0 + if style().flat { 54.0 } else { 49.0 };
+    // Logic 13: riga dB 20 + 4, poi sotto lo slider 7 + M/S 22 + 3 + nome 26 (mixer) o
+    // 7 + 22 + 6 + 24 (Inspector).
+    let below = 24.0 + if style().flat { 59.0 } else { 58.0 };
     // Mai sotto i 180 pt di Logic: con poco spazio il mixer scorre, scale e testi non si schiacciano.
-    (height - 4.0 - used - below).max(crate::faderlaw::SLIDER_H)
+    // Nel mixer (strip strette) senza Fader lunghi: 180 pt fissi.
+    let tall = !style().narrow || TALL.with(|c| c.get());
+    fader_len(height - 4.0 - used - below, tall)
 }
 
 /// Sezioni del channel strip, dall'alto verso il basso: l'ordine è quello della colonna
@@ -176,23 +207,37 @@ pub enum Strip {
 }
 
 pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
-    // Barra del mixer nell'area editor (AX base_principale_mixer_1440x900_IT.json): alta 37 pt,
-    // x dalla sinistra dell'area: «Lascia la cartella» +9, Modifica/Opzioni/Vista +50 (89/82/67),
-    // «Mandate sui fader:» +297, interruttore +413 (32), menu +445 (118), Singolo/Tracce/Tutto
-    // +602 (72/66/57); a destra menu (41) a −122 e strip strette/ampie (33/32) a −75.
-    let mut bar_bottom = 0.0;
+    // Barra del mixer, Logic 13 (AX `base_principale_mixer_2560x1396_IT.json` e
+    // `mixer_finestra_default_1024x644_IT.json`, PNG `base_mixer_2560x1396`): alta 40 pt, fondo
+    // #262626 con una riga #191919 sull'ultimo pt; controlli a +7 alti 26 (pulsanti interni 24 a
+    // +8). Da sinistra: «Lascia la cartella» +9 (37), Modifica/Opzioni/Vista +52 (gruppo 232:
+    // 85/79/64), «Mandate sui fader:», interruttore +407 (33) e menu a comparsa +440 (150);
+    // Singolo/Tracce/Tutto (183: 66/61/52) centrati nella barra ma mai prima di 6 pt dopo il menu
+    // delle mandate (finestra 1024: +596); a destra i filtri dei tipi (482: Audio 55, Strum. 61,
+    // Aux 43, Bus 43, Ingresso 72, Uscita 59, Master/VCA 92, MIDI 48) che finiscono a −80, o il
+    // menu dei filtri 64×26 a −144 quando non c'è posto (finestra 1024), e strip strette/ampie
+    // (65: 31/31) a −74.
+    const BAR_H: f32 = 40.0;
+    let bar_bottom;
     {
-        let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), 37.0), Sense::hover());
+        let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), BAR_H), Sense::hover());
         bar_bottom = bar.bottom();
         if std::env::var("SONORA_DEBUG_LAYOUT").is_ok() {
             eprintln!("mixer bar {:?} max {:?} screen {:?}", bar, ui.max_rect(), ui.ctx().content_rect());
         }
-        ui.painter().rect_filled(bar, 0.0, theme::MENU_LOCAL);
-        let (l, r, y) = (bar.left(), bar.right(), bar.top() + 8.0);
-        let at = |x: f32, w: f32| Rect::from_min_size(pos2(x, y), vec2(w, 23.0));
-        ui.scope_builder(egui::UiBuilder::new().max_rect(at(l + 9.0, 35.0)), |ui| crate::folderui::display_level_button(app, ui));
-        let menus = [(at(l + 50.0, 89.0), tx("Modifica", "Edit")), (at(l + 139.0, 82.0), tx("Opzioni", "Options")), (at(l + 221.0, 67.0), tx("Vista", "View"))];
-        crate::timeline::seg_group(ui, &menus.iter().map(|m| m.0).collect::<Vec<_>>(), &[false; 3]);
+        ui.painter().rect_filled(bar, 0.0, crate::editorparity::chrome::BAR);
+        ui.painter().line_segment([pos2(bar.left(), bar.bottom() - 0.5), pos2(bar.right(), bar.bottom() - 0.5)], Stroke::new(1.0, Color32::from_rgb(0x19, 0x19, 0x19)));
+        let (l, r, y) = (bar.left(), bar.right(), bar.top() + 7.0);
+        // L'AX dà i gruppi alti 26 a +7, ma nel PNG le pillole disegnate sono alte 24 a +8.
+        let at = |x: f32, w: f32| Rect::from_min_size(pos2(x, y + 1.0), vec2(w, 24.0));
+        let inner = at;
+        ui.scope_builder(egui::UiBuilder::new().max_rect(Rect::from_min_size(pos2(l + 9.0, y), vec2(37.0, 26.0))), |ui| crate::folderui::display_level_button(app, ui));
+        let menus = [(inner(l + 53.0, 85.0), tx("Modifica", "Edit")), (inner(l + 139.0, 79.0), tx("Opzioni", "Options")), (inner(l + 219.0, 64.0), tx("Vista", "View"))];
+        crate::timeline::seg_group(ui, &[at(l + 52.0, 232.0)], &[false]);
+        for k in 1..3 {
+            let x = menus[k].0.left() - 0.5;
+            ui.painter().line_segment([pos2(x, y + 6.0), pos2(x, y + 20.0)], Stroke::new(1.0, Color32::from_rgb(0x4a, 0x4a, 0x4a)));
+        }
         for (k, (rect, label)) in menus.into_iter().enumerate() {
             let resp = crate::timeline::seg_menu_button(ui, rect, label, 10 + k);
             egui::Popup::menu(&resp).show(|ui| match k {
@@ -201,28 +246,27 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 _ => crate::mixmenus::view_menu(app, ui),
             });
         }
-        ui.painter().text(pos2(l + 297.0, y + 11.5), Align2::LEFT_CENTER, tx("Mandate sui fader:", "Sends on Faders:"), FontId::proportional(13.0), Color32::from_gray(0xd0));
+        // «Mandate sui fader:» (PNG: #8c8c8c… testo grigio chiaro) a destra, 6 pt prima dell'interruttore.
+        ui.painter().text(pos2(l + 401.0, y + 13.0), Align2::RIGHT_CENTER, tx("Mandate sui fader:", "Sends on Faders:"), FontId::proportional(13.0), Color32::from_gray(0x9d));
         // Interruttore e menu Mandate sui fader (manuale: «Click the Sends on Faders On/Off
         // button … Choose an effect return channel from the Sends on Faders pop-up menu»).
-        let pw = at(l + 413.0, 32.0);
+        let pw = at(l + 407.0, 33.0);
         let on = app.sof.is_some();
-        crate::timeline::seg_group(ui, &[pw], &[on]);
+        crate::timeline::seg_group(ui, &[pw], &[false]);
         if on {
-            ui.painter().rect_filled(pw.shrink(0.5), CornerRadius::same(5), SOF_COLOR);
+            ui.painter().rect_filled(pw, CornerRadius::same(7), SOF_COLOR);
         }
-        crate::widgets::paint_glyph(ui.painter(), pw.center(), crate::widgets::Glyph::Power, if on { Color32::WHITE } else { Color32::from_gray(0xd0) });
-        if ui.interact(pw, egui::Id::new("sof_power"), Sense::click()).on_hover_text(tx("Mandate sui fader: attiva/disattiva", "Sends on Faders On/Off")).clicked() {
+        crate::widgets::paint_glyph(ui.painter(), pw.center(), crate::widgets::Glyph::Power, if on { Color32::WHITE } else { Color32::from_gray(0xdf) });
+        if ui.interact(pw, egui::Id::unique("sof_power"), Sense::click()).on_hover_text(tx("Mandate sui fader: attiva/disattiva", "Sends on Faders On/Off")).clicked() {
             sof_toggle(app);
         }
-        let pm = at(l + 445.0, 118.0);
+        let pm = at(l + 440.0, 150.0);
         crate::timeline::seg_group(ui, &[pm], &[false]);
         let label = match app.sof {
             Some(b) => bus_name(app, b),
             None => tx("Non attivo", "Off").to_string(),
         };
-        ui.painter().with_clip_rect(pm.shrink2(vec2(4.0, 0.0))).text(pos2(pm.left() + 11.0, pm.center().y), Align2::LEFT_CENTER, label, FontId::proportional(13.0), Color32::WHITE);
-        crate::widgets::paint_glyph(ui.painter(), pos2(pm.right() - 10.0, pm.center().y), crate::widgets::Glyph::ChevronDown, Color32::from_gray(0xb0));
-        let presp = ui.interact(pm, egui::Id::new("sof_menu"), Sense::click());
+        let presp = crate::timeline::popup_button(ui, pm, &label, 9_100);
         egui::Popup::menu(&presp).show(|ui| {
             if crate::theme::sel_label(ui, app.sof.is_none(), tx("Non attivo", "Off")).clicked() {
                 app.sof = None;
@@ -236,27 +280,46 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 }
             }
         });
-        let views_fit = l + 797.0 <= r - 8.0;
-        let views = [(at(l + 602.0, 72.0), 0u8, tx("Singolo", "Single")), (at(l + 674.0, 66.0), 1, tx("Tracce", "Tracks")), (at(l + 740.0, 57.0), 2, tx("Tutto", "All"))];
+        // Singolo / Tracce / Tutto.
+        let vx = ((l + r) * 0.5 - 91.5).round().max(pm.right() + 6.0);
+        let views_fit = vx + 183.0 <= r - 74.0 - 6.0;
         if views_fit {
-        crate::timeline::seg_group(ui, &views.iter().map(|v| v.0).collect::<Vec<_>>(), &views.iter().map(|v| app.mixer_view == v.1).collect::<Vec<_>>());
-        }
-        for (rect, k, label) in views.into_iter().filter(|_| views_fit) {
-            ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), Color32::WHITE);
-            if ui.interact(rect, egui::Id::new(("mix_view", k)), Sense::click()).clicked() {
-                app.mixer_view = k;
+            let views = [(inner(vx + 1.0, 66.0), 0u8, tx("Singolo", "Single")), (inner(vx + 68.0, 61.0), 1, tx("Tracce", "Tracks")), (inner(vx + 130.0, 52.0), 2, tx("Tutto", "All"))];
+            crate::timeline::seg_group(ui, &[at(vx, 183.0)], &[false]);
+            crate::timeline::seg_group(ui, &views.iter().map(|v| v.0).collect::<Vec<_>>(), &views.iter().map(|v| app.mixer_view == v.1).collect::<Vec<_>>());
+            for (rect, k, label) in views {
+                let lit = app.mixer_view == k;
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), if lit { Color32::WHITE } else { Color32::from_gray(0xdf) });
+                if ui.interact(rect, egui::Id::unique(("mix_view", k)), Sense::click()).clicked() {
+                    app.mixer_view = k;
+                }
             }
         }
-        // Finestra stretta: gli elementi di destra si tolgono interi se toccherebbero quelli di
-        // sinistra (mai sovrapposti).
-        let views_fit = l + 797.0 <= r - 8.0;
-        if r - 122.0 >= (if views_fit { l + 797.0 } else { l + 563.0 }) + 12.0 {
-            let mr = at(r - 122.0, 41.0);
+        let left_end = if views_fit { vx + 183.0 } else { pm.right() };
+        // Filtri dei tipi di channel strip: nella barra se c'è posto, altrimenti nel menu.
+        let filters: [(usize, &str, f32); 8] = [(0, tx("Audio", "Audio"), 55.0), (1, tx("Strum.", "Inst."), 61.0), (2, "Aux", 43.0), (3, "Bus", 43.0), (4, tx("Ingresso", "Input"), 72.0), (5, tx("Uscita", "Output"), 59.0), (6, "Master/VCA", 92.0), (7, "MIDI", 48.0)];
+        let fx0 = r - 80.0 - 482.0;
+        if fx0 >= left_end + 12.0 {
+            crate::timeline::seg_group(ui, &[at(fx0, 482.0)], &[false]);
+            let mut x = fx0 + 1.0;
+            for (k, label, w) in filters {
+                let rect = inner(x, w);
+                x += w + 1.0;
+                let lit = app.mixer_filter[k];
+                if lit {
+                    ui.painter().rect_filled(rect, CornerRadius::same(7), theme::BLUE_ON);
+                }
+                ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), if lit { Color32::WHITE } else { Color32::from_gray(0xdf) });
+                if ui.interact(rect, egui::Id::unique(("mix_filter", k)), Sense::click()).clicked() {
+                    app.mixer_filter[k] = !lit;
+                }
+            }
+        } else if r - 144.0 >= left_end + 12.0 {
+            let mr = at(r - 144.0, 64.0);
             crate::timeline::seg_group(ui, &[mr], &[false]);
             crate::widgets::paint_glyph(ui.painter(), mr.center() - vec2(8.0, 0.0), crate::widgets::Glyph::SnapMenu, Color32::WHITE);
-            crate::widgets::paint_glyph(ui.painter(), mr.center() + vec2(10.0, 0.0), crate::widgets::Glyph::ChevronDown, Color32::from_gray(0xb0));
-            // Filtri dei tipi di channel strip nel menu (in Logic 12 non stanno nella barra).
-            let fresp = ui.interact(mr, egui::Id::new("mix_filters"), Sense::click());
+            crate::widgets::paint_glyph(ui.painter(), mr.center() + vec2(14.0, 0.0), crate::widgets::Glyph::ChevronDown, Color32::from_gray(0xc8));
+            let fresp = ui.interact(mr, egui::Id::unique("mix_filters"), Sense::click());
             egui::Popup::menu(&fresp).show(|ui| {
                 for (k, l) in [(0usize, tx("Audio", "Audio")), (1, tx("Strumento", "Instrument")), (2, tx("Aux", "Aux")), (3, tx("Bus", "Bus")), (4, tx("Ingresso", "Input")), (5, tx("Uscita", "Output")), (6, tx("Master/VCA", "Master/VCA")), (7, "MIDI")] {
                     if crate::theme::sel_label(ui, app.mixer_filter[k], l).clicked() {
@@ -264,18 +327,24 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                     }
                 }
             });
-            let wr = [at(r - 75.0, 33.0), at(r - 42.0, 32.0)];
+        }
+        // Strip strette / ampie (PNG: icona chiara sul blu, #363636 spenta).
+        if r - 74.0 >= left_end + 6.0 {
+            let wr = [inner(r - 73.0, 31.0), inner(r - 41.0, 31.0)];
+            crate::timeline::seg_group(ui, &[at(r - 74.0, 65.0)], &[false]);
             crate::timeline::seg_group(ui, &wr, &[!app.mixer_wide, app.mixer_wide]);
             for (k, rect) in wr.into_iter().enumerate() {
                 let wide = k == 1;
                 let n = if wide { 2 } else { 3 };
                 let gr = Rect::from_center_size(rect.center(), vec2(14.0, 11.0));
                 let w = gr.width() / n as f32;
+                let lit = app.mixer_wide == wide;
+                let c = if lit { Color32::from_rgb(0xad, 0xcd, 0xe6) } else { Color32::from_gray(0xdf) };
                 for j in 0..n {
-                    ui.painter().rect_stroke(Rect::from_min_size(pos2(gr.left() + j as f32 * w, gr.top()), vec2(w, gr.height())), 1.0, Stroke::new(1.2, Color32::WHITE), egui::StrokeKind::Inside);
+                    ui.painter().rect_stroke(Rect::from_min_size(pos2(gr.left() + j as f32 * w, gr.top()), vec2(w, gr.height())), 1.0, Stroke::new(1.2, c), egui::StrokeKind::Inside);
                 }
                 let tip = if wide { tx("Channel strip ampie", "Wide Channel Strips") } else { tx("Channel strip strette", "Narrow Channel Strips") };
-                if ui.interact(rect, egui::Id::new(("mix_wide", k)), Sense::click()).on_hover_text(tip).clicked() {
+                if ui.interact(rect, egui::Id::unique(("mix_wide", k)), Sense::click()).on_hover_text(tip).clicked() {
                     app.mixer_wide = wide;
                 }
             }
@@ -287,6 +356,9 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     let mut area_ui = ui.new_child(egui::UiBuilder::new().max_rect(area).layout(egui::Layout::top_down(egui::Align::Min)));
     let ui = &mut area_ui;
     let strips = visible_strips(app);
+    set_tall_faders(app.mixer_vopt.tall);
+    // Logic 13: righe di effetti audio = il massimo fra le strip visibili.
+    set_afx_rows(strips.iter().filter_map(|s| if let Strip::Track(i) = s { app.project.tracks.get(*i).map(afx_count) } else { None }).max().unwrap_or(0));
     // I fader di tutti i canali partono alla stessa altezza (come in Logic).
     app.mixer_align = app.mixer_align_next;
     app.mixer_align_next = 0.0;
@@ -409,6 +481,11 @@ pub fn visible_strips(app: &SonoraApp) -> Vec<Strip> {
                 if !t.channel_only && t.channel_of.is_none() && shown(t) && pass(t) {
                     v.push(Strip::Track(i));
                 }
+                // Vista ▸ Tracce cartella (manuale 13 p. 644: «A folder track in the Tracks area is
+                // represented by a channel strip in the Mixer»): strip della cartella al suo posto.
+                if t.folder && vo.folders && shown(t) {
+                    v.push(Strip::Track(i));
+                }
             }
             for (i, t) in p.tracks.iter().enumerate() {
                 // Vista ▸ Channel strip flusso segnale: aux e uscite senza traccia (VCA a parte).
@@ -479,8 +556,8 @@ fn hide_stereo_out(app: &SonoraApp, mut v: Vec<Strip>) -> Vec<Strip> {
     v
 }
 
-/// Allinea l'inizio di una sezione a quella delle altre strip e registra la quota per il
-/// fotogramma successivo (meccanismo della colonna etichette condivisa).
+// Allinea l'inizio di una sezione a quella delle altre strip e registra la quota per il
+// fotogramma successivo (meccanismo della colonna etichette condivisa).
 thread_local! {
     /// Vincoli di allineamento raccolti disegnando le strip: (sezione precedente nella stessa
     /// strip, sezione, distanza dal punto allineato della precedente, quota minima di Logic).
@@ -655,7 +732,40 @@ fn label_column(app: &mut SonoraApp, ui: &mut Ui, view: Rect, top: f32) {
 /// Slot o pulsante della strip disegnato a mano: testo centrato, tagliato senza puntini se non
 /// entra (come in Logic: «Impostazi», «Usct ster»).
 fn slot_paint(ui: &mut Ui, text: &str, fill: Color32, fg: Color32, w: f32) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(w, SLOT_H), Sense::click());
+    slot_paint_h(ui, text, fill, fg, w, slot_h())
+}
+
+thread_local! {
+    /// Altezza degli slot pieni in corso di disegno (20 nel mixer della 13, altrimenti SLOT_H).
+    static SLOT_H_NOW: std::cell::Cell<f32> = const { std::cell::Cell::new(SLOT_H) };
+    /// Righe di effetti audio del mixer: il massimo fra le strip visibili (Logic 13 riempie le
+    /// strip con meno plug-in con slot vuoti fino a quel numero).
+    static AFX_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+fn slot_h() -> f32 {
+    SLOT_H_NOW.with(|c| c.get())
+}
+/// Numero di effetti audio di una traccia come slot del mixer.
+pub fn afx_count(t: &engine::Track) -> usize {
+    t.sfx.len() + t.inserts.len() + t.fx.comp_enabled as usize
+}
+pub fn set_afx_rows(n: usize) {
+    AFX_ROWS.with(|c| c.set(n));
+}
+/// Slot degli effetti audio di una strip del mixer della 13 con `n` plug-in e `rows` righe comuni:
+/// altezze degli slot vuoti (22 pieni, 11 il sottile in fondo). Senza plug-in in nessuna strip un
+/// solo slot vuoto da 22.
+pub fn afx_empty_slots(n: usize, rows: usize) -> Vec<f32> {
+    if rows == 0 {
+        return vec![SLOT_H];
+    }
+    let mut v = vec![SLOT_H; rows.saturating_sub(n)];
+    v.push(THIN_SLOT_H);
+    v
+}
+
+fn slot_paint_h(ui: &mut Ui, text: &str, fill: Color32, fg: Color32, w: f32, h: f32) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click());
     let fill = if resp.hovered() { shade(fill, 12) } else { fill };
     // Logic 13: slot e pulsanti con gli angoli più arrotondati (raggio 5).
     ui.painter().rect_filled(rect, CornerRadius::same(5), fill);
@@ -664,7 +774,13 @@ fn slot_paint(ui: &mut Ui, text: &str, fill: Color32, fg: Color32, w: f32) -> eg
         // nel mixer stretto Logic lo taglia («Impostazi»).
         let font = FontId::proportional(fs());
         let mut t = text.to_string();
-        if style().flat {
+        if !style().flat {
+            // Mixer (Logic 13, PNG `ax/misure/png/mixer_area_editor_slot_2560x1396`): nomi
+            // abbreviati senza «…» («Impostazio», «Ingrss1», «Usct stere»).
+            // Margine di 5 pt per lato come nel PNG («Impostazio» 56 pt nello slot di 66).
+            let fits = |t: &str| ui.painter().layout_no_wrap(t.to_string(), font.clone(), fg).size().x <= rect.width() - 10.0;
+            t = logic_abbrev(text, fits);
+        } else {
             let fits = |t: &str| ui.painter().layout_no_wrap(t.to_string(), font.clone(), fg).size().x <= rect.width() - 2.0;
             if !fits(&t) {
                 let ch: Vec<char> = text.chars().collect();
@@ -683,6 +799,61 @@ fn slot_paint(ui: &mut Ui, text: &str, fill: Color32, fg: Color32, w: f32) -> eg
     resp
 }
 
+/// Abbreviazione dei nomi negli slot del mixer di Logic 13, ricavata dal PNG
+/// `ax/misure/png/mixer_area_editor_slot_2560x1396` (regola di Sonora che riproduce i casi
+/// visti): nomi brevi noti dei plug-in («Channel EQ» → «Chan EQ», «Multipressor» → «Multipr»,
+/// «Limiter» → «Limit», solo se il nome intero non entra); poi, se il testo non entra ancora: 1) via le vocali minuscole, tranne la prima
+/// lettera, da tutte le parole salvo l'ultima («Ingresso 1» → «Ingrss 1»); 2) via gli spazi davanti
+/// alle cifre («Ingrss1»); 3) taglio a caratteri interi senza «…» («Usct stere», «Impostazio»).
+pub(crate) fn logic_abbrev(text: &str, fits: impl Fn(&str) -> bool) -> String {
+    let short = match text {
+        "Channel EQ" => "Chan EQ",
+        "Multipressor" => "Multipr",
+        "Limiter" => "Limit",
+        _ => text,
+    };
+    if fits(text) {
+        return text.to_string();
+    }
+    if short != text {
+        return short.to_string();
+    }
+    let words: Vec<&str> = text.split(' ').collect();
+    let n = words.len();
+    let step1: String = words
+        .iter()
+        .enumerate()
+        .map(|(k, w)| {
+            if k + 1 == n {
+                w.to_string()
+            } else {
+                w.chars().enumerate().filter(|(i, c)| *i == 0 || !"aeiou".contains(*c)).map(|(_, c)| c).collect()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    if fits(&step1) {
+        return step1;
+    }
+    let mut step2 = String::new();
+    let ch: Vec<char> = step1.chars().collect();
+    for (i, c) in ch.iter().enumerate() {
+        if *c == ' ' && ch.get(i + 1).is_some_and(|d| d.is_ascii_digit()) {
+            continue;
+        }
+        step2.push(*c);
+    }
+    if fits(&step2) {
+        return step2;
+    }
+    let ch: Vec<char> = step2.chars().collect();
+    let mut k = ch.len();
+    while k > 1 && !fits(ch[..k].iter().collect::<String>().trim_end()) {
+        k -= 1;
+    }
+    ch[..k].iter().collect::<String>().trim_end().to_string()
+}
+
 fn slot_button(ui: &mut Ui, text: &str, fill: Color32) -> egui::Response {
     slot_paint(ui, text, fill, Color32::WHITE, inner_w())
 }
@@ -698,7 +869,7 @@ struct Zones {
 
 /// `on`: stato di accensione (None = lo slot non si può spegnere: niente zona a sinistra).
 fn slot_zones(ui: &mut Ui, text: &str, fill: Color32, on: Option<bool>) -> Zones {
-    let (rect, whole) = ui.allocate_exact_size(vec2(inner_w(), SLOT_H), Sense::hover());
+    let (rect, whole) = ui.allocate_exact_size(vec2(inner_w(), slot_h()), Sense::hover());
     let zw = 10.0;
     let left = Rect::from_min_max(rect.min, pos2(rect.left() + if on.is_some() { zw } else { 0.0 }, rect.bottom()));
     let right = Rect::from_min_max(pos2(rect.right() - zw, rect.top()), rect.max);
@@ -733,7 +904,7 @@ fn slot_zones(ui: &mut Ui, text: &str, fill: Color32, on: Option<bool>) -> Zones
     // Accensione: clic sul pulsante a sinistra; trascinando su/giù dal pulsante tutti gli slot
     // toccati passano allo stesso stato (manuale: «click a plug-in slot, then drag the pointer up
     // or down. All swiped plug-in slots switch to the same state»).
-    let swipe_id = egui::Id::new("mixer_bypass_swipe");
+    let swipe_id = egui::Id::unique("mixer_bypass_swipe");
     let mut power = on.is_some() && zp.clicked();
     if let Some(cur) = on {
         if zp.drag_started() {
@@ -768,7 +939,8 @@ fn empty_slot_w(ui: &mut Ui, label: &str, w: f32) -> egui::Response {
 
 /// Pulsante a lettera della strip (M, S, R, I, D): grigio, colorato quando è attivo.
 pub(crate) fn strip_toggle(ui: &mut Ui, on: &mut bool, letter: &str, on_color: Color32, tooltip: &str) -> egui::Response {
-    let w = ((inner_w() - 2.0) / 2.0).floor();
+    // Logic 13: M e S affiancati senza spazio (33 + 33 nel mixer, 36 + 36 nell'Inspector).
+    let w = (inner_w() / 2.0).floor();
     let (rect, mut resp) = ui.allocate_exact_size(vec2(w, SLOT_H), Sense::click());
     if resp.clicked() {
         *on = !*on;
@@ -783,9 +955,10 @@ pub(crate) fn strip_toggle(ui: &mut Ui, on: &mut bool, letter: &str, on_color: C
 /// Riga vuota alta quanto una riga di pulsanti (tiene allineati M/S e nome fra le strip).
 /// Riga di pulsanti larga metà strip, a destra, sul fondo del fader appena disegnato.
 pub(crate) fn beside_fader(ui: &mut Ui, add: impl FnOnce(&mut Ui, f32)) {
-    let w = ((inner_w() - 2.0) / 2.0).floor();
+    let w = (inner_w() / 2.0).floor();
     let right = ui.max_rect().right();
-    let bottom = ui.min_rect().bottom();
+    // Logic 13: R/I e Bnc finiscono sulla riga M/S, 7 pt sotto il fondo dello slider.
+    let bottom = ui.min_rect().bottom() + FADER_MS_GAP;
     let r = Rect::from_min_size(pos2(right - w, bottom - SLOT_H), vec2(w, SLOT_H));
     // Figlia senza allocazione: i pulsanti stanno sopra il fondo del fader e non spostano la riga
     // M/S che segue (prima Bnc e R/I abbassavano M/S e il nome di 2 pt rispetto alle altre strip).
@@ -812,13 +985,13 @@ pub(crate) fn blank_row(ui: &mut Ui) {
 
 /// Riga di pulsanti a lettera centrata nella strip.
 fn toggle_row(ui: &mut Ui, n: usize, add: impl FnOnce(&mut Ui)) {
-    let w = ((inner_w() - 2.0) / 2.0).floor();
-    let tot = n as f32 * w + (n.saturating_sub(1)) as f32 * 2.0;
-    // AX: 2 pt fra il fondo del fader (= fondo di Bnc e R/I) e la riga M/S (mixer: fader
-    // …836, Bnc 818…836, M 838; Inspector: Bnc 827…845, M 847).
-    ui.add_space(2.0);
+    let w = (inner_w() / 2.0).floor();
+    let tot = n as f32 * w;
+    // Logic 13: M/S 7 pt sotto il fondo dello slider (mixer: slider 0…180, M +187; Inspector:
+    // slider 1187…1367, M 1374). 12.3: 2 pt.
+    ui.add_space(FADER_MS_GAP);
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
+        ui.spacing_mut().item_spacing.x = 0.0;
         ui.add_space(((inner_w() - tot) / 2.0).max(0.0));
         add(ui);
     });
@@ -894,6 +1067,7 @@ pub fn strip(app: &mut SonoraApp, ui: &mut Ui, s: Strip, height: f32) -> Rect {
                 ui.spacing_mut().interact_size.y = SLOT_H;
                 let top = ui.cursor().top();
                 match s {
+                    Strip::Track(i) if app.project.tracks[i].folder => folder_strip(app, ui, i, height, top),
                     Strip::Track(i) if app.project.tracks[i].ext_midi.as_ref().is_some_and(|x| x.audio_in.is_none()) => midi_strip(app, ui, i, height, top),
                     Strip::Track(i) => track_strip(app, ui, i, height, top),
                     Strip::Master => master_strip(app, ui, height, top),
@@ -928,7 +1102,7 @@ fn track_strip(app: &mut SonoraApp, ui: &mut Ui, i: usize, height: f32, top: f32
     let id = t.id;
     let vca = t.vca;
     let midi = !t.is_audio() && !t.is_aux_channel() && t.stack.is_none();
-    let kn = 37.0; // AX: manopola Pan 37×37
+    let kn = PAN_KNOB; // Logic 13: manopola Pan 36×36
     // Vista ▸ Componenti della channel strip (solo nel mixer: le strip dell'Inspector li hanno tutti).
     let flat = style().flat;
     let on = |app: &SonoraApp, k: usize| flat || crate::mixmenus::comp_on(app, k);
@@ -1114,9 +1288,10 @@ fn track_strip(app: &mut SonoraApp, ui: &mut Ui, i: usize, height: f32, top: f32
 
 /// Etichetta del nome in fondo al channel strip.
 pub(crate) fn name_label(ui: &mut Ui, name: &str, col: Color32) -> egui::Response {
-    // AX: campo del nome 66×24 (mixer, 5 pt sotto M/S) / 117×24 (Inspector, 10 pt sotto).
-    ui.add_space(if style().flat { 8.0 } else { 3.0 });
-    let (rect, resp) = ui.allocate_exact_size(vec2(inner_w(), 24.0), Sense::click());
+    // Logic 13: campo del nome 72×26 3 pt sotto M/S (mixer) / 117×24 6 pt sotto (Inspector).
+    // 12.3: 66×24 a 5 pt, 117×24 a 10 pt.
+    ui.add_space(if style().flat { 4.0 } else { 1.0 });
+    let (rect, resp) = ui.allocate_exact_size(vec2(inner_w(), if style().flat { 24.0 } else { 26.0 }), Sense::click());
     let st = style();
     if st.flat {
         // Inspector: nome in chiaro sul fondo del pannello, senza fascia colorata.
@@ -1348,7 +1523,7 @@ fn master_strip(app: &mut SonoraApp, ui: &mut Ui, height: f32, top: f32) {
     }
     if on_c(app, crate::mixmenus::C_PAN) {
         sec_mark(app, ui, SEC_PAN);
-        let kn = 37.0; // AX: manopola Pan 37×37
+        let kn = PAN_KNOB; // Logic 13: manopola Pan 36×36
         let bal = app.project.master_pan;
         pan_knob(ui, &mut app.project.master_pan, kn, None).on_hover_text(engine::tf!("Bilanciamento: {} · doppio clic o Alt+clic: centro", "Balance: {} · double-click or Option-click: center", pan_label(bal)));
     }
@@ -1437,6 +1612,70 @@ fn util_strip(app: &mut SonoraApp, ui: &mut Ui, s: Strip, height: f32, top: f32)
 }
 
 /// Channel strip MIDI (traccia MIDI esterna): Rev, Chor, pan, volume MIDI 0–127 e M.
+/// Strip di una traccia cartella (Mixer ▸ Vista ▸ Tracce cartella). Il motore di Sonora non ha un
+/// bus della cartella: le regioni delle tracce contenute suonano nei canali delle loro tracce
+/// (`engine::folders`), quindi la strip non ha fader, pan né plug-in. Ha quello che il motore
+/// applica davvero alla cartella: Muto e Assolo (che `playback_view` estende a tutto il
+/// contenuto), il nome con il colore e il doppio clic che entra nella cartella (manuale 13
+/// p. 644: «Double-click the folder track in the Mixer»). L'audit non ha un PNG di questa strip:
+/// l'aspetto è quello delle strip della 13.
+fn folder_strip(app: &mut SonoraApp, ui: &mut Ui, i: usize, height: f32, top: f32) {
+    let id = app.project.tracks[i].id;
+    let used = align_fader(app, ui, top);
+    let fh = fader_h(height, used);
+    let (area, resp) = ui.allocate_exact_size(vec2(inner_w(), FIELD_H + 4.0 + fh), Sense::click());
+    // Icona della cartella al centro dell'area vuota.
+    let c = area.center();
+    let col = Color32::from_gray(0x8a);
+    let body = Rect::from_center_size(c + vec2(0.0, 2.0), vec2(26.0, 18.0));
+    ui.painter().rect_stroke(body, CornerRadius::same(2), Stroke::new(1.5, col), egui::StrokeKind::Inside);
+    ui.painter().line_segment([pos2(body.left() + 1.0, body.top() - 3.0), pos2(body.left() + 10.0, body.top() - 3.0)], Stroke::new(1.5, col));
+    if resp.double_clicked() {
+        if let Some(rid) = app.project.tracks[i].regions.iter().find(|r| r.folder.is_some()).map(|r| r.id) {
+            app.enter_folder(rid);
+            return;
+        }
+    } else if resp.clicked() {
+        app.click_track(id, ui.input(|i| i.modifiers.command || i.modifiers.shift));
+    }
+    let t = &mut app.project.tracks[i];
+    toggle_row(ui, 2, |ui| {
+        strip_toggle(ui, &mut t.mute, "M", theme::MUTE, tx("Muto", "Mute"));
+        strip_toggle(ui, &mut t.solo, "S", theme::SOLO, tx("Assolo", "Solo"));
+    });
+    let name = app.project.tracks[i].name.clone();
+    let col = name_bar_color(theme::track_color(app.project.tracks[i].color));
+    let r = name_label(ui, &name, col);
+    if r.double_clicked() {
+        if let Some(rid) = app.project.tracks[i].regions.iter().find(|r| r.folder.is_some()).map(|r| r.id) {
+            app.enter_folder(rid);
+        }
+    } else if r.clicked() {
+        app.click_track(id, ui.input(|i| i.modifiers.command || i.modifiers.shift));
+    }
+}
+
+/// Campo numerico della strip MIDI (Programma, Banco): «--» senza valore; trascinare cambia il
+/// valore, Alt+clic lo toglie (Logic: il campo spento non invia nulla).
+fn midi_value_field(ui: &mut Ui, label: &str, v: &mut Option<u16>, max: u16) {
+    let text = match v {
+        Some(n) => format!("{label} {n}"),
+        None => format!("{label} --"),
+    };
+    let resp = db_field(ui, &text, inner_w());
+    if resp.clicked() && ui.input(|i| i.modifiers.alt) {
+        *v = None;
+    } else if resp.dragged() {
+        let d = (-resp.drag_delta().y / 3.0).round() as i32;
+        if d != 0 {
+            let cur = v.unwrap_or(0) as i32;
+            *v = Some((cur + d).clamp(0, max as i32) as u16);
+        }
+    } else if resp.clicked() && v.is_none() {
+        *v = Some(0);
+    }
+}
+
 fn midi_strip(app: &mut SonoraApp, ui: &mut Ui, i: usize, height: f32, top: f32) {
     let id = app.project.tracks[i].id;
     let mut x = app.project.tracks[i].ext_midi.clone().unwrap_or_default();
@@ -1446,7 +1685,27 @@ fn midi_strip(app: &mut SonoraApp, ui: &mut Ui, i: usize, height: f32, top: f32)
         app.selected_track = Some(id);
         app.show_inspector = true;
     }
-    for (label, v) in [("Rev", &mut x.reverb), ("Chor", &mut x.chorus)] {
+    // Mixer ▸ Vista ▸ Componenti channel strip MIDI (manuale 13 p. 641: Nome strumento,
+    // Programma, Banco, Assegna 1…5). Assegna 1 e 2 sono le manopole Rev (CC 91) e Chor (CC 93)
+    // del modello di Sonora; Assegna 3…5 non hanno un controllo nel modello e nel menu sono
+    // disattivati. Nell'Inspector (strip piatte) si vedono sempre tutti.
+    let mc = if style().flat { [true; 8] } else { app.mixer_vopt.midi_comp };
+    if mc[0] {
+        let name = format!("{} · {}", app.project.tracks[i].name, x.channel.max(1));
+        slot_paint(ui, &name, empty_fill(), Color32::from_gray(0xc8), inner_w());
+    }
+    if mc[1] {
+        let mut v = x.program.map(u16::from);
+        midi_value_field(ui, tx("Prg", "Prg"), &mut v, 127);
+        x.program = v.map(|n| n as u8);
+    }
+    if mc[2] {
+        midi_value_field(ui, tx("Banco", "Bank"), &mut x.bank, 16383);
+    }
+    for (k, (label, v)) in [("Rev", &mut x.reverb), ("Chor", &mut x.chorus)].into_iter().enumerate() {
+        if !mc[3 + k] {
+            continue;
+        }
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             let mut f = v.unwrap_or(0) as f32;
@@ -1554,7 +1813,7 @@ fn eq_active(fx: &engine::FxSettings) -> bool {
 
 /// Campo scuro della riga dB (valore del fader, picco).
 fn db_field(ui: &mut Ui, text: &str, w: f32) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(w, SLOT_H), Sense::click_and_drag());
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, FIELD_H), Sense::click_and_drag());
     ui.painter().rect_filled(rect, CornerRadius::same(1), theme::DB_FIELD);
     ui.painter().with_clip_rect(rect).text(pos2(rect.left() + 2.0, rect.center().y), Align2::LEFT_CENTER, text, FontId::proportional(fs()), Color32::WHITE);
     resp
@@ -1589,7 +1848,7 @@ fn midi_fx_slots(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
     let r = empty_slot(ui, tx("Effetto MIDI", "MIDI FX"));
     egui::Popup::menu(&r).show(|ui| {
         // Campo Cerca in cima al menu (Logic 13).
-        let qid = egui::Id::new(("midi_fx_search", id));
+        let qid = egui::Id::unique(("midi_fx_search", id));
         let q = crate::slotmenu::search_field(ui, qid);
         let list = crate::slotmenu::midi_fx_matches(&q);
         if list.is_empty() {
@@ -1751,64 +2010,39 @@ fn insert_menu(app: &mut SonoraApp, ui: &mut Ui, uid: u64, bypass: bool) {
     }
 }
 
-/// Menu degli effetti (Sonora e VST3) aperto da uno slot vuoto. Restituisce l'effetto VST3 scelto.
-/// Contenuto del menu plug-in (senza il popup): `Some(Some(info))` = inserimento scelto,
-/// `Some(None)` = aprire il gestore plugin, `None` = nessuna scelta.
-fn effect_menu_content(app: &mut SonoraApp, ui: &mut Ui) -> Option<Option<vst3host::PluginInfo>> {
-    let effects: Vec<_> = app.plugins.effects().into_iter().cloned().collect();
-    if effects.is_empty() {
-        ui.label(RichText::new(tx("Nessun effetto plug-in trovato", "No plug-in effects found")).size(10.5));
-        if crate::theme::btn(ui, tx("Gestore plugin…", "Plug-in Manager…")).clicked() {
-            return Some(None);
+fn audio_fx_slots(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
+    // Logic 13 nel mixer (ax/misure/mixer_confronto_12.3_13.0.json): slot pieni 66×20 sotto una
+    // barra di inserimento di 1 pt (passo 21), poi slot vuoti 66×22 a passo 21 fino al numero di
+    // plug-in della strip che ne ha di più, e uno slot sottile 66×11 in fondo; senza plug-in in
+    // nessuna strip un solo slot vuoto 66×22. Nell'Inspector uno slot vuoto dopo i plug-in.
+    let mixer13 = narrow();
+    let n = afx_count(&app.project.tracks[i]);
+    let rows = AFX_ROWS.with(|c| c.get()).max(n);
+    let empties = if mixer13 { afx_empty_slots(n, rows) } else { vec![SLOT_H] };
+    ui.scope(|ui| {
+        if mixer13 {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            SLOT_H_NOW.with(|c| c.set(FILLED_H));
         }
-    }
-    // Vista ▸ Mixer ▸ Mostra l'elenco dei plug-in recenti nel menu plug-in.
-    if app.prefs.recent_plugins {
-        let recent: Vec<&vst3host::PluginInfo> = app.prefs.recent_plugin_ids.iter().filter_map(|k| effects.iter().find(|i| format!("{}|{}", i.path, i.class_id) == *k)).take(5).collect();
-        if !recent.is_empty() {
-            ui.label(RichText::new(tx("Recenti", "Recent")).size(10.0).color(theme::TEXT_DIM));
-            for info in recent {
-                if crate::theme::btn(ui, crate::plugins::display_name(info)).clicked() {
-                    return Some(Some(info.clone()));
-                }
+        afx_filled_slots(app, ui, i, mixer13);
+        SLOT_H_NOW.with(|c| c.set(SLOT_H));
+        for (k, h) in empties.iter().enumerate() {
+            if mixer13 && k > 0 {
+                ui.add_space(SLOT_STEP - SLOT_H);
             }
-            ui.separator();
-        }
-    }
-    let mut vendor = String::new();
-    for info in &effects {
-        if info.vendor != vendor {
-            vendor = info.vendor.clone();
-            ui.label(RichText::new(&vendor).size(10.0).color(theme::TEXT_DIM));
-        }
-        if crate::theme::btn(ui, crate::plugins::display_name(info)).clicked() {
-            return Some(Some(info.clone()));
-        }
-    }
-    None
-}
-
-fn effect_menu(app: &mut SonoraApp, resp: &egui::Response) -> Option<vst3host::PluginInfo> {
-    let mut chosen = None;
-    let mut manager = false;
-    egui::Popup::menu(resp).show(|ui| {
-        ui.set_min_width(200.0);
-        match effect_menu_content(app, ui) {
-            Some(info) => chosen = info,
-            None => manager = true,
+            let resp = slot_paint_h(ui, if narrow() { "" } else { tx("Effetto audio", "Audio FX") }, empty_fill(), theme::SLOT_EMPTY_TEXT, inner_w(), *h);
+            afx_slot_menu(app, ui, i, resp, k);
         }
     });
-    if manager {
-        app.show_plugin_manager = true;
-    }
-    if let Some(info) = &chosen {
-        crate::prefs::note_recent_plugin(&mut app.prefs, &format!("{}|{}", info.path, info.class_id));
-    }
-    chosen
 }
 
-fn audio_fx_slots(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
+/// Slot pieni degli effetti audio (compressore del canale, effetti di Sonora, plug-in esterni).
+fn afx_filled_slots(app: &mut SonoraApp, ui: &mut Ui, i: usize, bars: bool) {
     let id = app.project.tracks[i].id;
+    if bars && afx_count(&app.project.tracks[i]) > 0 {
+        ui.add_space(1.0);
+        ui.spacing_mut().item_spacing.y = 1.0;
+    }
     // Vecchio compressore del canale (impostazioni EQ/compressore di base) mostrato come slot.
     let comp = app.project.tracks[i].fx.comp_enabled;
     if comp {
@@ -1831,18 +2065,27 @@ fn audio_fx_slots(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
     for (uid, name, bypass) in inserts {
         insert_button(app, ui, uid, &name, bypass);
     }
-    let resp = empty_slot(ui, tx("Effetto audio", "Audio FX"));
+    if bars {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        // Lo slot vuoto che segue comincia subito sotto l'ultimo plug-in (senza barra).
+        if afx_count(&app.project.tracks[i]) > 0 {
+            ui.add_space(-1.0);
+        }
+    }
+}
+
+/// Menu di uno slot vuoto degli effetti audio (slotmenu.rs); Alt+clic mostra anche i Legacy.
+fn afx_slot_menu(app: &mut SonoraApp, ui: &mut Ui, i: usize, resp: egui::Response, k: usize) {
+    let id = app.project.tracks[i].id;
     if resp.clicked() {
         app.selected_track = Some(id);
-    }
-    // Menu dello slot come in Logic (slotmenu.rs); Alt+clic mostra anche i plug-in Legacy.
-    if resp.clicked() {
         let alt = ui.input(|i| i.modifiers.alt);
-        ui.data_mut(|d| d.insert_temp(egui::Id::new(("fx_slot_legacy", id)), alt));
+        ui.data_mut(|d| d.insert_temp(egui::Id::unique(("fx_slot_legacy", id)), alt));
     }
-    let legacy = ui.data(|d| d.get_temp::<bool>(egui::Id::new(("fx_slot_legacy", id)))).unwrap_or(false);
+    let legacy = ui.data(|d| d.get_temp::<bool>(egui::Id::unique(("fx_slot_legacy", id)))).unwrap_or(false);
     let room = app.project.tracks[i].sfx.len() < engine::audiofx::MAX_FX_SLOTS;
     let mut pick = None;
+    let _ = k;
     egui::Popup::menu(&resp).show(|ui| pick = crate::slotmenu::audio_fx_menu(app, ui, id, room, legacy));
     let (mut add, mut dual): (Option<u8>, bool) = (None, false);
     match pick {
@@ -2308,9 +2551,10 @@ fn output_slot(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
 
 fn group_slot(app: &mut SonoraApp, ui: &mut Ui, i: usize) {
     let g = app.project.tracks[i].group;
+    // Logic 13: popup Gruppo 64×20 (Inspector 70×20), 1 pt dentro i margini.
     let r = match g.and_then(|g| app.project.groups.iter().find(|x| x.id == g)) {
-        Some(x) => slot_button(ui, &x.name.clone(), Color32::from_rgb(0x4a, 0x3a, 0x5a)),
-        None => empty_slot(ui, tx("Gruppo", "Group")),
+        Some(x) => slot_paint_h(ui, &x.name.clone(), Color32::from_rgb(0x4a, 0x3a, 0x5a), Color32::WHITE, inner_w() - 2.0, FIELD_H),
+        None => slot_paint_h(ui, if narrow() { "" } else { tx("Gruppo", "Group") }, empty_fill(), theme::SLOT_EMPTY_TEXT, inner_w() - 2.0, FIELD_H),
     };
     egui::Popup::menu(&r).show(|ui| {
         // Ordine di Logic: Apri impostazioni Gruppo…, Nessun gruppo, gruppi, «Gruppo N: (nuovo)».
@@ -2486,7 +2730,7 @@ fn input_gain_field(app: &mut SonoraApp, ui: &mut Ui, i: usize, slot: Rect) {
     let knob_c = pos2(slot.right() - 7.5, field.center().y);
     let knob = Rect::from_center_size(knob_c, vec2(15.0, 15.0));
     let v = app.audio_prefs.input_gain(ch);
-    let id = ui.id().with(("input_gain", app.project.tracks[i].id));
+    let id = ui.scope_id().with(("input_gain", app.project.tracks[i].id));
     let edit_id = id.with("edit");
     let editing = ui.data(|d| d.get_temp::<String>(edit_id));
     let fr = ui.interact(field, id.with("f"), Sense::click_and_drag());
@@ -2516,7 +2760,7 @@ fn input_gain_field(app: &mut SonoraApp, ui: &mut Ui, i: usize, slot: Rect) {
     p.rect_filled(field, 0.0, Color32::from_rgb(0x36, 0x36, 0x36));
     p.rect_filled(field.shrink(1.0), 0.0, Color32::from_rgb(0x39, 0x39, 0x39));
     if let Some(mut text) = editing {
-        let te = ui.put(field.shrink(1.0), egui::TextEdit::singleline(&mut text).horizontal_align(egui::Align::Center).frame(egui::Frame::NONE).font(FontId::proportional(11.0)).text_color(Color32::WHITE));
+        let te = ui.put(field.shrink(1.0), egui::TextEdit::singleline(&mut text).align(egui::Align2::CENTER_TOP).frame(egui::Frame::NONE).font(FontId::proportional(11.0)).text_color(Color32::WHITE));
         te.request_focus();
         let done = te.lost_focus();
         if done {
@@ -2840,7 +3084,7 @@ fn binaural_plane_big(ui: &mut Ui, b: &mut engine::binpan::BinPan, stereo: bool,
     let c = rect.center();
     let rad = size / 2.0 - 8.0;
     let at = |a: f32, d: f32| c + vec2(a.to_radians().sin(), -a.to_radians().cos()) * d * rad;
-    let grab = egui::Id::new("bin_grab");
+    let grab = egui::Id::unique("bin_grab");
     if resp.clicked() && ui.input(|i| i.modifiers.alt) {
         // Alt+clic: puck di direzione al centro davanti.
         b.angle = 0.0;
@@ -2943,7 +3187,7 @@ pub fn binaural_window(app: &mut SonoraApp, ctx: &egui::Context) {
     let stereo = matches!(app.project.tracks[k].instrument, Instrument::Plugin(_) | Instrument::Audio(_) | Instrument::Aux);
     let mut open = true;
     let title = format!("{} — {}", app.project.tracks[k].name, tx("Binaural Panner", "Binaural Panner"));
-    egui::Window::new(title).id(egui::Id::new("binaural_win")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+    egui::Window::new(title).id(egui::Id::unique("binaural_win")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
         ui.horizontal_top(|ui| {
             let mut b = app.project.tracks[k].binaural.unwrap_or_default();
             ui.vertical(|ui| {
@@ -3057,10 +3301,10 @@ pub fn fader(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_meter
 
 /// Come `fader`, con un misuratore multicanale (canali surround) al posto di quello stereo.
 pub fn fader_ex(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_meter: bool, multi: Option<&[(engine::surround::Spk, f32)]>) {
-    let h = height.clamp(44.0, 600.0);
+    let _h = height.clamp(44.0, 600.0);
     let mpeak = multi.map(|m| m.iter().fold(0f32, |a, c| a.max(c.1))).unwrap_or(0.0);
     // Balistica (Impostazioni ▸ Vista ▸ Mixer): ritorno in dB/s e tenuta del picco.
-    let mid = ui.id().with("fader_meter_ballistics");
+    let mid = ui.scope_id().with("fader_meter_ballistics");
     let (now, dt) = ui.input(|i| (i.time, i.stable_dt));
     let lr = |v: f32| gain_to_db(v.max(1e-6)).max(-60.0);
     let st: [(f32, f32, f64); 2] = ui.ctx().data(|d| d.get_temp(mid)).unwrap_or([(-60.0, -60.0, 0.0); 2]);
@@ -3073,7 +3317,9 @@ pub fn fader_ex(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_me
     ui.spacing_mut().item_spacing.y = 0.0;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        let w = if no_meter { inner_w() } else { (inner_w() - 2.0) / 2.0 };
+        // Logic 13: due campi 31×20 (Inspector 34×20) a 1 pt dai bordi, 2 pt fra i due.
+        let w = if no_meter { inner_w() - 2.0 } else { ((inner_w() - 4.0) / 2.0).floor() };
+        ui.add_space(1.0);
         let r = db_field(ui, &db_text(*db), w);
         if r.dragged() {
             *db = ((*db - r.drag_delta().y * 0.1).clamp(-60.0, 6.0) * 10.0).round() / 10.0;
@@ -3084,11 +3330,13 @@ pub fn fader_ex(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_me
         r.on_hover_text(tx("Volume in dB: trascina in verticale · Alt+clic o doppio clic: 0 dB", "Volume in dB: drag vertically · Option-click or double-click: 0 dB"));
         if !no_meter {
             let pk = if peak < -59.0 { String::new() } else { db_text(peak) };
-            let (rect, _) = ui.allocate_exact_size(vec2(w, SLOT_H), Sense::hover());
+            let (rect, _) = ui.allocate_exact_size(vec2(w, FIELD_H), Sense::hover());
             ui.painter().rect_filled(rect, CornerRadius::same(1), theme::DB_FIELD);
             ui.painter().with_clip_rect(rect).text(pos2(rect.left() + 2.0, rect.center().y), Align2::LEFT_CENTER, pk, FontId::proportional(fs()), if peak > -0.1 { theme::METER_RED } else { Color32::WHITE });
         }
     });
+    // Logic 13: lo slider comincia 4 pt sotto i campi (12.3: 1).
+    ui.add_space(3.0);
     fader_block(ui, db, meter, height, no_meter, multi);
     ui.spacing_mut().item_spacing.y = 2.0;
 }
@@ -3118,12 +3366,14 @@ fn fader_block(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_met
     let mono = MONO_METER.with(|c| c.replace(false));
     let st = style();
     let (rect, _) = ui.allocate_exact_size(vec2(inner_w(), h), Sense::hover());
-    let off = if no_meter { inner_w() / 2.0 - fl::SLIDER_W / 2.0 } else if st.narrow { 3.0 } else { 7.0 };
+    // Logic 13: slider a x 9 nella strip del mixer e a x 31 nell'Inspector (6 e 9 pt dentro i
+    // margini; 12.3: 7 e 30).
+    let off = if no_meter { inner_w() / 2.0 - fl::SLIDER_W / 2.0 } else if st.narrow { 6.0 } else { 9.0 };
     let sl = (rect.left() + off).round();
     let top = rect.top();
     FADER_GEOM.with(|c| c.set(Some((top, h))));
     let slider = Rect::from_min_size(pos2(sl, top), vec2(fl::SLIDER_W, h));
-    let resp = ui.interact(slider.expand2(vec2(2.0, 0.0)), ui.id().with(("fader", top as i32, sl as i32)), Sense::click_and_drag());
+    let resp = ui.interact(slider.expand2(vec2(2.0, 0.0)), ui.scope_id().with(("fader", top as i32, sl as i32)), Sense::click_and_drag());
     let p = ui.painter();
     let bg = st.bg;
     let dark = shade(bg, -0x28);
@@ -3213,6 +3463,19 @@ fn fader_block(ui: &mut Ui, db: &mut f32, meter: (f32, f32), height: f32, no_met
 
 #[cfg(test)]
 mod tests {
+    /// Sessione 28: abbreviazioni degli slot come il PNG del mixer della 13 (larghezza simulata in
+    /// caratteri: 10 per gli slot da 66, 7 per l'ingresso da 44).
+    #[test]
+    fn testi_degli_slot_accorciati_come_logic() {
+        let fit = |n: usize| move |t: &str| t.chars().count() <= n;
+        assert_eq!(super::logic_abbrev("Impostazione", fit(10)), "Impostazio");
+        assert_eq!(super::logic_abbrev("Ingresso 1", fit(7)), "Ingrss1");
+        assert_eq!(super::logic_abbrev("Uscita stereo", fit(10)), "Usct stere");
+        assert_eq!(super::logic_abbrev("Channel EQ", fit(9)), "Chan EQ");
+        assert_eq!(super::logic_abbrev("Channel EQ", fit(12)), "Channel EQ");
+        assert_eq!(super::logic_abbrev("Stereo Out", fit(10)), "Stereo Out");
+    }
+
     /// Ogni tipo di effetto deve avere una categoria con un colore valido:
     /// in passato l'array dei colori era più corto delle categorie e
     /// selezionare un riverbero, un effetto di modulazione o di intonazione
@@ -3355,6 +3618,8 @@ pub fn select_strips_enabled(app: &SonoraApp, k: u8) -> bool {
     let sel = app.selected_tracks();
     match k {
         0 => strips_matching(app, 0) != sel,
+        // Logic 13 (locale_IT_mixer_Modifica_aperto): disattivata senza strip di strumento.
+        1 => !strips_matching(app, 1).is_empty(),
         9 => strips_matching(app, 9).len() > 1,
         _ => true,
     }
@@ -3379,5 +3644,97 @@ mod bypass_tests {
         assert_ne!(bypassed_fill(), theme::SLOT_FX);
         assert_eq!(slot_text_color(Some(false)), theme::MIXER_LABEL);
         assert_eq!(slot_text_color(Some(true)), Color32::WHITE);
+    }
+}
+
+#[cfg(test)]
+mod geom13_tests {
+    use super::*;
+
+    fn el(strip: &str, cond: &str, name: &str) -> (f32, f32, f32, f32) {
+        let d: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/home/claude/audit13/ax/misure/mixer_confronto_12.3_13.0.json").unwrap()).unwrap();
+        let e = &d["dati"][strip][cond]["el"][name];
+        let f = |k: &str| e[k].as_f64().unwrap_or_else(|| panic!("{strip} {cond} {name} {k}")) as f32;
+        (f("x"), f("y"), f("w"), f("h"))
+    }
+
+    /// Sessione 27: geometria della strip del mixer della 13 (area editor e finestra Mixer, dati
+    /// AX `ax/misure/mixer_confronto_12.3_13.0.json`), x dal bordo sinistro della strip.
+    #[test]
+    fn strip_del_mixer_come_logic_13() {
+        set_style(true, false);
+        for cond in ["13_area_1212", "13_area_1812", "13_finestra_1812"] {
+            let d: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("/home/claude/audit13/ax/misure/mixer_confronto_12.3_13.0.json").unwrap()).unwrap();
+            assert_eq!(d["dati"]["audio_mono"][cond]["size"][0].as_f64().unwrap() as f32, STRIP_W_NARROW, "{cond}");
+            // Pulsanti larghi quanto l'area utile, alti 22, a x 3.
+            let (x, _, w, h) = el("audio_mono", cond, "Read, automazione abilitata");
+            assert_eq!((x, w, h), (pad(), inner_w(), SLOT_H), "{cond}: Read");
+            let (x, _, w, h) = el("audio_mono", cond, "Uscita stereo");
+            assert_eq!((x, w, h), (pad(), inner_w(), SLOT_H), "{cond}: Uscita");
+            // M e S affiancati, 33×22.
+            let (xm, _, wm, hm) = el("audio_mono", cond, "muto");
+            let (xs, _, ws, _) = el("audio_mono", cond, "assolo");
+            assert_eq!((xm, wm, hm), (pad(), (inner_w() / 2.0).floor(), SLOT_H), "{cond}: muto");
+            assert_eq!((xs, ws), (pad() + (inner_w() / 2.0).floor(), (inner_w() / 2.0).floor()), "{cond}: assolo");
+            // Campi del valore e del picco 31×20 a 1 pt dai bordi.
+            let (xv, yv, wv, hv) = el("audio_mono", cond, "livello cursore volume");
+            assert_eq!((xv, wv, hv), (pad() + 1.0, ((inner_w() - 4.0) / 2.0).floor(), FIELD_H), "{cond}: campo dB");
+            assert_eq!(yv + hv + 4.0, 0.0, "{cond}: 4 pt fra i campi e lo slider");
+            // Gruppo 64×20.
+            let (xg, _, wg, hg) = el("audio_mono", cond, "gruppo");
+            assert_eq!((xg, wg, hg), (pad() + 1.0, inner_w() - 2.0, FIELD_H), "{cond}: gruppo");
+            // Pan 36×36 centrato; slider a x 9; M/S 7 pt sotto il fondo dello slider (180).
+            let (xp, _, wp, _) = el("audio_mono", cond, "panning");
+            assert_eq!(wp, PAN_KNOB);
+            assert!((xp + wp / 2.0 - (pad() + inner_w() / 2.0)).abs() <= 1.0, "{cond}: pan centrato");
+            let (xf, _, _, _) = el("audio_mono", cond, "cursore volume");
+            assert_eq!(xf, pad() + 6.0, "{cond}: slider");
+            let (_, ym, _, _) = el("audio_mono", cond, "muto");
+            assert_eq!(ym, crate::faderlaw::SLIDER_H + FADER_MS_GAP, "{cond}: M/S");
+            // Nome 72×26 3 pt sotto M/S (nella condizione senza la riga della pila).
+            let (_, yn, wn, hn) = el("audio_mono", cond, "nome");
+            assert_eq!((wn, hn), (STRIP_W_NARROW - 1.0, 26.0), "{cond}: nome");
+            if cond == "13_area_1212" {
+                assert_eq!(yn, ym + SLOT_H + 3.0, "{cond}: nome sotto M/S");
+            }
+        }
+        // Slot degli effetti audio: senza plug-in un solo slot 22; con un plug-in in una strip e
+        // tre in un'altra: 2 vuoti + il sottile, e solo il sottile (passo 21).
+        assert_eq!(afx_empty_slots(0, 0), vec![SLOT_H]);
+        assert_eq!(el("audio_mono", "13_area_1212", "plugin audio").3, SLOT_H);
+        assert_eq!(afx_empty_slots(1, 3), vec![SLOT_H, SLOT_H, THIN_SLOT_H]);
+        assert_eq!(afx_empty_slots(3, 3), vec![THIN_SLOT_H]);
+        let ys: Vec<f32> = ["plugin audio##", "plugin audio#", "plugin audio"].iter().map(|n| el("audio_mono", "13_area_1812", n).1).collect();
+        assert_eq!((ys[1] - ys[0], ys[2] - ys[1]), (SLOT_STEP, SLOT_STEP));
+        assert_eq!(el("audio_mono", "13_area_1812", "plugin audio").3, THIN_SLOT_H);
+        let (_, yq, _, hq) = el("audio_mono", "13_area_1812", "slot plug-in: Channel EQ");
+        assert_eq!(hq, FILLED_H);
+        assert_eq!(el("audio_mono", "13_area_1812", "barra di inserimento").1, yq - 1.0);
+        assert_eq!(yq + hq, ys[0], "il primo slot vuoto segue subito il plug-in");
+        let a = el("stereo_out", "13_area_1812", "slot plug-in: Multipr").1;
+        let b = el("stereo_out", "13_area_1812", "slot plug-in: Channel EQ").1;
+        assert_eq!(b - a, FILLED_H + 1.0);
+        // Inspector della 13 (AX base_inspector: Read 72×22 a x 22, M 36×22).
+        set_style(false, true);
+        assert_eq!((pad(), inner_w(), (inner_w() / 2.0).floor()), (22.0, 72.0, 36.0));
+        assert_eq!(((inner_w() - 4.0) / 2.0).floor(), 34.0);
+        set_style(false, false);
+    }
+
+    /// Vista ▸ Fader lunghi: senza, il fader del mixer resta di 180 pt (AX 13 con il mixer alto
+    /// 669); con, occupa lo spazio disponibile. Nell'Inspector resta come prima.
+    #[test]
+    fn fader_lunghi() {
+        set_style(true, false);
+        set_tall_faders(false);
+        assert_eq!(fader_h(900.0, 300.0), crate::faderlaw::SLIDER_H);
+        set_tall_faders(true);
+        assert!(fader_h(900.0, 300.0) > 400.0);
+        assert_eq!(fader_h(400.0, 300.0), crate::faderlaw::SLIDER_H);
+        set_style(false, true);
+        set_tall_faders(false);
+        assert!(fader_h(900.0, 300.0) > 400.0);
+        set_tall_faders(true);
+        set_style(false, false);
     }
 }

@@ -365,7 +365,7 @@ fn lcd_menu(app: &mut SonoraApp, ui: &mut Ui) {
 /// Messaggio di stato temporaneo (4 s) in basso a sinistra, sopra il contenuto: Logic non ha
 /// una barra di stato, quindi non si toglie spazio alla finestra.
 pub fn status_toast(app: &mut SonoraApp, ctx: &egui::Context) {
-    let id = egui::Id::new("sonora_status_toast");
+    let id = egui::Id::unique("sonora_status_toast");
     let now = ctx.input(|i| i.time);
     let (last, t): (String, f64) = ctx.data(|d| d.get_temp(id)).unwrap_or_default();
     if last != app.status {
@@ -560,7 +560,7 @@ fn lcd_font(size: f32, bold: bool) -> FontId {
 
 fn tempo_segment_g(app: &mut SonoraApp, ui: &mut Ui, pos: u64, g: &SegGeom) {
     let (rect, resp) = ui.allocate_exact_size(g.size, Sense::click_and_drag());
-    let id = ui.id().with("lcd_bpm_edit");
+    let id = ui.scope_id().with("lcd_bpm_edit");
     let mut editing: Option<String> = ui.data(|d| d.get_temp(id));
     let now = app.project.bpm_at(pos);
     if resp.double_clicked() {
@@ -577,8 +577,7 @@ fn tempo_segment_g(app: &mut SonoraApp, ui: &mut Ui, pos: u64, g: &SegGeom) {
             fr,
             egui::TextEdit::singleline(txt)
                 .frame(egui::Frame::NONE)
-                .horizontal_align(egui::Align::Center)
-                .vertical_align(egui::Align::Center)
+                .align(egui::Align2::CENTER_CENTER)
                 .text_color(theme::LCD_TEXT)
                 .font(lcd_font(g.value_font, g.bold))
                 .margin(vec2(0.0, 0.0))
@@ -705,12 +704,12 @@ mod lcd_tempo_tests {
         app.project.bpm = 120.0;
         let ctx = egui::Context::default();
         let key = |k| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
-        let mut frame = |app: &mut SonoraApp, start: Option<&str>, ev: Vec<egui::Event>| -> bool {
+        let frame = |app: &mut SonoraApp, start: Option<&str>, ev: Vec<egui::Event>| -> bool {
             let ri = egui::RawInput { events: ev, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(800.0, 600.0))), ..Default::default() };
             let mut open = false;
             let mut out = ctx.run_ui(ri, |ui| {
-                egui::CentralPanel::default().show_inside(ui, |ui| {
-                    let id = ui.id().with("lcd_bpm_edit");
+                egui::CentralPanel::default().show(ui, |ui| {
+                    let id = ui.scope_id().with("lcd_bpm_edit");
                     if let Some(s) = start {
                         ui.data_mut(|d| d.insert_temp(id, s.to_string()));
                     }

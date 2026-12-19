@@ -142,15 +142,6 @@ pub(crate) fn paint_clip(p: &egui::Painter, project: &Project, pool: &AudioPool,
     }
 }
 
-/// Applica una modifica al clip della regione e, nelle cartelle take, a tutte le take.
-fn edit_clips(app: &mut SonoraApp, f: impl Fn(&mut AudioClip)) {
-    if let Some(r) = app.selected_region_mut() {
-        for c in r.clips_mut() {
-            f(c);
-        }
-    }
-}
-
 /// Editor Traccia audio (vedi `ate.rs`).
 pub fn editor(app: &mut SonoraApp, ui: &mut Ui) {
     crate::ate::editor(app, ui);

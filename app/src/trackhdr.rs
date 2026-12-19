@@ -153,7 +153,7 @@ fn applies(app: &SonoraApp, i: usize, b: Btn) -> bool {
     }
 }
 
-/// Pulsante dell'intestazione con clic, Ctrl+clic (tutte le tracce), Alt+clic e scorrimento.
+// Pulsante dell'intestazione con clic, Ctrl+clic (tutte le tracce), Alt+clic e scorrimento.
 thread_local! {
     /// Geometria di Logic per il prossimo pulsante: (larghezza, altezza, angoli arrotondati a
     /// sinistra, a destra). AX: M 22, S 21, R 22, I 21, alti 19, a coppie unite.

@@ -4395,10 +4395,6 @@ fn is_zero_u8(v: &u8) -> bool {
     *v == 0
 }
 
-fn is_zero_u32(v: &u32) -> bool {
-    *v == 0
-}
-
 /// Campi degli attributi nota della partitura in `Note::sattr` (bit, larghezza).
 pub mod sattr {
     pub const ACC: (u32, u32) = (0, 2);

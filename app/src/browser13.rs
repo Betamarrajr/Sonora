@@ -363,7 +363,7 @@ fn icon_for(p: &egui::Painter, c: egui::Pos2, view: View, col: Color32) {
 
 /// Pulsante quadrato 34×24 della barra del Browser (blu se acceso).
 fn square_btn(ui: &mut Ui, r: Rect, on: bool, enabled: bool, id: &str, paint: impl FnOnce(&egui::Painter, egui::Pos2, Color32)) -> egui::Response {
-    let resp = ui.interact(r, egui::Id::new(id), if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(r, egui::Id::unique(id), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
     p.rect_filled(r, CornerRadius::same(7), if on { theme::BLUE_ON } else { theme::WIDGET_BG });
     paint(p, r.center(), if enabled { Color32::WHITE } else { Color32::from_gray(0x60) });
@@ -422,7 +422,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     // Linea scura sotto la riga di ricerca (PNG: y +82) e testo «Cerca» a +24.
     p.line_segment([pos2(l, t + 82.5), pos2(full.right(), t + 82.5)], Stroke::new(1.0, Color32::from_rgb(0x1a, 0x1a, 0x1a)));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(Rect::from_min_max(sr.min + vec2(22.0, 3.0), sr.max - vec2(8.0, 3.0))));
-    let te = child.add(egui::TextEdit::singleline(&mut app.br13.query).id(egui::Id::new("br13_search")).frame(egui::Frame::NONE).hint_text(tx("Cerca", "Search")).desired_width(sr.width() - 40.0));
+    let te = child.add(egui::TextEdit::singleline(&mut app.br13.query).id(egui::Id::unique("br13_search")).frame(egui::Frame::NONE).hint_text(tx("Cerca", "Search")).desired_width(sr.width() - 40.0));
     if std::mem::take(&mut app.br13.focus_search) {
         te.request_focus();
     }
@@ -448,7 +448,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     let entries: [(View, &str, f32); 5] = [(View::All, tx("Tutto", "All"), 8.0), (View::Loops, tx("Loop e one-Shot", "Loops & One-Shots"), 44.0), (View::Instruments, tx("Strumenti", "Instruments"), 70.0), (View::Effects, tx("Effetti", "Effects"), 96.0), (View::Presets, tx("Preset di plugin", "Plug-in Presets"), 141.0)];
     for (v, label, dy) in entries {
         let r = Rect::from_min_size(pos2(l + 8.0, side.top() + dy), vec2(row_w, 24.0));
-        let resp = ui.interact(r, egui::Id::new(("br13_side", label)), Sense::click());
+        let resp = ui.interact(r, egui::Id::unique(("br13_side", label)), Sense::click());
         if app.br13.view == v {
             p.rect_filled(r, CornerRadius::same(7), SEL_BG);
         }
@@ -467,7 +467,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     let lib_r = Rect::from_min_size(pos2(l + 8.0, side.top() + 186.0), vec2(row_w, 24.0));
     p.rect_stroke(Rect::from_center_size(lib_r.left_center() + vec2(14.0, 0.0), vec2(12.0, 12.0)), 2.0, Stroke::new(1.3, Color32::from_gray(0xe0)), egui::StrokeKind::Middle);
     p.with_clip_rect(lib_r).text(lib_r.left_center() + vec2(30.0, 0.0), Align2::LEFT_CENTER, tx("Libreria suoni", "Sound Library"), FontId::proportional(13.0), Color32::from_gray(0xe0));
-    if ui.interact(lib_r, egui::Id::new("br13_soundlib"), Sense::click()).clicked() {
+    if ui.interact(lib_r, egui::Id::unique("br13_soundlib"), Sense::click()).clicked() {
         app.status = tx("Sonora non scarica pacchetti di suoni: aggiungi le tue cartelle con «+» ▸ Aggiungi posizione", "Sonora does not download sound packs: add your folders with “+” ▸ Add Location").into();
     }
     // Posizioni e ricerche smart dell'utente.
@@ -476,7 +476,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
     let smarts: Vec<String> = app.br13.smart.iter().map(|s| s.name.clone()).collect();
     for (k, name) in locs.iter().enumerate().map(|(k, n)| (View::Location(k), n)).chain(smarts.iter().enumerate().map(|(k, n)| (View::Smart(k), n))) {
         let r = Rect::from_min_size(pos2(l + 8.0, y), vec2(row_w, 24.0));
-        let resp = ui.interact(r, egui::Id::new(("br13_user", name.as_str(), y as i32)), Sense::click());
+        let resp = ui.interact(r, egui::Id::unique(("br13_user", name.as_str(), y as i32)), Sense::click());
         if app.br13.view == k {
             p.rect_filled(r, CornerRadius::same(7), SEL_BG);
         }
@@ -540,7 +540,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
         p.rect_filled(r, CornerRadius::same(7), theme::WIDGET_BG);
         p.with_clip_rect(r.shrink(2.0)).text(r.left_center() + vec2(18.0, 0.0), Align2::LEFT_CENTER, c, FontId::proportional(12.0), Color32::WHITE);
         p.circle_stroke(r.left_center() + vec2(9.0, -1.0), 3.5, Stroke::new(1.1, Color32::from_gray(0xc0)));
-        if ui.interact(r, egui::Id::new(("br13_chip", k)), Sense::click()).on_hover_text(tx("Rimuove il filtro", "Removes the filter")).clicked() {
+        if ui.interact(r, egui::Id::unique(("br13_chip", k)), Sense::click()).on_hover_text(tx("Rimuove il filtro", "Removes the filter")).clicked() {
             remove = Some(k);
         }
         cx += w + 6.0;
@@ -550,7 +550,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
         p.circle_filled(xr.center(), 7.0, Color32::from_gray(0xa0));
         p.line_segment([xr.center() + vec2(-3.0, -3.0), xr.center() + vec2(3.0, 3.0)], Stroke::new(1.4, theme::PANEL));
         p.line_segment([xr.center() + vec2(3.0, -3.0), xr.center() + vec2(-3.0, 3.0)], Stroke::new(1.4, theme::PANEL));
-        if ui.interact(xr, egui::Id::new("br13_clear"), Sense::click()).clicked() {
+        if ui.interact(xr, egui::Id::unique("br13_clear"), Sense::click()).clicked() {
             app.br13.query.clear();
             app.br13.tags.clear();
         }
@@ -579,7 +579,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
                 p.rect_filled(r, CornerRadius::same(7), theme::BLUE_ON);
             }
             p.text(r.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.0), Color32::WHITE);
-            if ui.interact(r, egui::Id::new(("br13_ls", k)), Sense::click()).clicked() {
+            if ui.interact(r, egui::Id::unique(("br13_ls", k)), Sense::click()).clicked() {
                 app.br13.one_shot = if on { None } else { Some(k == 1) };
             }
         }
@@ -623,7 +623,7 @@ pub fn show(app: &mut SonoraApp, ui: &mut Ui) {
             if renaming {
                 let mut txt = app.br13.renaming.as_ref().map(|x| x.1.clone()).unwrap_or_default();
                 let er = Rect::from_min_max(r.left_top() + vec2(29.0, 2.0), r.right_bottom() - vec2(8.0, 2.0));
-                let te = ui.put(er, egui::TextEdit::singleline(&mut txt).id(egui::Id::new("br13_rename")));
+                let te = ui.put(er, egui::TextEdit::singleline(&mut txt).id(egui::Id::unique("br13_rename")));
                 te.request_focus();
                 if let Some(x) = app.br13.renaming.as_mut() {
                     x.1 = txt.clone();
@@ -1037,7 +1037,7 @@ pub fn add_smart(app: &mut SonoraApp) {
 fn filters_popover(app: &mut SonoraApp, ctx: &egui::Context, at: egui::Pos2) {
     let colors = [Color32::WHITE, Color32::from_rgb(0x7a, 0x8c, 0xff), Color32::from_rgb(0xe0, 0x4c, 0xe8), Color32::from_rgb(0xe0, 0x4c, 0xe8), Color32::from_rgb(0xff, 0x8a, 0x1c), Color32::from_rgb(0x2c, 0xc4, 0xe8)];
     let mut open = true;
-    egui::Area::new(egui::Id::new("br13_filters_pop")).order(egui::Order::Foreground).fixed_pos(at).show(ctx, |ui| {
+    egui::Area::new(egui::Id::unique("br13_filters_pop")).order(egui::Order::Foreground).fixed_pos(at).show(ctx, |ui| {
         egui::Frame::new().fill(Color32::from_rgb(0x2a, 0x2a, 0x2a)).stroke(Stroke::new(1.0, theme::MENU_BORDER)).corner_radius(14).inner_margin(12).show(ui, |ui| {
             ui.set_width(500.0);
             ui.horizontal(|ui| {

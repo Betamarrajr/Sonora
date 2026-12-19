@@ -176,13 +176,13 @@ provava su Windows. Le regole del progetto sono in [`CLAUDE.md`](CLAUDE.md). Le 
 | Fasi 17–21 | *User Guide* | surround, video e sincronizzazione, impostazioni e comandi, superfici di controllo, Environment |
 | Fasi 22–26 (fino alla 0.22+) | manuale *Effects* | EQ, dinamica, delay, riverberi, modulazione, amp e distorsioni, plug-in MIDI, Stem Splitter e analisi |
 | Fase 27, sessioni 9–23 | **audit su Logic 12.3 vero** | menu, finestre, misure e colori 1:1, parametri esatti dei plug-in, correzione dei bug segnalati |
-| Sessioni 24–26 | **audit su Logic 13.0** | nuova grafica scura, Browser unico, inspector unificato, Superficie sonora, nuovi comandi da tastiera, differenze 12.3→13.0 |
+| Sessioni 24–28 | **audit su Logic 13.0** | nuova grafica scura, Browser unico, inspector unificato, Superficie sonora, nuovi comandi da tastiera, differenze 12.3→13.0 |
 
 I dettagli sono qui:
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): tutte le fasi, con le pagine dei manuali, lo stato di ogni voce e i limiti
   su Windows.
-- [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md): il diario delle sessioni 9–26. Per ognuna riporta cosa è
+- [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md): il diario delle sessioni 9–28. Per ognuna riporta cosa è
   cambiato, le misure e cosa è stato verificato o no.
 - [`docs/GAP-FASE22.md`](docs/GAP-FASE22.md) e [`docs/PLUGIN_UI.md`](docs/PLUGIN_UI.md): note sugli effetti e sulle
   interfacce dei plug-in.
@@ -229,31 +229,31 @@ ci sono solo i valori numerici e i nomi che servono al funzionamento di Sonora.
 
 ## Stato attuale e cosa resta da fare
 
-Il riferimento attuale è **Logic Pro 13.0**. L'ultima sessione documentata è la 26 (dicembre 2026).
+Il riferimento è **Logic Pro 13.0**. Lo sviluppo si è fermato con la **Sessione 28 (finale)**, il 19 dicembre 2026:
+tutti i test passano e il codice compila senza avvisi.
 
-**Fatto e verificato**:
+**Fatto e verificato a schermo** (sessioni 24–28):
 
 - finestra principale 13, barra dei menu, area tracce, inspector, Browser;
-- Live Loops, Step sequencer, Superficie sonora;
-- menu del mixer;
-- parametri esatti di Channel EQ, Compressor, ChromaVerb e Tape Delay.
+- piano roll in grafica 13: 2,8 % di pixel diversi, con il ciclo nel righello di piano roll, partitura ed editor audio;
+- mixer con le misure della 13: 4,7 %, con le strip delle cartelle;
+- Live Loops, con lo Zoom sulla griglia;
+- Step sequencer, Superficie sonora;
+- Compressor con 7 circuiti: per 4 di questi il pannello è stato confrontato a pixel con Logic, con differenze tra il 10 % e il 16 %;
+- Channel EQ, ChromaVerb e Tape Delay con i parametri esatti.
 
-**Aperto** (dettagli in `docs/PARITA_VISIVA.md`, sessioni 25 e 26):
+**Aperto.** L'elenco completo e definitivo è in fondo a
+[`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md), nella sezione «Tutto ciò che resta aperto nel progetto». In breve:
 
-- **Piano roll**:
-  - grafica non ancora aggiornata alla 13;
-  - in Logic l'area del ciclo attiva compare anche nel righello del piano roll.
-- **Mixer**:
-  - misure di fader, pan e meter da rifare sulla 13;
-  - Tracce cartella, Altre tracce e Fader lunghi si spuntano ma non fanno ancora nulla.
-- **Compressor**: confronto con la 13 di tutti i modelli di circuito.
-- **Barre dei menu di Mixer e Step sequencer** da rileggere a menu aperti nella 13.
-- **Step sequencer**: popup Risoluzione e misure della riga, da verificare a schermo.
-- **Live Loops**: strumento Zoom sulla griglia, Remix FX, profili per i controller.
-- **Strumenti** (Alchemy, Sampler, synth vintage…): solo in parte. I contenuti sonori di Logic non si possono
-  usare, quindi servono modelli e campioni originali.
-- **Funzioni impossibili da replicare**: ricerca in linguaggio naturale e suoni Splice del Browser, Touch Bar,
-  codec Dolby proprietari, progetti Logic 8–9.
+- interfacce dedicate per gli altri effetti (oggi hanno la vista generica);
+- strumenti propri (Alchemy, Sampler, synth vintage…) e contenuti sonori originali;
+- Remix FX, Space Designer, Delay Designer;
+- dettagli di partitura e Session Player;
+- alcune opzioni del mixer (Altre tracce, Stessa channel strip, bus della cartella);
+- collisioni di alcune scorciatoie dovute alla conversione ⌃ → Ctrl+Alt.
+
+Alcune cose non si possono replicare: la ricerca in linguaggio naturale e i suoni Splice del Browser, la Touch Bar,
+i codec Dolby proprietari e i progetti Logic 8–9.
 
 ## Riprendere il lavoro
 
@@ -452,13 +452,13 @@ Windows. The project rules are in [`CLAUDE.md`](CLAUDE.md). The main ones:
 | Phases 17–21 | *User Guide* | surround, video and sync, settings and key commands, control surfaces, Environment |
 | Phases 22–26 (up to 0.22+) | *Effects* manual | EQ, dynamics, delays, reverbs, modulation, amps and distortion, MIDI plug-ins, Stem Splitter and analysis |
 | Phase 27, sessions 9–23 | **audit of the real Logic 12.3** | menus, windows, sizes and colours 1:1, exact plug-in parameters, fixes for reported bugs |
-| Sessions 24–26 | **audit of Logic 13.0** | new dark look, single Browser, unified inspector, Play Surface, new key commands, 12.3→13.0 differences |
+| Sessions 24–28 | **audit of Logic 13.0** | new dark look, single Browser, unified inspector, Play Surface, new key commands, 12.3→13.0 differences |
 
 The details are in these files (Italian):
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md): every phase, with the manual pages, the status of each item and the limits
   on Windows.
-- [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md): the log of sessions 9–26. Each entry records what changed, the
+- [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md): the log of sessions 9–28. Each entry records what changed, the
   measurements, and what was or wasn't verified.
 - [`docs/GAP-FASE22.md`](docs/GAP-FASE22.md) and [`docs/PLUGIN_UI.md`](docs/PLUGIN_UI.md): notes on the effects and
   the plug-in interfaces.
@@ -503,31 +503,33 @@ names Sonora needs to work.
 
 ## Current status and what is left
 
-The current reference is **Logic Pro 13.0**. The last documented session is number 26 (December 2026).
+The reference is **Logic Pro 13.0**. Development stopped with **Session 28 (final)** on 19 December 2026: every
+test passes and the code builds with no warnings.
 
-**Done and verified**:
+**Done and checked on screen** (sessions 24–28):
 
 - Logic 13 main window, menu bar, tracks area, inspector, Browser;
-- Live Loops, Step Sequencer, Play Surface;
-- mixer menus;
-- exact parameters of Channel EQ, Compressor, ChromaVerb and Tape Delay.
+- piano roll in the Logic 13 look: 2.8 % of pixels differ, with the cycle in the ruler of the piano roll, score and
+  audio editor;
+- mixer with Logic 13's measurements: 4.7 %, with folder strips;
+- Live Loops, with grid Zoom;
+- Step Sequencer, Play Surface;
+- Compressor with all 7 circuits: the panel of 4 of them was compared pixel by pixel with Logic, with differences
+  between 10 % and 16 %;
+- Channel EQ, ChromaVerb and Tape Delay with exact parameters.
 
-**Open** (details in `docs/PARITA_VISIVA.md`, sessions 25 and 26):
+**Open.** The full, final list is at the end of [`docs/PARITA_VISIVA.md`](docs/PARITA_VISIVA.md), in the section
+«Tutto ciò che resta aperto nel progetto» (in Italian). In short:
 
-- **Piano roll**:
-  - not yet updated to the Logic 13 look;
-  - in Logic the active cycle area also appears in the piano roll ruler.
-- **Mixer**:
-  - fader, pan and meter sizes need redoing for 13;
-  - Folder Tracks, Other Tracks and Wide Faders can be ticked but do nothing yet.
-- **Compressor**: comparison with 13 of every circuit type.
-- **Mixer and Step Sequencer menu bars**: to be read again in 13 with the menus open.
-- **Step Sequencer**: the Resolution popup and the row sizes still need checking on screen.
-- **Live Loops**: Zoom tool on the grid, Remix FX, controller profiles.
-- **Instruments** (Alchemy, Sampler, vintage synths…): only partly done. Logic's sound content cannot be used, so
-  original models and samples are needed.
-- **Things that cannot be replicated**: the Browser's natural-language search and Splice sounds, the Touch Bar,
-  proprietary Dolby codecs, Logic 8–9 projects.
+- dedicated interfaces for the other effects (they currently use the generic view);
+- Sonora's own instruments (Alchemy, Sampler, vintage synths…) and original sound content;
+- Remix FX, Space Designer, Delay Designer;
+- score and Session Player details;
+- some mixer options (Other Tracks, Same Channel Strip, folder bus);
+- a few shortcut collisions caused by mapping ⌃ to Ctrl+Alt.
+
+Some things cannot be replicated: the Browser's natural-language search and Splice sounds, the Touch Bar,
+proprietary Dolby codecs and Logic 8–9 projects.
 
 ## Picking up the work
 

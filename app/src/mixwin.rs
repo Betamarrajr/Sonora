@@ -23,7 +23,7 @@ pub fn group_settings(app: &mut SonoraApp, ctx: &egui::Context) {
     }
     let mut open = true;
     let title = format!("{} - {}", app.project.name, tx("Gruppi", "Groups"));
-    egui::Window::new(title).id(egui::Id::new("groups_window")).open(&mut open).collapsible(false).resizable(true).default_width(330.0).show(ctx, |ui| {
+    egui::Window::new(title).id(egui::Id::unique("groups_window")).open(&mut open).collapsible(false).resizable(true).default_width(330.0).show(ctx, |ui| {
         ui.horizontal(|ui| {
             let mut ga = app.project.settings.groups_active;
             if crate::theme::check_box(ui, &mut ga, tx("Attivi gruppi", "Groups Active")).changed() {
@@ -192,7 +192,7 @@ pub fn midi_fx_window(app: &mut SonoraApp, ctx: &egui::Context) {
     // Arpeggiator: pannello disegnato (vista Editor) con l'intestazione comune; dal menu Vista
     // resta disponibile la vista Controlli generica.
     let is_arp = matches!(app.project.track(tid).and_then(|t| t.midi_fx.get(k)), Some(MidiFx::Arpeggiator(_)));
-    let view_id = egui::Id::new(("midifx_view", tid, k));
+    let view_id = egui::Id::unique(("midifx_view", tid, k));
     let mut view = ctx.data(|d| d.get_temp::<crate::pluginwin::View>(view_id)).unwrap_or(if app.prefs.plugin_controls_view {
         crate::pluginwin::View::Controls
     } else {
@@ -207,7 +207,7 @@ pub fn midi_fx_window(app: &mut SonoraApp, ctx: &egui::Context) {
         let Some(t) = app.project.track_mut(tid) else { return true };
         let Some(fx) = t.midi_fx.get_mut(k) else { return true };
         match fx {
-            MidiFx::Arpeggiator(p) if editor => crate::plugui::arp::body(ui, p, egui::Id::new(("arp_ui", tid, k))),
+            MidiFx::Arpeggiator(p) if editor => crate::plugui::arp::body(ui, p, egui::Id::unique(("arp_ui", tid, k))),
             MidiFx::Arpeggiator(p) => arp_body(ui, p),
             MidiFx::ChordTrigger(p) => chord_body(ui, p),
             MidiFx::Modifier(p) => modifier_body(ui, p),
@@ -342,7 +342,7 @@ fn arp_body(ui: &mut egui::Ui, p: &mut ArpeggiatorParams) {
     ui.separator();
     crate::theme::check_box(ui, &mut p.grid_on, tx("Griglia a 16 passi", "16-Step Grid"));
     if p.grid_on {
-        let sel_id = ui.id().with("arp_sel");
+        let sel_id = ui.scope_id().with("arp_sel");
         let mut sel: usize = ui.memory(|m| m.data.get_temp::<usize>(sel_id)).unwrap_or(0).min(15);
         ui.horizontal(|ui| {
             for i in 0..16 {
@@ -584,7 +584,7 @@ fn scripter_body(ui: &mut egui::Ui, p: &mut ScripterParams) {
                 match par.kind {
                     engine::scripter::ParamKind::Menu if !par.options.is_empty() => {
                         let idx = (*v).round().clamp(0.0, par.options.len() as f32 - 1.0) as usize;
-                        egui::ComboBox::from_id_salt(ui.id().with(&par.name)).selected_text(par.options[idx].clone()).show_ui(ui, |ui| {
+                        egui::ComboBox::from_id_salt(ui.scope_id().with(&par.name)).selected_text(par.options[idx].clone()).show_ui(ui, |ui| {
                             for (j, opt) in par.options.iter().enumerate() {
                                 if crate::theme::sel_label(ui, idx == j, opt).clicked() {
                                     *v = j as f32;

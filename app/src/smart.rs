@@ -8,7 +8,7 @@ use crate::theme;
 use crate::widgets::knob;
 use eframe::egui::{self, Color32, RichText, Ui};
 use engine::lang::tx;
-use engine::{AutoParam, Instrument, SmartControl, SmartLayout, SmartPreset, Track};
+use engine::{AutoParam, Instrument, SmartControl, SmartLayout, Track};
 
 /// Mappatura automatica per il tipo di traccia.
 pub fn auto_map(app: &mut SonoraApp, t: &Track) -> Vec<SmartControl> {
@@ -590,61 +590,6 @@ fn mapping_bar(ui: &mut Ui, min: f32, max: f32, frac: f32) {
     p.circle_filled(egui::pos2(x, rect.center().y), 3.0, Color32::from_rgb(0x6c, 0xc8, 0xe8));
 }
 
-/// Menu preset Smart Controls: salva, carica, confronta.
-fn smart_preset_menu(app: &mut SonoraApp, ui: &mut Ui, t: &Track) {
-    let tid = t.id;
-    if crate::theme::btn(ui, tx("Salva preset…", "Save Preset…")).clicked() {
-        let name = t.name.clone();
-        let controls = if t.smart.is_empty() { auto_map(app, t) } else { t.smart.clone() };
-        let preset = SmartPreset { name: name.clone(), controls, layout: t.smart_layout };
-        if let Some(existing) = app.project.smart_presets.iter_mut().find(|p| p.name == name) {
-            *existing = preset;
-        } else {
-            app.project.smart_presets.push(preset);
-        }
-        app.status = engine::tf!("Preset Smart Controls «{}» salvato", "Smart Controls preset \"{}\" saved", name);
-        ui.close();
-    }
-    if !app.project.smart_presets.is_empty() {
-        ui.separator();
-        ui.label(RichText::new(tx("Preset salvati", "Saved Presets")).size(10.0).color(theme::TEXT_DIM));
-        let presets: Vec<(usize, String)> = app.project.smart_presets.iter().enumerate().map(|(k, p)| (k, p.name.clone())).collect();
-        for (k, name) in presets {
-            ui.horizontal(|ui| {
-                if crate::theme::btn(ui, &name).clicked() {
-                    let preset = app.project.smart_presets[k].clone();
-                    if let Some(t) = app.project.track_mut(tid) {
-                        t.smart = preset.controls;
-                        t.smart_layout = preset.layout;
-                    }
-                    app.status = engine::tf!("Preset «{}» caricato", "Preset \"{}\" loaded", name);
-                    ui.close();
-                }
-                if ui.small_button("⊘").on_hover_text(tx("Confronta: evidenzia le differenze", "Compare: highlight differences")).clicked() {
-                    let preset = app.project.smart_presets[k].clone();
-                    let current = if let Some(t) = app.project.track(tid).cloned() {
-                        let t = &t;
-                        if t.smart.is_empty() { auto_map(app, t) } else { t.smart.clone() }
-                    } else {
-                        vec![]
-                    };
-                    let diffs: Vec<String> = preset.controls.iter().zip(current.iter()).enumerate().filter(|(_, (a, b))| a.target != b.target || (a.min - b.min).abs() > 0.01 || (a.max - b.max).abs() > 0.01).map(|(i, _)| format!("#{}", i + 1)).collect();
-                    if diffs.is_empty() {
-                        app.status = tx("Nessuna differenza", "No differences").into();
-                    } else {
-                        app.status = engine::tf!("Differenze nelle manopole: {}", "Differences in knobs: {}", diffs.join(", "));
-                    }
-                    ui.close();
-                }
-                if ui.small_button("×").on_hover_text(tx("Elimina", "Delete")).clicked() {
-                    app.project.smart_presets.remove(k);
-                    ui.close();
-                }
-            });
-        }
-    }
-}
-
 fn assign_menu(app: &mut SonoraApp, ui: &mut Ui, t: &Track, k: usize, controls: &[SmartControl]) {
     let mut pick: Option<Option<AutoParam>> = None;
     ui.set_min_width(220.0);
@@ -829,7 +774,7 @@ pub fn graph_window(app: &mut SonoraApp, ctx: &egui::Context) {
     };
     let before = m.clone();
     let mut open = true;
-    egui::Window::new(param_name(app, &t, m.target)).id(egui::Id::new("smart_graph")).open(&mut open).resizable(false).collapsible(false).show(ctx, |ui| {
+    egui::Window::new(param_name(app, &t, m.target)).id(egui::Id::unique("smart_graph")).open(&mut open).resizable(false).collapsible(false).show(ctx, |ui| {
         ui.horizontal(|ui| {
             for (j, l) in [tx("Lineare", "Linear"), tx("Logaritmica", "Logarithmic"), tx("Esponenziale", "Exponential"), tx("A S", "S-Curve"), tx("A gradini", "Steps")].iter().enumerate() {
                 if ui.small_button(*l).clicked() {
@@ -853,7 +798,7 @@ pub fn graph_window(app: &mut SonoraApp, ctx: &egui::Context) {
         for (x, y) in &m.curve {
             p.circle_filled(to_s(*x, *y), 3.5, Color32::WHITE);
         }
-        let drag_id = egui::Id::new("smart_graph_drag");
+        let drag_id = egui::Id::unique("smart_graph_drag");
         let near = |m: &engine::SmartMapping, q: egui::Pos2| m.curve.iter().position(|(x, y)| to_s(*x, *y).distance(q) < 8.0);
         if let Some(q) = resp.interact_pointer_pos() {
             let alt = ui.input(|i| i.modifiers.alt);

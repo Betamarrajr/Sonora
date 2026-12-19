@@ -3,183 +3,8 @@
 use crate::theme;
 use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
 
-#[derive(Clone, Copy)]
-pub enum Icon {
-    ToStart,
-    Rewind,
-    Forward,
-    Play,
-    Pause,
-    Stop,
-    Cycle,
-    Metronome,
-    Keyboard,
-    Record,
-    Punch,
-    CountIn,
-}
-
-/// Pulsante con icona vettoriale; `on` lo evidenzia (stato attivo).
-pub fn icon_button(ui: &mut Ui, icon: Icon, on: bool, tooltip: &str) -> Response {
-    let size = vec2(30.0, 24.0);
-    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    let p = ui.painter();
-    let bg = if on && matches!(icon, Icon::Record) {
-        Color32::from_rgb(0x6a, 0x22, 0x22)
-    } else if on {
-        Color32::from_rgb(0x3a, 0x5a, 0x86)
-    } else if resp.hovered() {
-        Color32::from_rgb(0x42, 0x44, 0x4a)
-    } else {
-        Color32::from_rgb(0x33, 0x34, 0x39)
-    };
-    p.rect_filled(rect, CornerRadius::same(4), bg);
-    let c = rect.center();
-    let col = if on { Color32::WHITE } else { theme::TEXT };
-    let tri = |pts: Vec<Pos2>| Shape::convex_polygon(pts, col, Stroke::NONE);
-    match icon {
-        Icon::Play => {
-            p.add(tri(vec![c + vec2(-5.0, -7.0), c + vec2(7.0, 0.0), c + vec2(-5.0, 7.0)]));
-        }
-        Icon::Pause => {
-            p.rect_filled(Rect::from_center_size(c + vec2(-3.5, 0.0), vec2(3.5, 13.0)), 0.0, col);
-            p.rect_filled(Rect::from_center_size(c + vec2(3.5, 0.0), vec2(3.5, 13.0)), 0.0, col);
-        }
-        Icon::Stop => {
-            p.rect_filled(Rect::from_center_size(c, vec2(11.0, 11.0)), 1.0, col);
-        }
-        Icon::ToStart => {
-            p.rect_filled(Rect::from_center_size(c + vec2(-6.0, 0.0), vec2(2.5, 12.0)), 0.0, col);
-            p.add(tri(vec![c + vec2(6.0, -6.0), c + vec2(6.0, 6.0), c + vec2(-4.0, 0.0)]));
-        }
-        Icon::Rewind => {
-            p.add(tri(vec![c + vec2(0.0, -6.0), c + vec2(0.0, 6.0), c + vec2(-8.0, 0.0)]));
-            p.add(tri(vec![c + vec2(8.0, -6.0), c + vec2(8.0, 6.0), c + vec2(0.0, 0.0)]));
-        }
-        Icon::Forward => {
-            p.add(tri(vec![c + vec2(0.0, -6.0), c + vec2(0.0, 6.0), c + vec2(8.0, 0.0)]));
-            p.add(tri(vec![c + vec2(-8.0, -6.0), c + vec2(-8.0, 6.0), c + vec2(0.0, 0.0)]));
-        }
-        Icon::Cycle => {
-            let col = if on { theme::CYCLE } else { col };
-            let s = Stroke::new(2.0, col);
-            let r = Rect::from_center_size(c, vec2(16.0, 10.0));
-            p.rect_stroke(r, CornerRadius::same(4), s, StrokeKind::Middle);
-            p.add(Shape::convex_polygon(vec![pos2(r.right() - 4.0, r.top() - 4.0), pos2(r.right() + 1.0, r.top()), pos2(r.right() - 4.0, r.top() + 4.0)], col, Stroke::NONE));
-        }
-        Icon::Metronome => {
-            p.add(Shape::convex_polygon(vec![c + vec2(-6.0, 8.0), c + vec2(6.0, 8.0), c + vec2(2.5, -8.0), c + vec2(-2.5, -8.0)], Color32::TRANSPARENT, Stroke::new(1.5, col)));
-            p.line_segment([c + vec2(0.0, 5.0), c + vec2(5.0, -6.0)], Stroke::new(1.5, col));
-        }
-        Icon::Punch => {
-            let c2 = if on { Color32::from_rgb(0xff, 0x6a, 0x6a) } else { col };
-            p.line_segment([c + vec2(-8.0, -6.0), c + vec2(-8.0, 6.0)], Stroke::new(1.5, c2));
-            p.line_segment([c + vec2(8.0, -6.0), c + vec2(8.0, 6.0)], Stroke::new(1.5, c2));
-            p.rect_filled(Rect::from_center_size(c, vec2(12.0, 4.0)), 1.0, c2);
-        }
-        Icon::CountIn => {
-            p.text(c, egui::Align2::CENTER_CENTER, "1234", egui::FontId::monospace(8.5), if on { Color32::WHITE } else { col });
-            p.line_segment([c + vec2(-10.0, 7.0), c + vec2(10.0, 7.0)], Stroke::new(1.0, col));
-        }
-        Icon::Record => {
-            let c2 = if on { Color32::from_rgb(0xff, 0x5a, 0x5a) } else { Color32::from_rgb(0xd0, 0x40, 0x40) };
-            p.circle_filled(c, 6.5, c2);
-        }
-        Icon::Keyboard => {
-            let r = Rect::from_center_size(c, vec2(18.0, 11.0));
-            p.rect_stroke(r, CornerRadius::same(2), Stroke::new(1.3, col), StrokeKind::Middle);
-            for i in 1..4 {
-                let x = r.left() + i as f32 * r.width() / 4.0;
-                p.line_segment([pos2(x, r.top()), pos2(x, r.bottom())], Stroke::new(1.0, col));
-            }
-        }
-    }
-    resp.on_hover_text(tooltip)
-}
-
-/// Pulsante a lettera piccola (M, S…), colorato quando attivo.
-pub fn toggle_letter(ui: &mut Ui, on: &mut bool, letter: &str, on_color: Color32, tooltip: &str) -> Response {
-    let (rect, mut resp) = ui.allocate_exact_size(vec2(12.0, 15.0), Sense::click());
-    if resp.clicked() {
-        *on = !*on;
-        resp.mark_changed();
-    }
-    let bg = if *on {
-        on_color
-    } else if resp.hovered() {
-        Color32::from_rgb(0x48, 0x4a, 0x50)
-    } else {
-        Color32::from_rgb(0x38, 0x39, 0x3e)
-    };
-    let p = ui.painter();
-    p.rect_filled(rect, CornerRadius::same(3), bg);
-    p.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::proportional(9.5), if *on { Color32::BLACK } else { theme::TEXT });
-    resp.on_hover_text(tooltip)
-}
-
-fn meter_color(level_db: f32) -> Color32 {
-    if level_db > -0.5 {
-        theme::METER_RED
-    } else if level_db > -9.0 {
-        theme::METER_YELLOW
-    } else {
-        theme::METER_GREEN
-    }
-}
-
 pub fn gain_to_db(g: f32) -> f32 {
     if g <= 1e-6 { -120.0 } else { 20.0 * g.log10() }
-}
-
-/// Meter verticale stereo. `levels` sono picchi lineari già con caduta applicata.
-pub fn stereo_meter(ui: &mut Ui, size: Vec2, levels: (f32, f32)) {
-    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
-    let p = ui.painter();
-    p.rect_filled(rect, CornerRadius::same(2), theme::LCD_BG);
-    let w = (rect.width() - 3.0) / 2.0;
-    // Come in Logic: la scala è continua, verde in basso, gialla verso −9 dB e
-    // rossa in cima; il colore non dipende dal picco ma dalla posizione.
-    let y_of = |db: f32| rect.bottom() - 1.0 - ((db + 60.0) / 66.0).clamp(0.0, 1.0) * (rect.height() - 2.0);
-    for (i, lv) in [levels.0, levels.1].into_iter().enumerate() {
-        let db = gain_to_db(lv).max(-60.0);
-        let frac = ((db + 60.0) / 66.0).clamp(0.0, 1.0);
-        let x = rect.left() + 1.0 + i as f32 * (w + 1.0);
-        let top = rect.bottom() - 1.0 - frac * (rect.height() - 2.0);
-        for (lo, hi, col) in [(-60.0, -9.0, theme::METER_GREEN), (-9.0, -0.5, theme::METER_YELLOW), (-0.5, 6.0, theme::METER_RED)] {
-            let bottom = y_of(lo);
-            let seg_top = y_of(hi).max(top);
-            if seg_top < bottom {
-                p.rect_filled(Rect::from_min_max(pos2(x, seg_top), pos2(x + w, bottom)), 0.0, col);
-            }
-        }
-    }
-    // Tacca a 0 dB.
-    let y0 = y_of(0.0);
-    p.line_segment([pos2(rect.left(), y0), pos2(rect.right(), y0)], Stroke::new(1.0, Color32::from_gray(90)));
-    // Scala numerica dentro il misuratore, come nel mixer di Logic (ui_02_mixer: 0 3 6 … 60).
-    if rect.height() >= 80.0 && rect.width() >= 8.0 {
-        let font = egui::FontId::proportional(6.5);
-        let mut last = f32::NEG_INFINITY;
-        for d in [0, 3, 6, 9, 12, 15, 18, 21, 24, 30, 35, 40, 45, 50, 60] {
-            let y = y_of(-(d as f32));
-            if y - last < 7.5 {
-                continue;
-            }
-            last = y;
-            p.text(pos2(rect.center().x, y), egui::Align2::CENTER_CENTER, d.to_string(), font.clone(), Color32::from_gray(150));
-        }
-    }
-}
-
-/// Meter orizzontale mono compatto (intestazioni traccia).
-pub fn mini_meter(ui: &mut Ui, size: Vec2, level: f32) {
-    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
-    let p = ui.painter();
-    p.rect_filled(rect, CornerRadius::same(2), theme::LCD_BG);
-    let db = gain_to_db(level).max(-60.0);
-    let frac = ((db + 60.0) / 66.0).clamp(0.0, 1.0);
-    let bar = Rect::from_min_size(rect.min, vec2(rect.width() * frac, rect.height()));
-    p.rect_filled(bar, CornerRadius::same(2), meter_color(db));
 }
 
 /// Barra di scorrimento orizzontale disegnata a mano. `content` e `view` in pixel.
@@ -260,7 +85,6 @@ pub enum Glyph {
     ArrowsH,
     ArrowsV,
     GlobalTracks,
-    Toolbar,
     Articulation,
     TrackZoom,
     NoteRepeat,
@@ -386,9 +210,9 @@ pub fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, col: Color32) {
             l(vec2(1.6, 2.5), vec2(3.6, 0.0));
         }
         Glyph::Power => {
-            // Cerchio aperto in alto con la barra.
+            // Cerchio aperto in alto con la barra (apertura di 60° centrata in alto).
             let pts: Vec<Pos2> = (0..=20).map(|i| {
-                let a = -60f32.to_radians() - i as f32 / 20.0 * 300f32.to_radians();
+                let a = 120f32.to_radians() + i as f32 / 20.0 * 300f32.to_radians();
                 c + vec2(a.cos() * 5.5, -a.sin() * 5.5)
             }).collect();
             p.add(Shape::line(pts, s));
@@ -446,14 +270,6 @@ pub fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, col: Color32) {
             l(vec2(0.0, -0.5), vec2(0.0, 3.5));
             l(vec2(-2.0, tip + (base - tip) * 0.5), vec2(0.0, tip));
             l(vec2(2.0, tip + (base - tip) * 0.5), vec2(0.0, tip));
-        }
-        Glyph::Toolbar => {
-            let r = Rect::from_center_size(c, vec2(12.0, 10.0));
-            p.rect_stroke(r, 1.5, s, StrokeKind::Middle);
-            l(vec2(-6.0, -1.5), vec2(6.0, -1.5));
-            for x in [-3.0, 0.0, 3.0] {
-                p.circle_filled(c + vec2(x, -3.2), 0.8, col);
-            }
         }
         Glyph::Articulation => {
             p.circle_filled(c + vec2(-2.0, 4.0), 2.5, col);
@@ -538,10 +354,4 @@ pub fn glyph_button(ui: &mut Ui, g: Glyph, selected: bool, size: Vec2) -> Respon
     ui.painter().rect_filled(rect, CornerRadius::same(3), bg);
     paint_glyph(ui.painter(), rect.center(), g, if selected { Color32::WHITE } else { theme::TEXT });
     resp
-}
-
-/// Simbolo senza sfondo (etichetta).
-pub fn glyph_label(ui: &mut Ui, g: Glyph) {
-    let (rect, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
-    paint_glyph(ui.painter(), rect.center(), g, theme::TEXT_DIM);
 }

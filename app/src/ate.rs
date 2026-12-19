@@ -419,15 +419,23 @@ fn track_view(app: &mut SonoraApp, ui: &mut Ui, track: u64, full: Rect) {
     p.rect_filled(ruler, 0.0, theme::PANEL);
     p.rect_filled(lane, 0.0, theme::LANE);
     crate::timeline::draw_grid(&p, lane, view, &app.project);
+    // Sessione 27 (manuale 13, «Use the cycle area»): area del ciclo nella parte alta del
+    // righello (11 pt), modificabile come nell'area tracce; la parte bassa posiziona la testina.
+    let cycle_zone = Rect::from_min_max(ruler.min, pos2(ruler.right(), ruler.top() + 11.0));
+    let cyc = crate::cycleruler::paint(&p, cycle_zone, view, &app.project);
+    let seek_zone = Rect::from_min_max(pos2(ruler.left(), cycle_zone.bottom()), ruler.max);
     // Righello: numeri di battuta; clic = cursore di riproduzione.
     for b in app.project.bars_between(view.tick(ruler.left()).max(0.0) as u64, view.tick(ruler.right()) as u64 + 1) {
         let x = view.x(b.start as f64);
+        let on = app.project.loop_enabled && x >= cyc.0 && x < cyc.1;
         p.line_segment([pos2(x, ruler.top() + 8.0), pos2(x, ruler.bottom())], Stroke::new(1.0, theme::TEXT_DIM));
         if b.len as f32 * view.ppt > 24.0 || b.index % 4 == 0 {
-            p.text(pos2(x + 3.0, ruler.top() + 1.0), Align2::LEFT_TOP, format!("{}", b.index + 1), FontId::proportional(10.0), theme::TEXT_DIM);
+            p.text(pos2(x + 3.0, ruler.top() + 1.0), Align2::LEFT_TOP, format!("{}", b.index + 1), FontId::proportional(10.0), if on { Color32::BLACK } else { theme::TEXT_DIM });
         }
     }
-    let rr = ui.interact(ruler, Id::unique("ate_ruler"), Sense::click_and_drag());
+    let step = app.tstep(view.ppt);
+    crate::cycleruler::interact(app, ui, cycle_zone, view, step, Id::unique("ate_cycle"));
+    let rr = ui.interact(seek_zone, Id::unique("ate_ruler"), Sense::click_and_drag());
     if rr.clicked() || rr.dragged() {
         if let Some(h) = rr.interact_pointer_pos() {
             app.seek(view.tick(h.x).max(0.0) as u64);
